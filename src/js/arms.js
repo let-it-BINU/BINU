@@ -11,8 +11,7 @@ const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄
   mcx: { desc: '정확하고 고장이 적다', price: 900, was: 32900, sold: '3,417', star: 5, n: 30, loose: 0 },
   mk14: { desc: '강하고 반동이 크다', price: 1000, was: 36900, sold: '2,108', star: 4.9, n: 20, loose: 0 },
   ak74: { desc: '자동. 반동이 작다', price: 650, was: 17900, sold: '7,474', star: 4.9, n: 30, loose: 0 },
-  m249: { desc: '경기관총. 200발 탄띠', price: 1500, was: 54900, sold: '1,249', star: 4.8, n: 200, loose: 0 },
-  m249p: { desc: '짧은 총열. 100발 탄띠', price: 1300, was: 48900, sold: '962', star: 4.8, n: 100, loose: 0 }
+  m249: { desc: '경기관총. 탄띠 급탄', price: 1500, was: 54900, sold: '1,249', star: 4.8, n: 200, loose: 0 }
 };
 const AMMOS = { '9mm': '9mm', '.38': '.38', '12ga': '산탄', '5.56': '5.56mm', '7.62': '7.62mm', '5.45': '5.45mm' }; // 구경의 이름
 const CLASSES = { ar: '소총', smg: '기관단총', sg: '산탄총', dmr: '지정사수소총', lmg: '경기관총', hand: '권총', rev: '리볼버' }; // 총의 분류. 총마다 GUNS의 cls에 적는다. 이 차례대로 단추가 놓인다

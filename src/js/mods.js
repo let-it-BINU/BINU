@@ -1,6 +1,6 @@
 // 총기 개조: 파츠의 목록과 효과, 그리고 파츠 그림. 파츠는 격리거점 방어의 상점(shop.js)에서 산다
-const MSLOT = ['sight', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
-const MSLOTNAME = { sight: '조준경', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
+const MSLOT = ['sight', 'barrel', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
+const MSLOTNAME = { sight: '조준경', barrel: '총열', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
 const AMMONAME = { ap: 'AP탄', hp: 'HP탄' };
 // 효과(fx)는 곱하는 배율이다. fall: 거리에 따른 퍼짐 / up: 사격에 드는 상체 스태미나 / spread: 모든 퍼짐 / hip: 총을 들어 조준하는 데 걸리는 시간 / burst: 연사로 늘어나는 퍼짐 / walk: 정조준하고 걷는 속도 / jam: 탄창 때문에 생기는 고장 / seat: 탄창을 끼우는 시간
 // 배율이 아닌 것. cap: 장탄 수, maxMags: 파우치에 드는 탄창 수, see: 자동 조준 거리에 더하는 값, beam: 레이저, lamp: 조명, pen: 관통 [최대 인원, 확률]
@@ -71,10 +71,11 @@ MODS.mk14 = { // 조준경, 전방 손잡이, 조명, 손잡이, 개머리판은
   ammo: [{ id: 'ap', name: 'M993 AP탄 (검은 탄두)', price: 360, fx: { ap: 1, dmg: .9, pen: [8, .98], keep: .9 } }, { id: 'hp', name: '7.62mm HP탄 (할로 포인트)', price: 300, fx: { hp: 1, dmg: 1.4, pen: [1, 0] } }]
 };
 MODS.m249 = { // 조준경은 급탄 덮개 위의 레일에 달려 덮개와 함께 들린다. 전방 손잡이와 조명은 총열덮개의 레일에 단다(m249.js)
-  base: { sight: '고리형 가늠자', muzzle: '새장형 소염기', fore: '폴리머 총열덮개', laser: '없음', grip: '홈 난 폴리머 손잡이', stock: '고정식 폴리머 개머리판', mag: '200발 탄통', ammo: 'M855 보통탄' }, none: { grip: '손잡이가 방아쇠 뭉치와 한 몸이다' },
+  base: { sight: '고리형 가늠자', barrel: '긴 총열', muzzle: '새장형 소염기', fore: '폴리머 총열덮개', laser: '없음', grip: '홈 난 폴리머 손잡이', stock: '고정식 폴리머 개머리판', mag: '200발 탄통', ammo: 'M855 보통탄' }, none: { grip: '손잡이가 방아쇠 뭉치와 한 몸이다' },
+  barrel: [{ id: 'short', name: 'Para 짧은 총열', price: 180, fx: { spread: 1.14, hip: .85, walk: 1.18 } }], // 레일 총열덮개와 한 벌이다. 총열에 붙는 부착물의 자리가 함께 옮겨진다(m249.js의 SHORTAT)
+  stock: [{ id: 'para', name: 'Para 접이식 개머리판', price: 120, fx: { hip: .92, walk: 1.06 } }],
   mag: [{ id: 'soft', name: '100발 천 탄낭', price: 160, fx: { cap: 100, maxMags: 4, jam: .7 } }]
 };
-MODS.m249p = { base: { ...MODS.m249.base, muzzle: '짧은 소염기', fore: '레일 총열덮개', stock: '접이식 관 개머리판', mag: '100발 천 탄낭' }, none: MODS.m249.none, mag: [{ id: 'ext', name: '200발 탄통', price: 240, fx: { cap: 200, maxMags: 2, jam: 1.3 } }] };
 MODS.ak74 = { // 조준경, 전방 손잡이, 조명, 개머리판은 fitGun이 넣는다. 레일이 없는 총이라 조준경은 먼지 덮개 위의 레일에, 나머지는 레일 총열덮개를 끼우고 단다(art.js)
   base: { sight: '탄젠트 가늠자', muzzle: 'AK-74 제퇴기', fore: '폴리머 총열덮개', laser: '없음', grip: '폴리머 손잡이', stock: '접이식 폴리머 개머리판', mag: '폴리머 30발', ammo: '7N10 보통탄' },
   muzzle: [{ id: 'can', name: 'PBS-4 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
@@ -96,8 +97,8 @@ function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값)
   if (g.isTube) g.tube = cut(g.tube); else { if (g.mag) g.mag.n = cut(g.mag.n); v.mags = v.mags.map(cut); while (v.mags.length > g.d.maxMags) v.loose += v.mags.pop(); g.best(); }
 }
 function modText(q) { // 상점에 적는 효과
-  const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 -${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push('명중률 상승'); if (f.lamp) o.push('시야, 조준 거리 증가');
-  if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); if (f.walk) o.push('조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); return o.join(', ');
+  const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 -${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.lamp) o.push('시야, 조준 거리 증가');
+  if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); return o.join(', ');
 }
 
 // ---------- 손에 든 크기의 파츠. 원점은 손잡이 ----------
@@ -360,7 +361,7 @@ MODBIG.mk14 = {
   },
   'muzzle.can'(c) { bigCan(c, 253, 9, 45, 16, '7.62', 4); }
 };
-MODBIG.m249 = { stock(c) { sawStock(c); } }; MODBIG.m249p = { stock(c) { paraStock(c); } }; // 그림은 m249.js
+MODBIG.m249 = { stock(c) { sawStock(c); }, 'stock.para'(c) { paraStock(c); }, barrel(c) { sawFront(c, sawBody); }, 'barrel.short'(c) { sawFront(c, paraBody); } }; // 그림은 m249.js
 MODBIG.ak74 = { // 자리는 akX, akY(사진의 점)로 적는다
   stock(c) { // 옆으로 접는 통짜 폴리머 개머리판
     const Z = l => l.map(([x, y]) => [akX(x), akY(y)]), PZ = (a, l) => P(c, a, Z(l)), LZ = (a, x, y, u, v, w = .5) => L(c, a, akX(x), akY(y), akX(u), akY(v), w);
@@ -391,9 +392,8 @@ const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조�
   mk14: { kind: 'long', sight: [97, 8.5, .5, -4.5], muzzle: [254, 17, 26.4, -2.4], fore: [180, 32, 12.5, 0], side: [208, 21, 15, -2.2], top: [168, 8.5, 12, -4.8], grip: [80, 31, 0, 0], stock: [57, 17, 0, .6], under(c) { P(c, M4C, [[79, 8.5], [139, 8.5], [139, 13.5], [130, 13.5], [127, 11.5], [106, 11.5], [103, 13.5], [90, 13.5], [79, 11]]); for (let i = 0; i < 15; i++) { R(c, '#17181c', 81 + i * 4, 8.5, 1.6, 2); R(c, '#9a9fa8', 82.6 + i * 4, 8.5, 2.4, .5); } pin(c, 98, 12, 1); pin(c, 134, 12, 1); } }, // 조준경을 달면 가늠자 앞에 레일을 얹는다
   ak74: { kind: 'long', sight: [101, 3, 3, -4.7], muzzle: [268, 16, 30.6, -2.2], fore: [174, 26, 13.5, -.4], side: [196, 16.5, 15.6, -2.6], top: [170, 3, 13, -4.6], stock: [59, 14, 0, -.2],
     under(c) { P(c, M4C, [[78, 3], [146, 3], [146, 5.5], [143, 7], [82, 7], [78, 5.5]]); for (let i = 0; i < 17; i++) { R(c, '#17181c', 80 + i * 4, 3, 1.6, 1.5); R(c, '#9a9fa8', 81.6 + i * 4, 3, 2.4, .5); } P(c, PARK, [[138, 6.5], [146, 6.5], [146, 12], [142, 12]]); pin(c, 144, 9.5, 1); P(c, PARK, [[78, 6.5], [84, 6.5], [80, 12], [76, 12]]); } }, // 먼지 덮개 위에 얹는 레일. 앞은 가늠자 뭉치가, 뒤는 총몸이 받친다
-  m249: { kind: 'long', ammo: 'rifle', sight: [106, 4.5, 2, -4.6], muzzle: [287, 18, 33.8, -2.2], fore: [170, 41.5, 13.2, 2], side: [176, 21, 14.5, -1.6], stock: [66, 13, 1, 0],
+  m249: { kind: 'long', ammo: 'rifle', sight: [106, 4.5, 2, -4.6], muzzle: [287, 18, 33.8, -2.2], fore: [181, 41.5, 14.9, 2], side: [176, 21, 14.5, -1.6], stock: [66, 13, 1, 0],
     under(c, small) { if (small) return R(c, '#7d828c', 1.8, -4.4, 6.6, .5); lidRail(SAW, 298, 392, 61, 10)(c); } },
-  m249p: { kind: 'long', ammo: 'rifle', sight: [97, 3.5, .6, -4.7], muzzle: [250, 18, 27.4, -2.2], fore: [160, 35, 12, 1], side: [178, 27, 15, -.6], stock: [66, 16, 1, 0] },
   pistol: { kind: 'side', ammo: 'pistol', sight: [18, 1.5, 1.5, -3.5], muzzle: [121, 9, 8, -2], side: [88, 24.5, 5.5, 1] }
 }; // M10은 개조할 수 없어 적지 않는다
 const COMMON = { long: [], side: [] }, SEAT = { sight: 'sight', muzzle: 'muzzle', fore: 'fore', laser: 'side', grip: 'grip', stock: 'stock' }; // COMMON: 새 총이 물려받는 부착물, SEAT: 자리마다 쓰는 붙는 점
@@ -423,6 +423,7 @@ for (const id of ['dot', 'acog']) { const p = COMMON.long.find(p => p.slot === '
 for (const t in MOUNT) if (!MODS[t] || !MODS[t].sight) fitGun(t); // MODS에 base만 적은 새 총. addPart보다 앞에서 부른다(addPart가 sight를 먼저 만들면 새 총인 줄 모른다)
 addPart('sight', EXPS, c => holoBig(c, 0, 0), c => holo(c, 0, 0));
 
+for (const t in MODS) { const S = MODS[t]; S.barrel = S.barrel || []; S.base = S.base || {}; S.none = S.none || {}; S.base.barrel = S.base.barrel || '기본 총열'; if (!S.barrel.length) S.none.barrel = S.none.barrel || '이 총의 총열은 바꾸지 않는다'; } // 총열을 바꾸는 총은 아직 M249뿐이다
 const EBRTINT = 'rgba(8,9,13,.24)'; // Mk.14은 사진처럼 다른 소총보다 검다
 const BIGCACHE = {}, bigDraw = (c, k, fn) => { if (!BIGCACHE[k]) { const q = mk(352, 148, true); q.translate(10, 34); fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } blit(c, BIGCACHE[k], -10, -34); };
 const bigMod = (c, g, slot) => { const id = g.mods[slot], fn = MODBIG[g.type][slot + (id ? '.' + id : '')]; if (fn) bigDraw(c, g.type + slot + id, fn); };

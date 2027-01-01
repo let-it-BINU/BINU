@@ -24,7 +24,6 @@ GUNS.mp5.noLock = true;
 // 경기관총. belt: 오픈볼트에 탄띠로 쏘는 총(아래의 Belt). 노리쇠가 뒤에 걸려 있다가 방아쇠를 당기면 전진하며 탄을 물고 들어가 바로 쏜다. mag는 탄통, cap은 탄띠의 발수. back과 fwd: 손으로 당기는 초, 쏠 때의 왕복은 gas
 GUNS.m249 = { cls: 'lmg', name: 'M249 경기관총', short: 'M249', size: .67, slot: 'long', ammo: '5.56', cap: 200, maxMags: 2, back: .3, fwd: .06, modes: ['safe', 'auto'], auto: true, belt: true, gas: [.03, .045],
   dmg: 46, pellets: 1, pen: [4, .9], spread: .0145, kick: .03, noise: 400, feed: .0012, stove: .0008, dbl: 0, skip: 0, dud: .001, seat: .4 };
-GUNS.m249p = { ...GUNS.m249, name: 'M249 Para', short: 'M249 Para', fam: 'm249', cap: 100, maxMags: 4, spread: .0165, kick: .034, aim: 1 }; // 총열이 짧고 개머리판을 접는 공수형. 100발 천 탄낭을 단다
 // 탄띠 재장전의 순서(사용자가 준 영상을 프레임으로 재었다). 전체 시간에 대한 비율. up: 덮개가 열리는 동안, off: 탄통이 빠진다, on: 새 탄통이 걸린다, lay: 탄띠를 받침에 올려 누르는 동안, down: 덮개를 내려치는 동안
 const BELT = { out: { dur: 1.6, up: [.14, .34], off: .74 }, drop: { dur: 1.1, up: [.2, .44], off: .78 }, in: { dur: 3, on: .3, lay: [.45, .76], down: [.86, .93] }, tac: { dur: 4.4, up: [.06, .13], off: .25, on: .57, lay: [.66, .81], down: [.86, .92] }, push: .24 };
 // AK 쳐내기 재장전(사용자가 준 영상을 프레임으로 재었다). 전체 시간에 대한 비율. hit: 새 탄창으로 멈치와 꽂힌 탄창을 친다, hook: 새 탄창의 앞턱을 건다, lock: 뒤로 젖혀 멈치에 물린다

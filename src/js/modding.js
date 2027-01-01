@@ -12,6 +12,7 @@ const Modding = (() => {
     ks12: { sight: [100, 3], muzzle: [302, 15.5], fore: [178, 27], laser: [212, 11], grip: [80, 50], stock: [22, 24], mag: [136, 60], ammo: [128, 10] },
     m249: { sight: [122, 5], muzzle: [292, 18], fore: [176, 38], laser: [190, 22], stock: [28, 28], mag: [139, 62], ammo: [132, 18], barrel: [246, 18], short: { sight: [113, 4], barrel: [228, 21], muzzle: [254, 18], fore: [172, 34], laser: [186, 26] } }, // short: 짧은 총열을 달았을 때 옮겨지는 자리. M4A1의 b115와 b103도 같다
     mp5: { sight: [102, 2], muzzle: [190, 16], fore: [152, 24], laser: [168, 17], grip: [82, 48], stock: [22, 18], mag: [128, 48], ammo: [113, 15] },
+    apc9: { sight: [110, 2], muzzle: [222, 21.5], fore: [186, 32], laser: [188, 22], stock: [28, 25], mag: [129, 84], ammo: [141, 19] },
     mp9: { sight: [128, 3], muzzle: [216, 16.5], laser: [184, 9.5], mag: [146, 86], ammo: [142, 13] },
     shotgun: { sight: [100, 9], muzzle: [232, 14.5], fore: [184, 26], laser: [214, 28], grip: [52, 30], stock: [18, 40], mag: [232, 24], low: ['grip', 'fore', 'laser', 'mag'] },
     m1014: { sight: [100, 8], muzzle: [236, 14.5], fore: [160, 28], laser: [214, 28], grip: [60, 48], stock: [22, 40], mag: [236, 24], low: ['grip', 'fore', 'laser', 'mag'] },
@@ -40,7 +41,7 @@ const Modding = (() => {
   // ---------- 자리 잡기 ----------
   function place(h) { // 총의 배율과 자리, 칸의 자리
     const m = tryOn(h), t = h.type, g = gunOn(t, m), low = open && lowOf(t).includes(open), all = open ? items(h).map(q => gunOn(t, { ...h.m, [open]: q ? q.id : undefined }).b) : [g.b]; // 고르는 동안 총이 튀지 않게 그 자리의 부착물을 모두 재어 둔다
-    const top = Math.min(...all.map(b => b[1])), end = Math.max(...all.map(b => b[3])), w = Math.max(...all.map(b => b[2] - b[0])), H = end - top, k = [1.5, 1.25].find(k => w * k <= (t === 'm249' || t === 'mk14' ? 430 : 480) && H * k <= (t === 'mp9' ? 160 : 168)) || 1, to = { x: (t === 'ks12' ? 350 : 322) /* 길어서 개머리판이 성능표를 덮지 않게 */ - (g.b[0] + g.b[2]) / 2 * k, y: !open ? Math.max(118 - top * k, (t === 'mk14' ? 167 : 175) - (top + H / 2) * k) : low ? 224 - end * k : 142 - top * k, k }; // 목록이 펼쳐지면 총이 비켜난다
+    const top = Math.min(...all.map(b => b[1])), end = Math.max(...all.map(b => b[3])), w = Math.max(...all.map(b => b[2] - b[0])), H = end - top, k = [1.5, 1.25].find(k => w * k <= (t === 'm249' || t === 'mk14' ? 430 : 480) && H * k <= (t === 'mp9' || t === 'apc9' ? 160 : 168)) || 1, to = { x: (t === 'ks12' ? 350 : 322) /* 길어서 개머리판이 성능표를 덮지 않게 */ - (g.b[0] + g.b[2]) / 2 * k, y: !open ? Math.max(118 - top * k, (t === 'mk14' ? 167 : 175) - (top + H / 2) * k) : low ? 224 - end * k : 142 - top * k, k }; // 목록이 펼쳐지면 총이 비켜난다
     const now = performance.now(), dt = Math.min(.1, (now - sleep) / 1000); sleep = now; if (!pose || pose.t !== t || dt >= .1) pose = { ...to, t }; else { const e = 1 - Math.exp(-dt * 14); for (const v of ['x', 'y', 'k']) pose[v] += (to[v] - pose[v]) * e; if (Math.abs(to.x - pose.x) + Math.abs(to.y - pose.y) < .2 && Math.abs(to.k - pose.k) < .01) Object.assign(pose, to); } return { g, m };
   }
   function boxes(h) { // 칸은 붙는 점의 차례대로 놓아 선이 서로 엇갈리지 않는다. 가운데로 갈수록 총에서 멀어지는 활 모양이다. 커서로 고르는 동안 흔들리지 않게 달지 않은 총을 기준으로 삼는다

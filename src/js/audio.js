@@ -49,6 +49,7 @@ const Snd = (() => {
   function duck(k, hold) { if (!ac) return; const p = bus.amb.gain, t = ac.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(k, t, .008); p.setTargetAtTime(1, t + hold, .5); } // 총성 직후에는 배경 소음이 묻혔다가 돌아온다
   function deafen(k, sec) { if (!ac) return; const p = bus.deaf.frequency, t = ac.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(k, t, .01); p.setTargetAtTime(20000, t + sec * .4, sec * .3); }
 
+  const clinks = [], CASES = { '9mm': ['c9', 1], '.45': ['c9', .84], '.38': ['c9', .92], '5.56': ['c5', 1], '5.45': ['c5', 1.06], '7.62': ['c7', 1], '12.7': ['c50', 1], '12ga': ['hull', 1], link: ['link', 1] }; // 구경마다 [synth.js의 CASE, 빠르기]. .45는 9mm보다 굵고 .38은 길어 조금 낮다
   // ---------- 총 ----------
   const SHOTREV = { m249: .56, ak74: .56, mk14: .68, m10: .55, m45: .54, pistol: .5, mp5: .5, rifle: .55, mcx: .55, shotgun: .8, m1014: .8, ks12: .8 };
   Object.assign(S, {
@@ -60,7 +61,11 @@ const Snd = (() => {
     lidUp(t) { mech('lidUp.' + t, .6); }, lidDown(t) { mech('lidDown.' + t, .78); }, boxOff(t) { mech('boxOff.' + t, .6); }, boxOn(t) { mech('boxOn.' + t, .66); }, beltLay(t) { mech('beltLay.' + t, .6); }, slam(t) { mech('slam.' + t, .68); }, caught(t) { mech('caught.' + t, .4); }, // 경기관총만의 소리
     act(name, dur, t) { if (/^m249/.test(t)) return name === 'push' ? mech('push.m249', .45) : null; const at = name === 'in' ? dur : name === 'tac' ? dur : name === 'dual' ? (dur > .4 ? dur * .78 : dur) : 0; if (!at) return null; return t === 'shotgun' || t === 'm1014' ? mech('shellSlide.shotgun', .55, { wait: Math.max(0, at - .19) }) : mech('insert.' + t, .55, { wait: Math.max(0, at - .19) }); }, // 탄창이나 산탄이 미끄러져 들어가는 소리. 다 들어갈 때 끝난다
     // ---------- 물건과 몸 ----------
-    tink(t, x, v = 100) { play({ pistol: 'brass9.', rifle: 'brass5.', ak74: 'brass5.', link: 'brass9.', mk14: 'brass5.', m2: 'brass5.', shotgun: 'hull.' }[t] + floor(), { g: clampN(v / 260, .08, .4), x, rev: .25, vary: .06, gap: .02, rate: t === 'mk14' ? .86 : 1 }); }, drop(t, x) { play((t === 'rifle' ? 'mag5.' : 'mag9.') + floor(), { g: .5, x, rev: .2 }); },
+    tink(cal, x, v = 100, end = false) { // 탄피 하나가 바닥에 닿는다. cal: 구경(CASES), v: 부딪힌 빠르기, end: 멈추기 직전의 잔떨림
+      const [k, rate] = CASES[cal] || CASES['5.56'], now = ac ? ac.currentTime : 0; while (clinks.length && clinks[0] < now) clinks.shift(); if (clinks.length > (v > 150 ? 15 : 8)) return; // 연사 중에는 작게 튀는 것부터 줄여, 다른 소리가 밀려나지 않게 한다
+      if (play(k + (end && k !== 'link' ? 'end.' : '.') + floor(), { g: end ? .1 : clampN(v / 290, .08, .75), x, rev: .25, vary: .012, rate, gap: .012 })) clinks.push(now + (k === 'c50' ? .9 : .35)); },
+    round(cal, x) { play('round.' + floor(), { g: .34, x, rev: .2, rate: { '9mm': 1.15, '7.62': .8 }[cal] || 1 }); }, // 쏘지 않은 탄이 떨어진다
+    drop(t, x) { play((t === 'rifle' ? 'mag5.' : 'mag9.') + floor(), { g: .5, x, rev: .2 }); },
     nade(k, x, v = 1) { k === 'swing' ? play('shove', { g: .5, x }) : play('nade.' + k, { g: { pin: .6, lever: .6, bounce: .55 }[k] * v, x, rev: .2, vary: .05 }); },
     thud(x = null) { play('thud', { g: .5, x }); }, bash(x) { play('bash', { g: .7, x, rev: .2 }); }, land() { play('run.' + floor(), { g: .6 }); play('thud', { g: .5 }); play('gear', { g: .8 }); }, door(x) { play('door', { g: .8, x, rev: .4 }); }, kick(x) { play('kick', { g: .95, x, rev: .2 }); }, shut(x) { play('shut', { g: .85, x, rev: .2 }); }, hatch(x) { play('hatch', { g: .95, x, rev: .25 }); }, heliDoor(x) { play('heliDoor', { g: 1.1, x, rev: .15, vary: .02 }); }, brake(x) { play('brake', { g: .7, x, rev: .3 }); }, cart(x) { play('cart', { g: .7, x, rev: .3 }); }, swing() { play('shove', { g: .55 }); play('gear', { g: 1 }); },
     step(sprint, crouch) { // 뛸 때는 두 발의 높이가 다르고, 네 걸음마다 숨을 내뱉는다

@@ -126,9 +126,9 @@ function gunSound(g) { // 이벤트가 없는 작동음: 손동작의 시작, �
 }
 function drop(type, x, y, n, vx = 0, vy = 0) { G.items.push({ type, x, y, n, vx, vy, age: 0 }); }
 function ejectCase(g, kind) {
-  const p = G.p, a = p.aim, x = p.x + Math.cos(a) * 12, y = p.y - 24 + p.crouch * 6 + p.hip * 8; if (g.d.rev) { G.cases.push({ x: x + rand(-2, 2), y: y + rand(2, 6), vx: rand(-25, 25), vy: rand(-20, 40), r: Math.random() * 6, t: 0, type: 'pistol', dud: kind === 'dud' }); if (G.cases.length > 90) G.cases.shift(); return; } // 리볼버는 탄피를 발밑으로 한꺼번에 쏟는다
+  const p = G.p, a = p.aim, x = p.x + Math.cos(a) * 12, y = p.y - 24 + p.crouch * 6 + p.hip * 8; if (g.d.rev) { G.cases.push({ x: x + rand(-2, 2), y: y + rand(2, 6), vx: rand(-25, 25), vy: rand(-20, 40), r: Math.random() * 6, t: 0, type: 'pistol', cal: GUNS[g.type].ammo, dud: kind === 'dud' }); if (G.cases.length > 90) G.cases.shift(); return; } // 리볼버는 탄피를 발밑으로 한꺼번에 쏟는다
   if (kind === 'live') return drop({ pistol: 'r9', mp5: 'r9', rifle: 'r5', mk14: 'r7', ak74: 'r4', m249: 'r5', shotgun: 'rs' }[g.fam], x, y, 1, -p.face * rand(20, 60), -120);
-  G.cases.push({ x, y, vx: -p.face * rand(30, 90), vy: rand(-190, -120), r: Math.random() * 6, t: 0, type: g.fam === 'mp5' ? 'pistol' : g.fam === 'm249' ? 'rifle' : g.fam, dud: kind === 'dud' }); if (g.d.belt) G.cases.push({ x: x + 1, y: y + 3, vx: -p.face * rand(10, 50), vy: rand(-70, -20), r: Math.random() * 6, t: 0, type: 'link' }); // 탄띠의 링크도 따로 떨어진다
+  G.cases.push({ x, y, vx: -p.face * rand(30, 90), vy: rand(-190, -120), r: Math.random() * 6, t: 0, type: g.fam === 'mp5' ? 'pistol' : g.fam === 'm249' ? 'rifle' : g.fam, cal: GUNS[g.type].ammo, dud: kind === 'dud' }); if (g.d.belt) G.cases.push({ x: x + 1, y: y + 3, vx: -p.face * rand(10, 50), vy: rand(-70, -20), r: Math.random() * 6, t: 0, type: 'link', cal: 'link' }); // 탄띠의 링크도 따로 떨어진다
   if (G.cases.length > 90) G.cases.shift();
 }
 // ---------- 명중률 ----------
@@ -457,16 +457,20 @@ function zombie(z, dt) {
 function see(z) { const p = G.p, n = Math.ceil(Math.abs(p.x - z.x) / 10); for (let i = 1; i < n; i++) if (solid(z.x + (p.x - z.x) * i / n, z.y - 26 + (p.y - z.y) * i / n)) return false; return true; }
 function items(dt) {
   for (const t of [...G.items]) {
-    t.age = (t.age ?? 9) + dt; t.vy = Math.min(300, (t.vy || 0) + 600 * dt); t.x += (t.vx || 0) * dt; const ny = t.y + t.vy * dt; if (tile(t.x, ny + 6) && t.vy > 0) { if (t.vy > 60 && t.age < 5) { if (/^dmag/.test(t.type)) Snd.drop(t.type === 'dmag5' || t.type === 'dmag7' || t.type === 'dmag4' || t.type === 'dmags' || t.type === 'dmagb' ? 'rifle' : 'pistol', t.x); else if (RNDS[t.type]) Snd.tink(RNDS[t.type], t.x); } t.y = Math.floor((ny + 6) / TS) * TS - 6; t.vy = 0; t.vx = 0; } else t.y = ny;
+    t.age = (t.age ?? 9) + dt; t.vy = Math.min(300, (t.vy || 0) + 600 * dt); t.x += (t.vx || 0) * dt; const ny = t.y + t.vy * dt; if (tile(t.x, ny + 6) && t.vy > 0) { if (t.vy > 60 && t.age < 5) { if (/^dmag/.test(t.type)) Snd.drop(t.type === 'dmag5' || t.type === 'dmag7' || t.type === 'dmag4' || t.type === 'dmags' || t.type === 'dmagb' ? 'rifle' : 'pistol', t.x); else if (RNDS[t.type]) Snd.round(GUNS[RNDS[t.type]].ammo, t.x); } t.y = Math.floor((ny + 6) / TS) * TS - 6; t.vy = 0; t.vx = 0; } else t.y = ny;
     if (t.y > G.H + 40) { G.items.splice(G.items.indexOf(t), 1); continue; }
     if (t.age > 14 && RNDS[t.type] && t.type !== 'rs') { G.items.splice(G.items.indexOf(t), 1); continue; } // 약실에서 뽑은 탄은 줍지 않고, 탄피처럼 잠시 뒤 사라진다
     if (t.age > .8 && t.type === 'rs' && Math.abs(t.x - G.p.x) < 14 && Math.abs(t.y - G.p.y) < 20 && ammoFor(RNDS[t.type])) { ammoFor(RNDS[t.type]).inv.loose++; G.items.splice(G.items.indexOf(t), 1); Snd.slot(); }
     if (t.age > .35 && autoTake(t) && Math.abs(t.x - G.p.x) < 15 && Math.abs(t.y - G.p.y) < 24) take(t);
   }
 }
+function bounce(q) { // 탄피가 바닥에 닿는다. 튈 때마다 간격이 줄다가(영상에서는 0.35, 0.2, 0.15초 …) 잘게 떨며 멈춘다
+  const v = Math.min(q.vy, q.up || 999); q.n = (q.n || 0) + 1; if (v < 26 || q.n > 7) { q.rest = true; if (!q.dud) Snd.tink(q.cal, q.x, v, true); return; }
+  if (q.dud) Snd.round(q.cal, q.x); else Snd.tink(q.cal, q.x, v); q.vy = -v * (q.dud ? .3 : q.n === 1 ? rand(.44, .56) : rand(.54, .7)); q.up = -q.vy; q.vx *= rand(.55, .9);
+}
 function effects(dt) {
   for (const q of G.parts) { q.t -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.stick && q.vy > 0 && solid(q.x, q.y)) { R(decal(q.x, q.y, 24), q.col, q.x - q.s, Math.floor(q.y / TS) * TS + rand(0, 1.5), q.s * rand(1.5, 4), .5); q.t = 0; } } G.parts = G.parts.filter(q => q.t > 0);
-  for (const q of G.cases) { q.t += dt; if (q.rest) continue; q.vy += 700 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += dt * 14; if (q.vy > 0 && tile(q.x, q.y)) { q.y = Math.floor(q.y / TS) * TS - 1; if (q.vy > 60) { Snd.tink(q.type, q.x, q.vy); q.vy *= -.35; q.vx *= .6; } else q.rest = true; } } G.cases = G.cases.filter(q => q.t < 14 && q.y < G.H + 20);
+  for (const q of G.cases) { q.t += dt; if (q.rest) continue; q.vy += 700 * dt; if (tile(q.x + q.vx * dt, q.y) && !tile(q.x, q.y)) q.vx *= -.4; /* 벽에 맞으면 튕겨 나온다 */ q.x += q.vx * dt; q.y += q.vy * dt; q.r += dt * 14; if (q.vy > 0 && tile(q.x, q.y)) { q.y = Math.floor(q.y / TS) * TS - 1; bounce(q); } } G.cases = G.cases.filter(q => q.t < 14 && q.y < G.H + 20);
   Nade.live(dt); for (const a of [G.tracers, G.flashes]) for (let i = a.length; i--;) if ((a[i].t -= dt) <= 0) a.splice(i, 1); gore(dt); vicStep(dt); G.shake = Math.max(0, G.shake - dt * 26);
 }
 function hold(dt) {

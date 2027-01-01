@@ -169,11 +169,26 @@ function synthMake() { // 함수 전체를 글자로 옮겨 백그라운드 일�
 
   // ---------- 떨어지는 것, 맞는 소리 ----------
   // 바닥: tile 병원 타일, hard 콘크리트, wet 젖은 옥상, grit 자갈 섞인 아스팔트
-  const FLOOR = { tile: { f: 1, dirt: 0 }, hard: { f: .92, dirt: 0 }, wet: { f: .85, dirt: .4 }, grit: { f: .7, dirt: 1 } };
+  const FLOOR = { tile: { f: 1, dirt: 0, hold: 1 }, hard: { f: .92, dirt: 0, hold: .85 }, wet: { f: .85, dirt: .4, hold: .5 }, grit: { f: .7, dirt: 1, hold: .32 } }; // hold: 탄피의 울림이 남는 정도. 음은 탄피가 정하고 바닥은 울림을 얼마나 죽이는지만 정한다
+  // 탄피마다의 울림. 주인이 준 영상(https://youtu.be/bD_teL6YREY)의 구경별 소리 셋씩을 재서 얻은 주파수, 세기, 남는 시간이다
+  const CASE = {
+    c9: { len: .42, p: .6, r: .7, hit: [5200, .0016], m: [[6960, 1, .07], [3760, .36, .05], [1700, .3, .016], [9300, .16, .03]] },
+    c5: { len: .46, p: .6, r: .42, hit: [6800, .0014], m: [[5970, .8, .04], [4100, .45, .045], [11230, .7, .07], [15270, 1, .085], [1750, .4, .03]] },
+    c7: { len: .55, p: .62, hit: [6000, .0018], m: [[10640, 1, .09], [13480, .6, .09], [14890, .4, .1], [4600, .3, .04], [3500, .25, .03]] },
+    c50: { len: 1, p: .46, hit: [4200, .002], m: [[6598, 3, .32], [6230, 1.1, .16], [4970, .3, .05], [1900, .5, .02]] },
+    hull: { len: .22, p: .55, r: .7, hit: [4300, .0022], m: [[1336, 1, .038], [4560, .8, .03], [4720, .5, .035], [5980, .4, .03], [7400, .25, .03], [720, .6, .012]] } // 플라스틱 몸통에 놋쇠 밑동
+  };
+  function sing(o, at, amp, f, tau) { // 줄어드는 사인파 하나. 탄피 소리는 수가 많아 사인을 매번 구하지 않고 앞의 두 값으로 이어 간다(ring의 몇 배로 빠르다)
+    const s = Math.round(at * SR), w = TAU * f / SR, r = Math.exp(-1 / (tau * SR)), a1 = 2 * r * Math.cos(w), a2 = -r * r, n = Math.min(o.length - s, tau * 5.5 * SR | 0); let y1 = -Math.sin(w) * amp / r, y2 = -Math.sin(2 * w) * amp / (r * r); for (let i = 0; i < n; i++) { const y = a1 * y1 + a2 * y2; y2 = y1; y1 = y; o[s + i] += y; }
+  }
+  function chink(o, at, amp, q, F, hold = 1) { // 바닥에 부딪힌 탄피: 날카로운 접촉음 뒤에 가늘게 울린다. 닿는 자리에 따라 어느 음이 크게 나는지가 달라진다
+    const k = rr(.985, 1.015); tick(o, at, amp * .55, q.hit[0] * rr(.85, 1.2), .5, q.hit[1]); tick(o, at + .0015, amp * .1, q.hit[0] * .8, .5, q.hit[1] * 6); q.m.forEach(([f, a, t], i) => sing(o, at, amp * .11 * (q.r || 1) * (F.dirt > .9 ? .5 : 1) * a * (i ? rr(.3, 1.6) : rr(.7, 1.25)), f * k, t * F.hold * hold));
+  }
   const HIT = {
-    brass9: fl => make(.3, .5, o => { const k = FLOOR[fl].f * rr(.94, 1.08); ring(o, 0, .5, [[4650 * k, 1, .05], [7300 * k, .7, .035], [10900 * k, .4, .02], [2500 * k, .25, .02]], FLOOR[fl].dirt > .9 ? .3 : 1); tick(o, 0, .25, 5200, 1); }),
-    brass5: fl => make(.36, .5, o => { const k = FLOOR[fl].f * rr(.94, 1.08); ring(o, 0, .5, [[3350 * k, 1, .06], [5900 * k, .8, .045], [8800 * k, .45, .026], [1900 * k, .25, .024]], FLOOR[fl].dirt > .9 ? .3 : 1); tick(o, 0, .25, 4300, 1); }),
-    hull: fl => make(.18, .42, o => { ring(o, 0, .4, [[720, 1, .012], [1350, .8, .01], [2500, .4, .006]]); ring(o, .001, .1, [[3800 * FLOOR[fl].f, 1, .02], [6100, .6, .014]]); tick(o, 0, .3, 1800, 1); }), // 플라스틱 산탄 껍데기
+    brass: (k, fl) => { const q = CASE[k], F = FLOOR[fl]; return make(q.len * F.hold + .06, q.p, o => { chink(o, 0, 1, q, F); if (F.dirt) mix(o, bq(nz(.07, t => ex(t, .012)), 'bp', 2400, .6), .5 * F.dirt); let n = o.length, m = n * .3 | 0; for (let i = 0; i < m; i++) o[n - 1 - i] *= i / m; }); }, // 한 번 튀는 소리
+    settle: (k, fl) => { const q = CASE[k], F = FLOOR[fl]; return make(.3 + q.len * F.hold * .6, q.p, o => { let t = 0, d = rr(.042, .056), a = 1; for (let i = 0; i < 7; i++) { chink(o, t, a * rr(.55, 1.1), q, F, .5); t += d * rr(.8, 1.15); d *= .84; a *= .74; } }); }, // 멈추기 직전에 잘게 떨며 구르는 소리
+    round: fl => make(.16, .5, o => { tick(o, 0, 1, 3800, .6, .0016); ring(o, 0, .16, [[2350, 1, .011], [4700, .7, .008], [1180, .6, .009]], FLOOR[fl].hold); thud(o, 0, .25, 420, 260, .006); }), // 화약과 탄두가 든 실탄은 울리지 않고 둔하다
+    link: fl => make(.2, .42, o => { tick(o, 0, 1, 6500, .6, .001); ring(o, 0, .2, [[5200, 1, .018], [8300, .8, .014], [3100, .5, .012]], FLOOR[fl].hold); tick(o, rr(.02, .035), .5, 5600, .8, .001); }), // 탄띠의 얇은 강철 고리
     mag9: fl => make(.4, .56, o => { for (const [t, a] of [[0, 1], [.09, .45], [.15, .22]]) { clank(o, t, a, 'poly', { hard: 2000 }); ring(o, t, .08 * a, MODE.slide, 1.5); } if (FLOOR[fl].dirt) mix(o, bq(nz(.12, t => ex(t, .03)), 'bp', 2600, .6), .5 * FLOOR[fl].dirt); }),
     mag5: fl => make(.45, .62, o => { for (const [t, a] of [[0, 1], [.11, .5], [.19, .22]]) { clank(o, t, a, 'poly', { hard: 1400, body: 1.6 }); thud(o, t, .4 * a, 180, 110, .014); } if (FLOOR[fl].dirt) mix(o, bq(nz(.12, t => ex(t, .03)), 'bp', 2300, .6), .5 * FLOOR[fl].dirt); }),
     flesh: () => make(.3, .72, o => { thud(o, 0, .9, 170, 62, .03); mix(o, bq(nz(.08, t => ex(t, .012)), 'bp', 850, .7), 1.6); tick(o, 0, .5, 2600, .7, .005); wet(o, .012, .2, .6, 1000); }),
@@ -344,7 +359,7 @@ function synthMake() { // 함수 전체를 글자로 옮겨 백그라운드 일�
   for (const e in GUN) if (GUN[e].shotgun) GUN[e].m1014 = /^(pull|back|fwd|lock|check|click|stuck)$/.test(e) ? GUN[e].rifle : GUN[e].shotgun; GUN.bump.ks12 = GUN.bump.ak74; // M1014: 노리쇠는 소총처럼, 나머지는 산탄총처럼
   const LIST = {}, put = (name, n, fn, late) => LIST[name] = { n, fn, late };
   for (const t in SHOT) put('shot.' + t, 5, () => shot(t)); for (const t in QUIET) put('quiet.' + t, 5, () => hushed(t)); for (const e in GUN) for (const t in GUN[e]) put(e + '.' + t, /^(pull|back|fwd|draw|shell|fill|ads)$/.test(e) ? 4 : 3, GUN[e][t]);
-  for (const f in FLOOR) { for (const k of ['brass9', 'brass5', 'hull']) put(k + '.' + f, 4, () => HIT[k](f), true); for (const k of ['mag9', 'mag5']) put(k + '.' + f, 2, () => HIT[k](f), true); put('step.' + f, 6, () => stepBuf(f, false)); put('run.' + f, 6, () => stepBuf(f, true)); put('dash.' + f, 6, () => dash(f), true); put('flee.' + f, 5, () => flee(f), true); put('bare.' + f, 6, () => bare(f), true); put('plod.' + f, 5, () => plod(f), true); put('drag.' + f, 5, () => drag(f), true); put('crawl.' + f, 3, () => crawl(f), true); put('wall.' + f, 4, () => HIT.wall(f), true); }
+  for (const f in FLOOR) { for (const k in CASE) { put(k + '.' + f, 5, () => HIT.brass(k, f), true); put(k + 'end.' + f, 3, () => HIT.settle(k, f), true); } for (const k of ['round', 'link']) put(k + '.' + f, 3, () => HIT[k](f), true); for (const k of ['mag9', 'mag5']) put(k + '.' + f, 2, () => HIT[k](f), true); put('step.' + f, 6, () => stepBuf(f, false)); put('run.' + f, 6, () => stepBuf(f, true)); put('dash.' + f, 6, () => dash(f), true); put('flee.' + f, 5, () => flee(f), true); put('bare.' + f, 6, () => bare(f), true); put('plod.' + f, 5, () => plod(f), true); put('drag.' + f, 5, () => drag(f), true); put('crawl.' + f, 3, () => crawl(f), true); put('wall.' + f, 4, () => HIT.wall(f), true); }
   for (const k of ['flesh', 'head', 'gore', 'steel', 'drum', 'wood', 'smash', 'ricochet', 'shove', 'bash', 'thud', 'body', 'chunk', 'boom', 'door', 'kick', 'shut', 'hatch', 'heliDoor', 'cart', 'brake']) put(k, { flesh: 5, head: 4, gore: 4, boom: 2, smash: 2, heliDoor: 2 }[k] || 3, HIT[k]);
   put('nade.pin', 3, HIT.nadePin); put('nade.lever', 3, HIT.nadeLever); put('nade.bounce', 4, HIT.nadeBounce);
   for (const k in VOX) put('z.' + k, { idle: 9, moan: 5, alert: 5, attack: 5, hurt: 5, death: 5, hear: 4, growl: 9, snarl: 6, pant: 5 }[k] || 3, VOX[k]); put('gasp', 6, GASP); put('talk', 6, TALK); put('pain', 4, PAIN); put('mandie', 4, HUMDIE); put('fallen', 1, FALL_); put('breath', 4, breathBuf); put('heart', 1, heart); put('ringing', 1, ringing); put('gear', 4, gear);

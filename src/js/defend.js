@@ -150,8 +150,8 @@ function ally(dt) {
   else { a.cd = ALLYGUN.gap * rand(.8, 1.3); a.kick = .7; Snd.allyShot(a.gx); }
   const ang = a.aim, tip = armed ? mgAt(ang, ...K.tip, 0, K) : [12.5 + Math.cos(ang) * 17, -22 + Math.sin(ang) * 17], mx = a.gx + tip[0], my = GROUND + tip[1]; G.flashes.push({ x: mx, y: my, a: ang, t: .05, big: armed ? rand(.9, 1.25) * K.flash : .7, mg: armed && rand(.6, 1.2) });
   if (armed) { // 탄피는 총 밑으로, 탄띠 고리는 옆으로 빠진다
-    const [x, y] = mgAt(ang, ...K.cases, 0, K), [u, v] = mgAt(ang, ...K.links, 0, K); G.cases.push({ x: a.gx + x, y: GROUND + y, vx: rand(-45, 5), vy: rand(10, 60), r: rand(0, 3), t: 5, type: K.case }); part(a.gx + u, GROUND + v, rand(15, 70), rand(-70, -10), .7, pickOf(['#7c828d', '#c9ced8']), 1, 420); if (m.burst <= 0) for (let i = 0; i < 4; i++) wisp(mx, my, .6);
-  } else G.cases.push({ x: ox + 4, y: oy, vx: rand(-40, 20), vy: rand(-90, -30), r: 0, t: 8, type: 'rifle' });
+    const [x, y] = mgAt(ang, ...K.cases, 0, K), [u, v] = mgAt(ang, ...K.links, 0, K); G.cases.push({ x: a.gx + x, y: GROUND + y, vx: rand(-45, 5), vy: rand(10, 60), r: rand(0, 3), t: 5, type: K.case, cal: K.cal.replace('mm', '') }); part(a.gx + u, GROUND + v, rand(15, 70), rand(-70, -10), .7, pickOf(['#7c828d', '#c9ced8']), 1, 420); if (m.burst <= 0) for (let i = 0; i < 4; i++) wisp(mx, my, .6);
+  } else G.cases.push({ x: ox + 4, y: oy, vx: rand(-40, 20), vy: rand(-90, -30), r: 0, t: 8, type: 'rifle', cal: '5.56' });
   if (G.cases.length > 110) G.cases.shift();
   shootRay(mx - Math.cos(ang) * 20, my - Math.sin(ang) * 20, ang + (Math.random() + Math.random() - 1) * W.spread, W, mx, my);
 }

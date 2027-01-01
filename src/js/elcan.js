@@ -37,7 +37,7 @@ function elcanSmall(c) { // 손에 든 그림: 갈색 몸통, 네모난 집, 둥
 addPart('sight', ELCAN, elcanBig, elcanSmall);
 
 const hasZoom = g => !!g && !!g.mods && g.mods.sight === 'elcan', zoomed = g => hasZoom(g) && g.pow !== 1;
-function zoomLever(g) { // X: 왼손으로 레버를 젖혀 배율을 바꾼다. 가운데를 넘는 순간에 바뀐다
+function zoomLever(g) { // Alt: 왼손으로 레버를 젖혀 배율을 바꾼다. 가운데를 넘는 순간에 바뀐다
   if (!hasZoom(g)) return false; if (G.p.sprint) say('달리는 중에는 손을 쓸 수 없다'); else if (g.busy || g.inv.hand || G.p.sw > 0) say('손이 바쁘다');
   else { let hit = false; g.act = { name: 'zoom', t: 0, dur: THROW.dur, to: g.pow === 1 ? 4 : 1, label: '배율 바꾸기', tick: a => { if (hit || a.t < THROW.reach + THROW.swing * .7) return; hit = true; g.pow = a.to; g.fit(); Snd.mode(g.type); say(g.pow === 1 ? '1배: 빠르게 겨눈다' : '4배: 멀리까지 겨눈다'); }, done() {} }; } return true;
 }

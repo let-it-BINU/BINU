@@ -22,8 +22,11 @@ GUNS.ak74 = { cls: 'ar', name: 'AK-74M', short: 'AK-74M', size: .67, slot: 'long
   dmg: 43, pellets: 1, pen: [4, .88], spread: .0135, kick: .045, noise: 385, feed: .0035, stove: .002, dbl: .0015, skip: 0, dud: .004, seat: .42 };
 GUNS.ks12 = { cls: 'sg', name: 'KS-12T', short: 'KS-12', fam: 'shotgun', clip: true, size: .67, slot: 'long', ammo: '12ga', cap: 5, maxMags: 6, back: .15, fwd: .06, modes: ['safe', 'semi'], auto: true, gas: [.05, .07], ak: true, noLock: true, // AK의 작동부를 쓰는 탄창식 산탄총. clip: 탄도와 산탄은 산탄총(fam)이지만, 탄창과 드는 자세와 손동작은 소총처럼 다룬다. 물렁한 산탄 껍데기를 큰 탄창에서 올리느라 관형 탄창보다 고장이 잦다
   dmg: 38, pellets: 9, pen: [2, .25], spread: .0425, kick: .3, noise: 420, feed: .02, stove: .009, dbl: .006, skip: 0, dud: .006, seat: .44 };
+// .45 구경 싱글액션 권총. 9mm보다 한 발이 세고 반동도 세다. thumb: 엄지로 올리는 안전장치(공이치기가 젖혀져 있어야 올라가고, 올리면 슬라이드가 잠긴다), push: 쏠 때 총과 몸이 밀리는 정도에 곱하는 값
+GUNS.m45 = { cls: 'hand', name: 'M45 MEU', short: 'M45', fam: 'pistol', clip: true, size: .74, slot: 'side', ammo: '.45', cap: 7, maxMags: 6, back: .12, fwd: .06, modes: ['semi', 'safe'], auto: true, thumb: true, up: 1.35, push: 1.55,
+  dmg: 56, pellets: 1, pen: [2, .45], spread: .019, kick: .18, noise: 275, feed: .012, stove: .006, dbl: .003, skip: 0, dud: .004, seat: .32 };
 const tubed = t => GUNS[t].pellets > 1 && !GUNS[t].clip; // 관형 탄창 산탄총인가. 산탄을 한 발씩 넣는 총이다
-const MAGITEM = { pistol: 'dmag9', rifle: 'dmag5', mp5: 'dmagk', mk14: 'dmag7', ak74: 'dmag4', m249: 'dmagb', ks12: 'dmags' }; // 탄창의 갈래(kin)마다 바닥에 떨어진 탄창의 이름
+const MAGITEM = { pistol: 'dmag9', rifle: 'dmag5', mp5: 'dmagk', mk14: 'dmag7', ak74: 'dmag4', m249: 'dmagb', ks12: 'dmags', m45: 'dmagp' }; // 탄창의 갈래(kin)마다 바닥에 떨어진 탄창의 이름
 GUNS.mp5.noLock = true;
 // 경기관총. belt: 오픈볼트에 탄띠로 쏘는 총(아래의 Belt). 노리쇠가 뒤에 걸려 있다가 방아쇠를 당기면 전진하며 탄을 물고 들어가 바로 쏜다. mag는 탄통, cap은 탄띠의 발수. back과 fwd: 손으로 당기는 초, 쏠 때의 왕복은 gas
 GUNS.m249 = { cls: 'lmg', name: 'M249 경기관총', short: 'M249', size: .67, slot: 'long', ammo: '5.56', cap: 200, maxMags: 2, back: .3, fwd: .06, modes: ['safe', 'auto'], auto: true, belt: true, gas: [.03, .045],
@@ -40,13 +43,13 @@ const STANCE = {
   rifle: [{ name: '견착', full: '일반 견착 자세', spread: 0, burst: 1, cost: 1, walk: 62 }, { name: '액티브 에이밍', full: '액티브 에이밍 자세', spread: .022, burst: .45, cost: .5, walk: 80 }]
 };
 STANCE.mp5 = STANCE.rifle.map(s => ({ ...s, spread: s.spread * .68 })); // SMG는 액티브 에이밍에서도 소총보다 덜 퍼진다
-STANCE.revolver = STANCE.pistol; STANCE.mk14 = STANCE.ak74 = STANCE.ks12 = STANCE.rifle; STANCE.m249 = STANCE.rifle.map((s, i) => ({ ...s, walk: i ? 62 : 46 })); // 경기관총은 무거워 조준하고 걷는 것이 느리다
+STANCE.revolver = STANCE.m45 = STANCE.pistol; STANCE.mk14 = STANCE.ak74 = STANCE.ks12 = STANCE.rifle; STANCE.m249 = STANCE.rifle.map((s, i) => ({ ...s, walk: i ? 62 : 46 })); // 경기관총은 무거워 조준하고 걷는 것이 느리다
 // 리볼버의 시간(초). pull: 더블액션에서 방아쇠를 끝까지 당기는 시간(이만큼 누르고 있어야 나간다), cock: 엄지로 공이치기를 젖히는 시간, rest: 싱글액션에서 쏘고 나서 다시 젖히기 시작할 때까지, open, dump, shut: 실린더 열기, 탄피 털기, 닫기, one: 낱탄 한 발 넣기, down: 공이치기를 살살 내리기
 const REV = { pull: .2, cock: .42, rest: .1, open: .26, dump: .34, shut: .18, one: .38, down: .26 };
 const SLAP = { dur: .46, up: .38, top: .46, hit: .6 }; // HK 슬랩. 손을 머리 높이로 들어(up) 잠깐 멈췄다가(top) 내려친다(hit)
 // 폐쇄 확인(E): 약실이 완전히 닫히도록 친다. hits: 손이 닿는 순간들(전체 동작에 대한 비율), hold: 닿은 채 누르고 있는 비율. 한 번 치면 탄창 하나만큼 쏘는 동안 고장이 SEALED배로 준다
 const SEALED = .3, SEAL = {
-  pistol: { dur: .44, hits: [.5], hold: .08, label: '슬라이드 치기' }, rifle: { dur: .64, hits: [.38, .66], hold: .06, label: '전진기 치기' }, mcx: { dur: .58, hits: [.42], hold: .26, label: '전진기 누르기' },
+  pistol: { dur: .44, hits: [.5], hold: .08, label: '슬라이드 치기' }, m45: { dur: .44, hits: [.5], hold: .08, label: '슬라이드 치기' }, rifle: { dur: .64, hits: [.38, .66], hold: .06, label: '전진기 치기' }, mcx: { dur: .58, hits: [.42], hold: .26, label: '전진기 누르기' },
   shotgun: { dur: .64, hits: [.4, .68], hold: .06, label: '튜브 치기' }, m1014: { dur: .48, hits: [.5], hold: .09, label: '노리쇠 치기' },
   mp5: { dur: .56, hits: [.45], hold: .2, label: '노리쇠 밀기' }, mk14: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ks12: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ak74: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }
 };
@@ -97,7 +100,7 @@ class Gun {
   // mag: 탄창 빼기, 끼우기 / emer: 바로 버리기 / pouch: 꺼내기, 넣기 / tap: 탄창 치기 / seal: 폐쇄 확인 / rack: 노리쇠 왕복 / mode: 조정간
   do(name, env = {}) {
     const v = this.inv, q = this.queue, a = this.act;
-    if (name === 'mode') { const m = this.d.modes; if (m.length < 2) return this.on('msg', '글록은 방아쇠 안전장치뿐이라 조작할 것이 없다'); if (this.d.ak && this.slide > .02 && m[(m.indexOf(this.mode) + 1) % m.length] === 'safe') return this.on('msg', '노리쇠가 끝까지 닫혀야 안전 레버를 올릴 수 있다'); this.mode = m[(m.indexOf(this.mode) + 1) % m.length]; this.on('mode'); return; }
+    if (name === 'mode') { const m = this.d.modes; if (m.length < 2) return this.on('msg', '글록은 방아쇠 안전장치뿐이라 조작할 것이 없다'); if (this.d.thumb && this.mode !== 'safe' && (this.locked || this.slide > .02 || !this.cocked)) return this.on('msg', this.locked || this.slide > .02 ? '슬라이드가 닫혀야 안전장치를 올릴 수 있다' : '공이치기가 젖혀져 있어야 안전장치를 올릴 수 있다'); if (this.d.ak && this.slide > .02 && m[(m.indexOf(this.mode) + 1) % m.length] === 'safe') return this.on('msg', '노리쇠가 끝까지 닫혀야 안전 레버를 올릴 수 있다'); this.mode = m[(m.indexOf(this.mode) + 1) % m.length]; this.on('mode'); return; }
     if (name === 'mag' && !this.isTube) {   // R을 빠르게 두 번: 긴급 제거
       if (a && (a.name === 'out' || (a.name === 'tac' && this.swapOld === null)) && !q.length) { if (this.bumps) return this.bump(env, a.t * .5); this.act = { name: 'drop', t: 0, dur: .05, label: '탄창 버리기', done: () => this.dropMag() }; return; }
       if (a && (a.name === 'in' || a.name === 'tac' || a.name === 'bump')) return;
@@ -111,7 +114,7 @@ class Gun {
     if (this.barred && (name === 'rack' || name === 'park' || name === 'seal')) return this.on('barred');
     if (name === 'rack' || name === 'park') { this.rack(); if (name === 'park' && this.holdable) this.hold = true; return; }
     if (name === 'seal') { // 노리쇠 전진기를 누르거나, 슬라이드 뒤, 튜브, 노리쇠를 쳐서 끝까지 닫는다
-      const bolt = this.type === 'pistol' ? '슬라이드' : '노리쇠'; if (this.locked) return this.on('msg', bolt + '가 열려 있다. Q로 먼저 전진시켜라'); if (this.jam) return this.on('dry', this.jam); if (this.gas || this.slide > .02) return;
+      const bolt = this.fam === 'pistol' ? '슬라이드' : '노리쇠'; if (this.locked) return this.on('msg', bolt + '가 열려 있다. Q로 먼저 전진시켜라'); if (this.jam) return this.on('dry', this.jam); if (this.gas || this.slide > .02) return;
       const S = SEAL[this.type]; let i = 0; go('seal', S.dur, () => {}, S.label);
       this.act.tick = a => { while (i < S.hits.length && a.t >= S.hits[i] * S.dur) { i++; this.on('sealHit', i); if (i === S.hits.length) { this.seal = this.d.cap; this.on('sealed'); } } }; return;
     }
@@ -166,7 +169,7 @@ class Gun {
       }, '탄창 치기');
     }
   }
-  get barred() { return !!this.d.ak && this.mode === 'safe'; } // AK의 안전 레버는 장전 손잡이가 지나는 홈을 막는다. 탄창은 그대로 빼고 끼울 수 있다
+  get barred() { return !!(this.d.ak || this.d.thumb) && this.mode === 'safe'; } // 1911의 안전장치는 슬라이드의 홈에 걸린다. AK의 안전 레버는 장전 손잡이가 지나는 홈을 막는다. 탄창은 그대로 빼고 끼울 수 있다
   get bumps() { return !!this.d.ak && !!this.mag && !!this.inv.hand && this.inv.hand.n > 0 && this.jam !== 'double'; } // 쳐내기 재장전을 할 수 있는가
   bump(env, t = 0) { // AK: 왼손에 든 새 탄창으로 멈치를 밀며 꽂힌 탄창을 앞으로 쳐내고, 앞턱을 걸어 뒤로 젖혀 끼운다. 쳐낸 탄창은 버린다
     const v = this.inv; this.act = { name: 'bump', t, dur: KNOCK.dur, label: '탄창 쳐내기', done: () => {}, tick: a => { const k = a.t / a.dur;
@@ -280,7 +283,7 @@ class Gun {
     if (this.d.auto) { this.gas = true; this.mot = 'back'; }
   }
   // 지금 상태에서 다음에 할 일 (초보자 안내용)
-  hint() { const s = this.next(); return this.barred && /Q/.test(s) ? 'B로 안전 레버부터 내려라. 노리쇠가 막혀 있다' : s; }
+  hint() { const s = this.next(); return this.barred && /Q/.test(s) ? this.d.thumb ? 'B로 안전장치부터 내려라. 슬라이드가 잠겨 있다' : 'B로 안전 레버부터 내려라. 노리쇠가 막혀 있다' : s; }
   next() {
     const v = this.inv, h = v.hand, some = v.mags.some(n => n); if (this.gas || this.peek) return '';
     if (this.jam === 'feed') return '급탄 불량! C로 탄창을 쳐라';
@@ -297,7 +300,7 @@ class Gun {
       const none = !this.chamber;
       if (none && this.mag && this.mag.n === 0) return h && h.n ? this.d.ak ? 'R을 빠르게 두 번 눌러 왼손의 새 탄창으로 쳐내라' : 'R로 왼손 탄창과 교환해라' : some ? '탄창이 비었다. R을 빠르게 두 번 눌러 버려라' : '탄이 없다. 무기를 바꾸거나 V로 밀어내라';
       if (none && !this.mag) return h ? (h.n ? 'R로 탄창을 끼워라' : some ? v.mags[v.sel] ? 'F로 새 탄창과 바꿔라' : '휠로 탄이 든 탄창을 골라라' : '탄이 없다. 무기를 바꿔라') : v.mags.length ? 'F로 탄창을 꺼내라' : '예비 탄창이 없다';
-      if (this.locked && this.d.hk) return 'Q를 눌러 장전 손잡이를 내려쳐라'; if (this.locked) return `Q를 짧게 눌러 ${this.type === 'pistol' ? '슬라이드' : '노리쇠'}를 전진시켜라`;
+      if (this.locked && this.d.hk) return 'Q를 눌러 장전 손잡이를 내려쳐라'; if (this.locked) return `Q를 짧게 눌러 ${this.fam === 'pistol' ? '슬라이드' : '노리쇠'}를 전진시켜라`;
       if (none) return 'Q를 짧게 눌러 약실에 올려라';
     }
     if (this.mode === 'safe') return 'B로 안전장치를 풀어라';

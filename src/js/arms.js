@@ -3,6 +3,7 @@
 const SLOTS = [{ name: '권총', kind: 'side' }, { name: '장총', kind: 'long' }];
 const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산탄총과 리볼버만)
   pistol: { desc: '처음부터 지닌 권총', price: 150, was: 4900, sold: '41만', star: 4.7, n: 15 },
+  m45: { desc: '.45 구경. 강하고 반동이 크다', price: 380, was: 12900, sold: '5,118', star: 4.8, n: 7 },
   m10: { desc: '리볼버. 고장은 불발뿐', price: 120, was: 3900, sold: '7,302', star: 4.8, n: 6, loose: 12 },
   shotgun: { desc: '펌프. 산탄 12발 포함', price: 320, was: 9900, sold: '3.3만', star: 4.8, n: 6, loose: 6 },
   m1014: { desc: '반자동. 산탄 12발 포함', price: 560, was: 18900, sold: '8,140', star: 4.9, n: 6, loose: 6 },
@@ -14,7 +15,7 @@ const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산�
   ak74: { desc: '자동. 반동이 작다', price: 650, was: 17900, sold: '7,474', star: 4.9, n: 30 },
   m249: { desc: '경기관총. 탄띠 급탄', price: 1500, was: 54900, sold: '1,249', star: 4.8, n: 200 }
 };
-const AMMOS = { '9mm': '9mm', '.38': '.38', '12ga': '산탄', '5.56': '5.56mm', '7.62': '7.62mm', '5.45': '5.45mm' }; // 구경의 이름
+const AMMOS = { '9mm': '9mm', '.45': '.45', '.38': '.38', '12ga': '산탄', '5.56': '5.56mm', '7.62': '7.62mm', '5.45': '5.45mm' }; // 구경의 이름
 const CLASSES = { ar: '소총', smg: '기관단총', sg: '산탄총', dmr: '지정사수소총', lmg: '경기관총', hand: '권총', rev: '리볼버' }; // 총의 분류. 총마다 GUNS의 cls에 적는다. 이 차례대로 단추가 놓인다
 let clsNow = ''; // 무기 목록에서 펼친 분류. 비어 있으면 지금 지닌 총의 분류
 function clsPick(s, held) { // 슬롯 s에 넣을 수 있는 총을 분류로 묶는다. l: 분류들(권총 자리는 총이 적어 나누지 않는다), k: 펼친 분류, ts: 그 분류의 총

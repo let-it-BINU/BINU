@@ -86,7 +86,8 @@ MODS.ak74 = { // 조준경, 전방 손잡이, 조명, 개머리판은 fitGun이 
   ammo: [{ id: 'ap', name: '7N24 AP탄 (검은 탄두)', price: 320, fx: { ap: 1, dmg: .9, pen: [7, .97], keep: .88 } }, { id: 'hp', name: '5.45mm HP탄 (할로 포인트)', price: 260, fx: { hp: 1, dmg: 1.4, pen: [1, 0] } }]
 };
 const EXPS = { id: 'exps', name: 'EOTech EXPS3', price: 190, fx: { fall: .62 } }; // 모든 주무기에 맞는 홀로그램 조준경. 파일 끝의 addPart가 총마다 넣는다
-const newPart = (type, m) => type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
+const AR15 = ['rifle', 'mcx']; // PRS GEN3를 달 수 있는 AR-15 계열
+const newPart = (type, m) => m && m.stock === 'prs' && !AR15.includes(type) ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
 const modOf = (type, slot, id) => MODS[type][slot].find(q => q.id === id), modKey = m => MSLOT.map(s => m && m[s] || '').join();
 const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1 };
 const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다
@@ -247,10 +248,10 @@ const MODBIG = {
     },
     'stock.prs'(c) { // Magpul PRS GEN3, 늘리지 않은 상태. 사진(옆모습)을 잰 비율 그대로: 아래 수는 확대한 사진의 점이고 Z가 그림의 자리로 옮긴다
       const k = .065, X = x => 65 + (x - 1440) * k, Y = y => 13 + (y - 125) * k, Z = l => l.map(([x, y]) => [X(x), Y(y)]), PZ = (col, l) => P(c, col, Z(l)), LZ = (col, x, y, u, v, w = .5) => L(c, col, X(x), Y(y), X(u), Y(v), w), RZ = (col, x, y, w, h) => R(c, col, X(x), Y(y), Math.max(.5, w * k), Math.max(.5, h * k));
-      PZ(POLY, [[245, 128], [1440, 125], [1440, 345], [1030, 345], [940, 480], [905, 640], [260, 702], [245, 690]]); // 총몸: 곧은 윗선, 비스듬한 손아귀, 뒤로 갈수록 깊어지는 아랫면
+      PZ(POLY, [[245, 128], [1575, 125], [1575, 345], [1030, 345], [940, 480], [905, 640], [260, 702], [245, 690]]); // 총몸: 곧은 윗선, 비스듬한 손아귀, 뒤로 갈수록 깊어지는 아랫면
       PZ(['#3a3835', '#262523', '#171615'], [[135, 145], [165, 130], [255, 130], [262, 705], [175, 712], [145, 675], [130, 600], [130, 230]]); for (let y = 190; y < 660; y += 22) RZ('#575450', 128, y, 16, 11); LZ('#66625d', 235, 150, 245, 680); LZ('#0c0d10', 300, 135, 358, 697); // 어깨 받침과 잔골
       PZ(['#7b808a', '#565b65', '#42464f'], [[440, 108], [975, 108], [968, 140], [862, 410], [835, 438], [600, 440], [566, 415], [435, 190]]); LZ('#aab0bc', 445, 112, 970, 112); LZ('#17181b', 435, 190, 570, 420); LZ('#17181b', 570, 424, 835, 442); LZ('#17181b', 835, 442, 975, 120); // 뺨받이
-      LZ('#8d939f', 250, 132, 435, 130); LZ('#8d939f', 978, 128, 1436, 128); LZ('#17181b', 1085, 130, 1085, 190); LZ('#17181b', 1085, 190, 1165, 335); LZ('#777c87', 1030, 340, 1436, 340); LZ('#777c87', 1028, 345, 940, 480); LZ('#1b1c20', 380, 610, 880, 585); // 앞쪽 목의 선
+      LZ('#8d939f', 250, 132, 435, 130); LZ('#8d939f', 978, 128, 1571, 128); LZ('#17181b', 1085, 130, 1085, 190); LZ('#17181b', 1085, 190, 1165, 335); LZ('#777c87', 1030, 340, 1571, 340); LZ('#777c87', 1028, 345, 940, 480); LZ('#1b1c20', 380, 610, 880, 585); // 앞쪽 목의 선
       PZ('#17181b', [[1195, 270], [1215, 258], [1255, 258], [1275, 270], [1275, 320], [1255, 335], [1215, 335], [1195, 320]]); PZ('#8d939f', [[1208, 275], [1225, 268], [1248, 268], [1262, 280], [1262, 312], [1245, 325], [1222, 325], [1208, 312]]); RZ('#0c0d10', 1220, 282, 30, 30); // 멜빵 고리 구멍
       RZ('#0c0d10', 430, 300, 72, 178); for (let y = 315; y < 465; y += 30) { RZ('#8d939f', 440, y, 52, 12); RZ('#3a3c42', 440, y + 12, 52, 12); } // 뺨받이 높이를 조절하는 톱니바퀴
       RZ('#0c0d10', 360, 360, 55, 205); V(c, ['#6a6f79', '#2a2c31'], X(368), Y(370), 38 * k, 180 * k); PZ('#0c0d10', [[345, 330], [362, 305], [402, 305], [420, 330], [420, 365], [402, 385], [362, 385], [345, 365]]); PZ('#aab0bc', [[355, 335], [368, 318], [396, 318], [408, 335], [408, 360], [396, 372], [368, 372], [355, 360]]); RZ('#0c0d10', 370, 335, 25, 25); RZ('#c5cad3', 375, 530, 22, 18); // 뒤쪽 멈치 손잡이
@@ -442,6 +443,7 @@ function fitGun(type) { // 새 총에 COMMON의 부착물을 모두 단다
 for (const t in SMALLMOD) wrapSmall(t);
 for (const id of ['dot', 'acog']) { const p = COMMON.long.find(p => p.slot === 'sight' && p.q.id === id); mountPart('mp5', 'sight', id === 'dot' ? { ...p.q, id: 'm68' } : p.q, p.big, p.small); } // MP5의 M68은 이름이 m68이다. dot은 없앤 홀로그램 조준경의 이름이라 newPart가 EXPS3로 바꾼다
 for (const t in MOUNT) if (!MODS[t] || !MODS[t].sight) fitGun(t); // MODS에 base만 적은 새 총. addPart보다 앞에서 부른다(addPart가 sight를 먼저 만들면 새 총인 줄 모른다)
+for (const t in MODS) if (!AR15.includes(t)) MODS[t].stock = (MODS[t].stock || []).filter(p => p.id !== 'prs'); // 물려받은 PRS GEN3는 AR-15 계열에만 남긴다
 addPart('sight', EXPS, c => holoBig(c, 0, 0), c => holo(c, 0, 0));
 
 for (const t in MODS) { const S = MODS[t]; S.barrel = S.barrel || []; S.base = S.base || {}; S.none = S.none || {}; S.base.barrel = S.base.barrel || '기본 총열'; if (!S.barrel.length) S.none.barrel = S.none.barrel || '이 총의 총열은 바꾸지 않는다'; } // 총열을 바꾸는 총은 M4A1과 M249이다

@@ -1,5 +1,5 @@
 // Magpul RVG(레일 수직 손잡이). 사용자가 준 옆면 사진(800x500)의 점을 그대로 옮겼다. 사진의 높이 425점이 실물 88.9mm(3.5인치)이다
-// 짧고 가벼워 KAC 수직 손잡이보다 반동은 조금 덜 잡지만 총을 빨리 든다. 피카티니 전용이라 M-LOK 핸드가드(MCX, Mk16, G28의 Geissele)에는 M-LOK용인 Magpul MVG를 단다. 성능과 저장 이름은 같다
+// 짧고 가벼워 KAC 수직 손잡이보다 반동은 조금 덜 잡지만 총을 빨리 든다. 피카티니 전용이라 M-LOK 핸드가드(MCX, M7, Mk16, G28의 Geissele)에는 M-LOK용인 Magpul MVG를 단다. 성능과 저장 이름은 같다
 const RVG = { id: 'rvg', name: 'Magpul RVG', price: 120, fx: { up: .83, hip: .95 } };
 const RVK = 29.2 / 425, rvPt = (x, y) => [(x - 398) * RVK, (y - 42) * RVK - 1.5]; // 사진의 42가 손잡이의 위 끝. 집게가 레일을 1.5칸 덮는다
 const MVK = 25 / 1300, mvPt = (x, y) => [(x - 464) * MVK, (y - 165) * MVK]; // M-LOK용 MVG의 사진(7배로 키운 점). 높이 1300점이 실물 76.2mm(3인치)이고, 165가 핸드가드의 아랫면이다
@@ -14,7 +14,7 @@ function mvgBig(c) { // Magpul M-LOK MVG: 집게와 나사가 옆에서 보이�
   if (!c.tight) { const [a, b] = mvPt(360, 385).map(hq); micro(c, 'MOE', a, b, '#8a909c'); }
 }
 function rvgBig(c, M, type) {
-  if (type === 'mcx') { c.translate(0, 3); return mvgBig(c); }
+  if (type === 'mcx') c.translate(0, 3); if (type === 'mcx' || type === 'm7') return mvgBig(c);
   const Z = l => l.map(([x, y]) => rvPt(x, y)), p = (a, l) => P(c, a, Z(l)), l = (a, x, y, u, v, w = .5) => { const [[e, f], [g, h]] = Z([[x, y], [u, v]]); L(c, a, e, f, g, h, w); };
   const S = [[287, 44], [508, 42], [511, 50], [511, 80], [500, 94], [486, 108], [480, 128], [480, 160], [486, 200], [489, 250], [489, 410], [486, 448], [470, 462], [440, 467], [350, 467], [320, 462], [304, 448], [301, 410], [301, 250], [305, 200], [316, 160], [318, 128], [312, 108], [298, 94], [287, 80]];
   p('#08090b', S.map(([x, y]) => [x + (x < 398 ? -6 : 6), y + (y > 250 ? 6 : 0)])); p(['#4b4f58', '#3c4048', '#33363e', '#2d3037', '#282b31', '#212328'], S); // 몸통
@@ -29,9 +29,9 @@ function rvgBig(c, M, type) {
 }
 function mvgSmall(c) { P(c, ['#5c616b', '#33363e', '#1d1f23'], [[-1, 0], [2, 0], [1.5, 1], [1.7, 4], [-.8, 4], [-.6, 1]]); R(c, '#14161a', 0, 1.5, 1, 2); R(c, '#858b97', -.7, 1.5, .5, 2); }
 function rvgSmall(c, M, type) { // 손에 든 그림
-  if (type === 'mcx') return mvgSmall(c); V(c, ['#5c616b', '#33363e'], -1.2, 0, 3.2, 1); P(c, ['#4a4e57', '#33363e', '#1d1f23'], [[-.7, 1], [1.5, 1], [1.6, 4], [-.9, 4]]); R(c, '#14161a', 0, 1.5, 1, 2); R(c, '#858b97', -.7, 1.5, .5, 2);
+  if (type === 'mcx' || type === 'm7') return mvgSmall(c); V(c, ['#5c616b', '#33363e'], -1.2, 0, 3.2, 1); P(c, ['#4a4e57', '#33363e', '#1d1f23'], [[-.7, 1], [1.5, 1], [1.6, 4], [-.9, 4]]); R(c, '#14161a', 0, 1.5, 1, 2); R(c, '#858b97', -.7, 1.5, .5, 2);
 }
-MODS.mcx.fore.push({ ...RVG, name: 'Magpul MVG' });
+for (const t of ['mcx', 'm7']) MODS[t].fore.push({ ...RVG, name: 'Magpul MVG' });
 addPart('fore', RVG, rvgBig, rvgSmall, { skip: ['shotgun', 'm1014'] }); // 산탄총 둘은 앞 손잡이에 레일이 없다
 { const B = MODBIG.g28, X = SMALLX.g28, k = 'fore.rvg', big = B[k], small = X[k], [x, y, u, v] = MOUNT.g28.fore; B[k] = (c, g) => { if (!g || !g.mods || g.mods.guard !== 'mlok') return big(c, g); c.save(); c.translate(x, y); grown(c, sizeOf(MOUNT.g28, k), () => mvgBig(c)); c.restore(); }; X[k] = (c, m) => { if (!m || m.guard !== 'mlok') return small(c, m); c.save(); c.translate(u, v); mvgSmall(c); c.restore(); }; }
 { const X = SMALLX.rifle, k = 'fore.rvg', small = X[k], [, , u, v] = MOUNT.rifle.fore; X[k] = (c, m) => { if (!m || m.guard !== 'mk16') return small(c, m); c.save(); c.translate(u, v - .5); mvgSmall(c); c.restore(); }; } // 핸드가드를 바꾸면 손잡이도 그 규격으로 바뀐다

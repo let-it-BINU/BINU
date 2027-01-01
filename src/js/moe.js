@@ -1,5 +1,5 @@
 // 스톡튜브에 끼우는 Magpul 개머리판 둘: MOE SL-K(6.6인치)와 MOE(7인치). 주인이 준 옆면 사진을 두 배로 늘린 점으로 그린다
-// 스톡튜브가 있거나 달 수 있는 총(M4A1, MCX, Mk.14, G28, AK-74M, KS-12, M249)에 모두 단다. k: 사진의 한 점이 M4A1의 그림에서 몇 칸인가, F와 C: 사진에서 앞 끝의 x와 관의 가운데 y
+// 스톡튜브가 있거나 달 수 있는 총(M4A1, MCX, Mk.14, G28, M7, AK-74M, KS-12, M249)에 모두 단다. k: 사진의 한 점이 M4A1의 그림에서 몇 칸인가, F와 C: 사진에서 앞 끝의 x와 관의 가운데 y
 const MOES = { slk: { k: 167.6 / 1000 * .328, F: 1180, C: 204 }, moe: { k: 177.8 / 981 * .328, F: 1003, C: 130 } };
 function moePen(c, id) { // 원점은 MOUNT의 stock: 앞 끝이 1칸 앞, 관의 가운데가 7칸 아래
   const { k, F, C } = MOES[id], x = v => hq(1 + (v - F) * k), y = v => hq(7 + (v - C) * k); return { x, y, k, PZ: (a, l) => P(c, a, l.map(([u, v]) => [x(u), y(v)])), LZ: (a, u, v, s, e, w = .5) => L(c, a, x(u), y(v), x(s), y(e), w), box: (a, u, v, s, e) => (Array.isArray(a) ? V : R)(c, a, x(u), y(v), x(s) - x(u), y(e) - y(v)) };

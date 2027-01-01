@@ -485,7 +485,7 @@ const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조�
   pistol: { kind: 'side', mm: .69, ammo: 'pistol', sight: [18, 1.5, 1.5, -3.5], muzzle: [121, 9, 8, -2], side: [88, 24.5, 5.5, 1] }
 }; // M10은 개조할 수 없어 적지 않는다
 const COMMON = { long: [], side: [] }, SEAT = { sight: 'sight', muzzle: 'muzzle', fore: 'fore', laser: 'side', grip: 'grip', stock: 'stock' }; // COMMON: 새 총이 물려받는 부착물, SEAT: 자리마다 쓰는 붙는 점
-const SIZE = { 'sight.dot': [120, 38.5], 'sight.acog': [147, 53], 'sight.elcan': [153, 57], 'sight.exps': [97, 30], 'sight.t2': [57, 21], 'fore.ang': [119.4, 50], 'fore.vert': [91.5, 30], 'laser.light': [137, 38], 'laser.beam': [117, 34], 'muzzle.can': [165, 54] }; // 함께 쓰는 부착물의 [실제 길이 mm, 그린 길이 칸]. T-2는 마운트의 폭, 수직 손잡이는 높이(M4A1에 그린 크기를 기준으로 삼은 값)
+const SIZE = { 'sight.dot': [120, 38.5], 'sight.acog': [147, 53], 'sight.elcan': [153, 57], 'sight.exps': [97, 30], 'sight.t2': [57, 21], 'fore.ang': [119.4, 50], 'fore.vert': [91.5, 30], 'fore.rvg': [88.9, 29.2], 'laser.light': [137, 38], 'laser.beam': [117, 34], 'muzzle.can': [165, 54] }; // 함께 쓰는 부착물의 [실제 길이 mm, 그린 길이 칸]. T-2는 마운트의 폭, 수직 손잡이는 높이(M4A1에 그린 크기를 기준으로 삼은 값)
 const sizeOf = (M, key) => { const s = SIZE[key], k = s && M.mm ? M.mm * s[0] / s[1] : 1; return Math.abs(k - 1) < .04 ? 1 : k; }; // 총의 비율에 맞춰 부착물을 키우거나 줄이는 배율
 function grown(c, k, draw) { // 붙는 점을 중심으로 k배 키워 그린다. 네모의 네 변을 반 픽셀에 맞춰 옮겨서 픽셀이 흐려지지 않고 틈도 생기지 않는다
   const own = Object.hasOwn(c, 'fillRect'), old = c.fillRect, A = c.getTransform(), at = (o, v) => hq((o + v) * k) - o; c.fillRect = (x, y, w, h) => { const T = c.getTransform(), ox = (T.e - A.e) / A.a, oy = (T.f - A.f) / A.d, X = at(ox, x), Y = at(oy, y); old.call(c, X, Y, Math.max(.5, at(ox, x + w) - X), Math.max(.5, at(oy, y + h) - Y)); };
@@ -527,4 +527,4 @@ for (const t in MODS) { const S = MODS[t]; S.guard = S.guard || []; S.base.guard
 const EBRTINT = 'rgba(8,9,13,.24)'; // Mk.14은 사진처럼 다른 소총보다 검다
 const BIGCACHE = {}, bigDraw = (c, k, fn) => { const x0 = k.endsWith('stockprs') || /^(m45grip|mk14stock|apc9stockskel)/.test(k) ? 40 : 10; /* x0: 원점 왼쪽의 여백. PRS GEN3는 길어 더 넓게 잡는다 */ if (!BIGCACHE[k]) { const q = mk(342 + x0, 162, true); q.translate(x0, 48); /* 48: 원점 위의 여백. 높은 조준경이 잘리지 않게 한다 */ fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } blit(c, BIGCACHE[k], -x0, -48); };
 const bigMod = (c, g, slot) => { const id = g.mods[slot], fn = MODBIG[g.type][slot + (id ? '.' + id : '')]; if (!fn) return; elLev = id === 'elcan' ? leverOf(g) : 0; bigDraw(c, g.type + slot + id + (elLev ? elLev.toFixed(1) : ''), fn); elLev = 0; };
-const foreDrop = g => g.mods.fore === 'vert' ? 11 : g.mods.fore === 'ang' ? 5 : 0; // 전방 손잡이를 쥐면 왼손이 이만큼 내려간다
+const foreDrop = g => g.mods.fore === 'vert' || g.mods.fore === 'rvg' ? 11 : g.mods.fore === 'ang' ? 5 : 0; // 전방 손잡이를 쥐면 왼손이 이만큼 내려간다

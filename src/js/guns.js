@@ -25,8 +25,11 @@ GUNS.ks12 = { cls: 'sg', name: 'KS-12T', short: 'KS-12', fam: 'shotgun', clip: t
 // .45 구경 싱글액션 권총. 9mm보다 한 발이 세고 반동도 세다. thumb: 엄지로 올리는 안전장치(공이치기가 젖혀져 있어야 올라가고, 올리면 슬라이드가 잠긴다), push: 쏠 때 총과 몸이 밀리는 정도에 곱하는 값
 GUNS.m45 = { cls: 'hand', name: 'M45 MEU', short: 'M45', fam: 'pistol', clip: true, size: .74, slot: 'side', ammo: '.45', cap: 7, maxMags: 6, back: .12, fwd: .06, modes: ['semi', 'safe'], auto: true, thumb: true, up: 1.35, push: 1.55,
   dmg: 56, pellets: 1, pen: [2, .45], spread: .019, kick: .18, noise: 275, feed: .012, stove: .006, dbl: .003, skip: 0, dud: .004, seat: .32 };
+// 탄창을 손잡이에 꽂는 작고 가벼운 기관단총. MP5와 같은 9mm이고 갈래(fam)도 같지만 탄창은 따로다(clip). 노리쇠가 가벼워 분당 900발로 빠르고, 짧고 가벼워 빨리 겨누는 대신 조금 더 퍼지고 튄다. 다 쏘면 노리쇠가 뒤에 걸린다. quick: 조준 시간에 곱하는 값
+GUNS.mp9 = { cls: 'smg', name: 'B&T MP9', short: 'MP9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .13, fwd: .05, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.02, .03], quick: .86, aim: 1.12, up: 1.06, push: 1.12,
+  dmg: 36, pellets: 1, pen: [2, .5], spread: .0105, kick: .034, noise: 275, feed: .007, stove: .0035, dbl: .002, skip: 0, dud: .004, seat: .32 };
 const tubed = t => GUNS[t].pellets > 1 && !GUNS[t].clip; // 관형 탄창 산탄총인가. 산탄을 한 발씩 넣는 총이다
-const MAGITEM = { pistol: 'dmag9', rifle: 'dmag5', mp5: 'dmagk', mk14: 'dmag7', ak74: 'dmag4', m249: 'dmagb', ks12: 'dmags', m45: 'dmagp' }; // 탄창의 갈래(kin)마다 바닥에 떨어진 탄창의 이름
+const MAGITEM = { pistol: 'dmag9', rifle: 'dmag5', mp5: 'dmagk', mk14: 'dmag7', ak74: 'dmag4', m249: 'dmagb', ks12: 'dmags', m45: 'dmagp', mp9: 'dmagt' }; // 탄창의 갈래(kin)마다 바닥에 떨어진 탄창의 이름
 GUNS.mp5.noLock = true;
 // 경기관총. belt: 오픈볼트에 탄띠로 쏘는 총(아래의 Belt). 노리쇠가 뒤에 걸려 있다가 방아쇠를 당기면 전진하며 탄을 물고 들어가 바로 쏜다. mag는 탄통, cap은 탄띠의 발수. back과 fwd: 손으로 당기는 초, 쏠 때의 왕복은 gas
 GUNS.m249 = { cls: 'lmg', name: 'M249 경기관총', short: 'M249', size: .67, slot: 'long', ammo: '5.56', cap: 200, maxMags: 2, back: .3, fwd: .06, modes: ['safe', 'auto'], auto: true, belt: true, gas: [.03, .045],
@@ -43,7 +46,7 @@ const STANCE = {
   rifle: [{ name: '견착', full: '일반 견착 자세', spread: 0, burst: 1, cost: 1, walk: 62 }, { name: '액티브 에이밍', full: '액티브 에이밍 자세', spread: .022, burst: .45, cost: .5, walk: 80 }]
 };
 STANCE.mp5 = STANCE.rifle.map(s => ({ ...s, spread: s.spread * .68 })); // SMG는 액티브 에이밍에서도 소총보다 덜 퍼진다
-STANCE.revolver = STANCE.m45 = STANCE.pistol; STANCE.mk14 = STANCE.ak74 = STANCE.ks12 = STANCE.rifle; STANCE.m249 = STANCE.rifle.map((s, i) => ({ ...s, walk: i ? 62 : 46 })); // 경기관총은 무거워 조준하고 걷는 것이 느리다
+STANCE.mp9 = STANCE.mp5; STANCE.revolver = STANCE.m45 = STANCE.pistol; STANCE.mk14 = STANCE.ak74 = STANCE.ks12 = STANCE.rifle; STANCE.m249 = STANCE.rifle.map((s, i) => ({ ...s, walk: i ? 62 : 46 })); // 경기관총은 무거워 조준하고 걷는 것이 느리다
 // 리볼버의 시간(초). pull: 더블액션에서 방아쇠를 끝까지 당기는 시간(이만큼 누르고 있어야 나간다), cock: 엄지로 공이치기를 젖히는 시간, rest: 싱글액션에서 쏘고 나서 다시 젖히기 시작할 때까지, open, dump, shut: 실린더 열기, 탄피 털기, 닫기, one: 낱탄 한 발 넣기, down: 공이치기를 살살 내리기
 const REV = { pull: .2, cock: .42, rest: .1, open: .26, dump: .34, shut: .18, one: .38, down: .26 };
 const SLAP = { dur: .46, up: .38, top: .46, hit: .6 }; // HK 슬랩. 손을 머리 높이로 들어(up) 잠깐 멈췄다가(top) 내려친다(hit)
@@ -51,7 +54,7 @@ const SLAP = { dur: .46, up: .38, top: .46, hit: .6 }; // HK 슬랩. 손을 머�
 const SEALED = .3, SEAL = {
   pistol: { dur: .44, hits: [.5], hold: .08, label: '슬라이드 치기' }, m45: { dur: .44, hits: [.5], hold: .08, label: '슬라이드 치기' }, rifle: { dur: .64, hits: [.38, .66], hold: .06, label: '전진기 치기' }, mcx: { dur: .58, hits: [.42], hold: .26, label: '전진기 누르기' },
   shotgun: { dur: .64, hits: [.4, .68], hold: .06, label: '튜브 치기' }, m1014: { dur: .48, hits: [.5], hold: .09, label: '노리쇠 치기' },
-  mp5: { dur: .56, hits: [.45], hold: .2, label: '노리쇠 밀기' }, mk14: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ks12: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ak74: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }
+  mp5: { dur: .56, hits: [.45], hold: .2, label: '노리쇠 밀기' }, mp9: { dur: .54, hits: [.45], hold: .2, label: '노리쇠 밀기' }, mk14: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ks12: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ak74: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }
 };
 
 class Gun {

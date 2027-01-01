@@ -9,6 +9,7 @@ const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산�
   m1014: { desc: '반자동. 산탄 12발 포함', price: 560, was: 18900, sold: '8,140', star: 4.9, n: 6, loose: 6 },
   ks12: { desc: 'AK식 탄창 산탄총', price: 620, was: 19900, sold: '2,960', star: 4.6, n: 5 },
   mp5: { desc: '자동. 탄은 글록과 공용', price: 480, was: 14900, sold: '2.6만', star: 4.9, n: 30 },
+  mp9: { desc: '작고 빠르다. 분당 900발', price: 520, was: 16900, sold: '6,204', star: 4.8, n: 30 },
   rifle: { desc: '자동. 30발 탄창 2개', price: 600, was: 15900, sold: '1.2만', star: 4.9, n: 30 },
   mcx: { desc: '정확하고 고장이 적다', price: 900, was: 32900, sold: '3,417', star: 5, n: 30 },
   mk14: { desc: '강하고 반동이 크다', price: 1000, was: 36900, sold: '2,108', star: 4.9, n: 20 },

@@ -116,7 +116,9 @@ function T(c, s, x, y, col, size = 11, al = 'left', shadow = '#000') {
 
 // ---------- 인물 ----------
 const tmpN = mk(112, 88), silN = mk(112, 88), tmp = tmpN, sil = silN, tmpW = mk(180, 88), silW = mk(180, 88); // W: 중기관총처럼 옆으로 긴 그림
+const FIGS = []; let figI = -1; // 플레이어와 동료의 그림. drawWorld가 그리는 동안(figI가 0 이상)에는 시뮬레이션처럼 메모리에서 찍어(ink.js) 한 장만 올린다
 function outlined(dst, x, y, face, rot, draw, flash, line = '#08070b', wide = false) {
+  if (figI >= 0 && !dst.glass && !wide && line === '#08070b') { const s = Ink.bake(FIGS[figI] || (FIGS[figI] = mk(112, 88)), draw); if (s) { figI++; return stamp(dst, s, x, y, face, rot, flash); } }
   if (dst.glass) { let s = !wide && line === '#08070b' ? Ink.bake(Gpu.figure(), draw) : null; if (!s) { const c = mk(wide ? 184 : 116, 92); outlined(c, 58, 66, 1, 0, draw, flash, line, wide); dst.save(); dst.translate(hq(x), hq(y)); if (rot) dst.rotate(rot); dst.scale(face, 1); blit(dst, c.canvas, -58, -66); dst.restore(); return; } return stamp(dst, s, x, y, face, rot, flash); }
   const tmp = wide ? tmpW : tmpN, sil = wide ? silW : silN, w = wide ? 180 : 112; tmp.setTransform(HD, 0, 0, HD, 0, 0); tmp.clearRect(0, 0, w, 88); tmp.translate(56, 64); draw(tmp); tmp.setTransform(HD, 0, 0, HD, 0, 0);
   sil.globalCompositeOperation = 'copy'; blit(sil, tmp.canvas, 0, 0); sil.globalCompositeOperation = 'source-in'; sil.fillStyle = line; sil.fillRect(0, 0, w, 88);

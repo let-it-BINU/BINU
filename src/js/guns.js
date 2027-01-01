@@ -33,9 +33,9 @@ const MODE_NAME = { safe: '안전', semi: '단발', auto: '연발', double: '더
 const STANCE = {
   pistol: [{ name: '삼각형', full: '현대식 삼각형 자세', spread: 0, burst: 1, cost: 1, walk: 62 }, { name: '중심축', full: '중심축 유지 자세', spread: .035, burst: .45, cost: .5, walk: 62 }],
   shotgun: [{ name: '견착', full: '견착 재장전 자세', spread: 0, burst: 1, cost: 1, walk: 62 }, { name: '컴피티션', full: '컴피티션 재장전 자세', spread: 0, burst: 1, cost: 1, walk: 62 }],
-  rifle: [{ name: '견착', full: '일반 견착 자세', spread: 0, burst: 1, cost: 1, walk: 62 }, { name: '숏 스토킹', full: '숏 스토킹 자세', spread: .022, burst: .45, cost: .5, walk: 80 }]
+  rifle: [{ name: '견착', full: '일반 견착 자세', spread: 0, burst: 1, cost: 1, walk: 62 }, { name: '액티브 에이밍', full: '액티브 에이밍 자세', spread: .022, burst: .45, cost: .5, walk: 80 }]
 };
-STANCE.mp5 = STANCE.rifle.map(s => ({ ...s, spread: s.spread * .68 })); // SMG는 숏 스토킹에서도 소총보다 덜 퍼진다
+STANCE.mp5 = STANCE.rifle.map(s => ({ ...s, spread: s.spread * .68 })); // SMG는 액티브 에이밍에서도 소총보다 덜 퍼진다
 STANCE.revolver = STANCE.pistol; STANCE.mk14 = STANCE.ak74 = STANCE.rifle; STANCE.m249 = STANCE.rifle.map((s, i) => ({ ...s, walk: i ? 62 : 46 })); // 경기관총은 무거워 조준하고 걷는 것이 느리다
 // 리볼버의 시간(초). pull: 더블액션에서 방아쇠를 끝까지 당기는 시간(이만큼 누르고 있어야 나간다), cock: 엄지로 공이치기를 젖히는 시간, rest: 싱글액션에서 쏘고 나서 다시 젖히기 시작할 때까지, open, dump, shut: 실린더 열기, 탄피 털기, 닫기, one: 낱탄 한 발 넣기, down: 공이치기를 살살 내리기
 const REV = { pull: .2, cock: .42, rest: .1, open: .26, dump: .34, shut: .18, one: .38, down: .26 };

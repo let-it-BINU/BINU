@@ -301,7 +301,7 @@ function dualHand(q, n, first) {
   const shells = n > 1 ? (first ? [[-1 + b + p, 1 - b]] : [[p, 0], [-1, 1]]) : [[p, 0]];
   return { shells, hand: n > 1 && first ? 1 - b + p : p, air: 1 - ease(clamp01((q - .36) / .24)) };
 }
-// 두 번째 자세에서 총을 눕히는 각도. 중심축은 정조준하며 더 굴려 올리고, 숏 스토킹은 배출구가 하늘을 본다. 왼손이 떨어져 있으면 작업하기 좋게 되돌린다
+// 두 번째 자세에서 총을 눕히는 각도. 중심축은 정조준하며 더 굴려 올리고, 액티브 에이밍은 배출구가 하늘을 본다. 왼손이 떨어져 있으면 작업하기 좋게 되돌린다
 const rollOf = (gun, alt, fine, one) => (gun === 'rifle' ? 1.08 : gun === 'pistol' ? .5 + .34 * fine : 0) * alt * (1 - .65 * one);
 function handGun(c, type, slide, mag = true, roll = 0, m = {}) {
   const r = ROLLS[type] ? Math.round(roll * 10) / 10 : 0; if (r < .1) return blit(c, gunPic(type, slide, mag, m), -18, -12);
@@ -403,7 +403,7 @@ function shoveAt(s) { // on: 찌르기 자세의 정도, wd: 당긴 정도, pu: 
 const thrust = s => { const q = shoveAt(s); return q.pu - q.wd * .3; }; // 하단 화면의 큰 총이 앞뒤로 움직이는 정도
 // 정조준 자세의 정도(0~1). 긴 총은 두 손으로 잡았을 때만 견착한다
 const aimPose = (gun, focus, one) => focus < .03 ? 0 : ease(Math.min(1, focus)) * (gun === 'pistol' ? 1 : 1 - one * .25);
-// 어깨에서 손잡이까지의 거리(far)와 높이(up). alt가 1이면 두 번째 자세: 중심축은 권총을 가슴과 얼굴 앞으로 당기고, 숏 스토킹은 개머리판을 어깨 위로 넘겨 총몸을 뺨 옆에 붙인다
+// 어깨에서 손잡이까지의 거리(far)와 높이(up). alt가 1이면 두 번째 자세: 중심축은 권총을 가슴과 얼굴 앞으로 당기고, 액티브 에이밍은 개머리판을 어깨 위로 넘겨 총몸을 뺨 옆에 붙인다
 const POSE = { pistol: [[9, 4, 0, 5.5], [6, 4, -1, 6.8]], rifle: [[9.3, .9, 0, 1.8], [6, .5, 1.7, .7]], shotgun: [[10.8, .8, 0, 2.3], [10.8, .8, 0, 2.3]] }; // [거리, 정조준에서 더하는 거리, 높이, 정조준에서 더하는 높이]
 POSE.mp5 = POSE.mk14 = POSE.ak74 = POSE.m249 = POSE.rifle;
 // 중심축 정조준은 총이 아니라 눈이 기준이다. 어느 각도로 겨누든 가늠쇠와 가늠자를 잇는 선이 눈을 지나도록 높이를 맞춘다 (sa, ca: 조준각의 사인과 코사인)
@@ -446,7 +446,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   const CV = o.civ, JK = CV ? CV.arm : ['#c0c8d1', '#8e97a3', '#575f6a'], JK2 = CV ? CV.arm2 : ['#7f8793', '#5f6772', '#3a4049'], SK = ['#f6cba8', '#dba07b', '#a36a4c'], KT = o.kit || {}, PC = KT.vest || ['#626872', '#474c55', '#2c2f36'], BK = ['#4b4f58', '#26282e', '#141519'], GL = KT.bare ? KT.sk : BK; // 회색 전투복, 방탄 조끼, 검은 장비
   leg(c, -1, hy, o.phase + 3.14, amp, CV ? CV.leg2 : ['#5b626d', '#454b55', '#2a2e36'], true, -4 * brace - S.st * (7 - 3 * brace), CV ? null : true, S.rear * 1.6); 
   // 두 손: 총을 몸 가까이 붙여 감싸 쥔다. 한 손: 권총은 팔을 쭉 뻗고, 긴 총은 개머리판을 겨드랑이에 끼워 총구가 들린다
-  // sag: 한 손으로 버티느라 총이 처지는 정도. 정조준이나 숏 스토킹처럼 어깨에 걸려 있으면 거의 처지지 않는다
+  // sag: 한 손으로 버티느라 총이 처지는 정도. 정조준이나 액티브 에이밍처럼 어깨에 걸려 있으면 거의 처지지 않는다
   const long = o.gun !== 'pistol', sx = 1 + lean + push - wd, sy = ty + 3, sag = one * (1 - Math.max(fine * .85, long ? alt * .7 : 0, load));
   const a0 = Math.atan2(Math.sin(o.aim), Math.cos(o.aim)) * (1 - on * .6) + wd * .14 + Math.max(0, push) * (o.jabLow ? .5 : -.09) - sag * (long ? .24 : .06) * (1 - Math.min(1, (o.rec || 0) * 20)) + one * Math.sin(o.time * 4) * .03 - (o.act === 'tac' && !o.check ? Math.sin(o.actK * 3.14) * .3 * (1 - fine * .6) : 0) - (o.act === 'bump' ? ease(clamp01(Math.min(o.actK / .2, (1 - o.actK) / .2))) * .32 * (1 - fine * .5) + Math.exp(-Math.abs(o.actK - KNOCK.hit) * 40) * .09 - (o.actK > KNOCK.lock ? Math.exp((KNOCK.lock - o.actK) * 30) * .1 : 0) : 0) - dip * .4 - work * .16 * (1 - fine * .5) + low * 1.05;
   mm.run = (mm.run || 0) + ((o.sprint ? 1 : 0) - (mm.run || 0)) * .25; const calm = o.ready === undefined ? 0 : Math.max((1 - ease(Math.min(1, o.focus || 0))) * (1 - load) * (1 - Math.min(1, one)), o.sprint ? 1 : 0) * (1 - on), fam2 = long ? 'long' : 'pistol'; // calm: 조준하지 않고 대기 자세를 취한 정도
@@ -463,7 +463,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   if (o.act === 'seal' && long) hy0 += Math.min(1, o.actK / .15, (1 - o.actK) / .15) * 1.5; hx0 += ca * sk * 1.6; hy0 += sa * sk * 1.6 - (model === 'shotgun' ? sk * .8 : 0); // sk: 폐쇄를 확인하느라 친 충격. 총이 앞으로 밀린다
   const gs = GUNS[model].size, gx = hx0 + (sx + 4.5 - hx0) * load, gy = hy0 + (sy + 11 - hy0) * load, rc = Math.cos(th), at = (x, y) => { y = (load > .02 ? -2 + (y + 2) * rc : y * rc) * gs; x *= gs; return [gx + ca * x - sa * y, gy + sa * x + ca * y]; };
   const L0 = leftHand(o, at, sx, sy, hy), m = o.mem || {}; if (m.x === undefined || L0.quick || (L0.two && (o.one || 0) < .05)) { m.x = L0.p[0]; m.y = L0.p[1]; } else { m.x += (L0.p[0] - m.x) * .5; m.y += (L0.p[1] - m.y) * .5; }
-  // 중심축은 왼 팔꿈치를 가슴 앞 아래에 두고 팔뚝을 세워 총을 밑에서 받친다. 숏 스토킹은 팔꿈치를 더 내린다
+  // 중심축은 왼 팔꿈치를 가슴 앞 아래에 두고 팔뚝을 세워 총을 밑에서 받친다. 액티브 에이밍은 팔꿈치를 더 내린다
   const lx = m.x, ly = m.y, turn = L0.two && !long ? alt : 0, e0 = (sx + lx) / 2 + (L0.two ? 1 : -1), e1 = (sy + ly) / 2 + (L0.two ? 3 - fine * 2 + wd * 1.5 - Math.max(0, push) * 1.5 + (long ? alt * 2 : 0) : L0.mag || o.look ? Math.max(3.5, 9 - (ly - sy) / 2) : 4), front = !L0.two; let ex = e0 + (sx + 5 + fine * 2.5 - e0) * turn, ey = e1 + (sy + 6 - fine - e1) * turn; if (o.peek) { ex += (sx + 2 - ex) * pk; ey += (sy + 8 - ey) * pk; }
   if (L0.dual) { ex = (sx + lx) / 2 + 3.5; ey = (sy + ly) / 2 + 1; } // 두 발 넣기: 팔꿈치를 앞으로 내밀고 팔뚝을 위에서 내린다
   const spark = q => { if (q.spark) for (const r of [-2, -1.5, -1]) { const x = q.spark[0] + ca * 1.5, y = q.spark[1] + sa * 1.5, u = Math.cos(a + r), v = Math.sin(a + r), d = 2 + (1 - q.hit) * 3; L(c, '#fff1c4', x + u * d, y + v * d, x + u * (d + 1.5), y + v * (d + 1.5), .5); } }; // 부딪친 자리에서 튀는 짧은 선

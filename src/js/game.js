@@ -143,7 +143,7 @@ const RECOVER = 3; // 회복이 시작된 뒤 1초에 몇 발분의 퍼짐이 �
 const CLIMB = .3; // 반동으로 들린 총구가 탄도에 반영되는 비율. 나머지는 눈에 보이는 움직임이다
 const spreadOf = g => { // 명중률은 퍼짐에 반비례하고, 퍼짐은 연속으로 쏜 발수에 비례해 커진다
   const p = G.p, q = g.fx, f = clamp(p.focus, 0, 1), base = g.d.spread + HIP[g.fam] * (1 - f) + Math.min(1, Math.abs(p.vx) / 90) * .06 + (p.ground ? 0 : .1), far = p.ax === undefined ? 0 : clamp((Math.hypot(p.ax - p.x, p.ay - p.y + 23) - 50) / 230, 0, 1);
-  return (g.d.aim || 1) * ((base * (1 - f * .5) * (p.crouch > .5 ? .75 : 1) * (1 + (BURST[g.fam][0] * (1 - f) + BURST[g.fam][1] * f) * p.burst * g.stance.burst * q.burst) + g.stance.spread + ONEHAND[g.fam] * p.one) * q.spread * (1 - (1 - q.fall) * far * (.4 + .6 * f)) + (p.tgt && !p.tgt.barrel ? PARTS[g.fam][partOf()] * (1 - (1 - q.fall) * far) : 0));
+  return (g.d.aim || 1) * ((base * (1 - f * .5) * (p.crouch > .5 ? .75 : 1) * (1 + (BURST[g.fam][0] * (1 - f) + BURST[g.fam][1] * f) * p.burst * g.stance.burst * q.burst) + g.stance.spread + ONEHAND[g.fam] * p.one) * q.spread * (1 - (1 - q.fall) * far * (.4 + .6 * f)) + (p.tgt && !p.tgt.barrel ? PARTS[g.fam][partOf()] * (1 - (1 - q.fall) * far) : 0)) * (g.alt ? 1 - (1 - q.active) * f : 1);
 }; // far: 멀수록 1에 가깝다. 조준경은 먼 적을 조준할 때 가장 크게 돕는다. 머리는 작고 잘 움직여서 가슴보다 더 퍼지고, 멀수록 차이가 벌어진다
 // 지향사격: 가늠자를 보지 않고 허리에서 커서 쪽으로 쏜다. 5m 안의 적은 거의 맞지만, 그 밖에서는 탄이 어디로 갈지 알 수 없다
 const METER = 22, SURE = 5 * METER, POINT = { m249: .11, ak74: .1, mk14: .12, mp5: .07, pistol: .11, rifle: .1, shotgun: .07 }, WILD = .42; // 1m의 길이(사람 키 38칸), 믿을 수 있는 거리, 그 안에서의 퍼짐, 밖에서 더해지는 퍼짐
@@ -563,7 +563,8 @@ function drawHud() {
   T(c, `Space ${g.stance.name}`, 231, PY + 16, g.alt ? '#ffcf6b' : '#cfd6e2', 9);
   if (g.seal > 0 && !g.checking && !(g.type === 'pistol' && (g.peek || v.hand))) T(c, `E 완전 폐쇄 ${g.seal}발`, 419, PY + 62, '#8fe0a0', 9, 'right'); // 폐쇄를 확인한 효과가 남은 발수
   if (hasLaser(g) && !g.checking) T(c, `L ${{ light: '조명', beam: '레이저', both: '조명+레이저' }[g.mods.laser]} ${RAIL.on ? '켬' : '끔'}`, 231, PY + 62, RAIL.on ? '#bfe6ff' : '#6b7385', 9);
-  c.font = '10px G9'; T(c, `Caps ${READY[game.ready].name}`, g.d.rev || g.mods.sight && g.d.slot !== 'side' ? 231 : g.d.modes.length > 1 ? 241 + Math.ceil(c.measureText(`Space ${g.stance.name}`).width) : 420, PY + (g.d.rev || g.mods.sight && g.d.slot !== 'side' ? 28 : 16), p.focus > .5 ? '#6b7385' : game.ready ? '#ffb26b' : '#8fc7ff', 9, g.d.modes.length > 1 || g.mods.sight && g.d.slot !== 'side' ? 'left' : 'right'); // 조준경을 단 장총은 조준경을 가리지 않게 둘째 줄에 적는다
+  c.font = '10px G9'; { const s = `Caps ${READY[game.ready].name}`, auto = g.d.modes.length > 1, ax = auto ? 241 + Math.ceil(c.measureText(`Space ${g.stance.name}`).width) : 420, low = g.d.rev || g.mods.sight && g.d.slot !== 'side' || auto && ax + c.measureText(s).width > 374; // 조준경을 단 장총, 자세 이름이 길어 발사 방식 글자와 겹치는 총은 둘째 줄에 적는다
+    T(c, s, low ? 231 : ax, PY + (low ? 28 : 16), p.focus > .5 ? '#6b7385' : game.ready ? '#ffb26b' : '#8fc7ff', 9, low || auto ? 'left' : 'right'); }
   // 오른쪽: 왼손과 주머니
   R(c, '#1b1e27', 430, PY + 5, 68, 60); T(c, g.d.belt && g.peek ? '탄통' : '왼손', 434, PY + 17, '#8790a3'); const hm = g.peek || v.hand; if (hm) { c.save(); c.beginPath(); c.rect(430, PY + 19, 68, 46); c.clip(); c.translate(458, PY + (g.type === 'pistol' ? 26 : 23)); c.scale(.62, .62); drawMag(c, g.type, hm.n, g.d.cap, true, g.mods.mag, g.mods.ammo); c.restore(); } else if (g.mot === 'hand') T(c, g.isTube && !g.semi ? '펌프질' : '당기는 중', 434, PY + 42, '#cfd6e2'); else if (g.act) T(c, g.act.label, 433, PY + 42, '#cfd6e2', 9); else T(c, '비어 있음', 434, PY + 42, '#4d5464');
   if (g.act) { R(c, '#0b0d12', 433, PY + 59, 62, 4); R(c, '#ffcf6b', 433, PY + 59, 62 * g.act.t / g.act.dur, 4); }

@@ -56,20 +56,34 @@ const backGuns = () => G.guns.filter(g => g !== cur() && GUNS[g.type].slot === '
 
 // ---------- 사격장의 무기 구성 ----------
 const rangeLamp = () => store.get('rangelamp', true) !== false; // 사격장의 총에 조명을 다는가
-function setRangeLamp(on) { store.set('rangelamp', on); for (const g of owned()) if (!g.d.fixed) { g.mods.laser = on ? 'light' : ''; g.fit(); } }
+function setRangeLamp(on) { store.set('rangelamp', on); for (const g of owned()) if (!g.d.fixed && (g.mods.laser || 'light') === 'light') { g.mods.laser = on ? 'light' : ''; g.fit(); rangeKeep(g); } } // 레이저를 골라 단 총은 그대로 둔다
+const rangeMods = t => { const m = newPart(t, (store.get('rangemods', {}) || {})[t]), o = {}; if (!m || GUNS[t].fixed) return rangeLamp() ? {} : { laser: '' }; for (const s of MSLOT) if (m[s] && modOf(t, s, m[s])) o[s] = m[s]; if (!o.laser) o.laser = ''; return o; }; // 사격장에서 고른 부착물. 작전(raidmods)이나 상점의 것과 따로 둔다
+function rangeKeep(g) { const all = store.get('rangemods', {}) || {}; all[g.type] = { ...g.mods }; store.set('rangemods', all); }
 function rangeGuns() { // 모든 무기를 갖고 시작한다. 지난번에 고른 구성을 기억한다
-  const pick = store.get('range', ['pistol', 'shotgun']); if (!pick[1] && pick[2]) pick[1] = pick[2]; return Object.keys(GUNS).map(t => { const s = pick.indexOf(t), slot = s >= 0 && s < SLOTS.length && fits(t, s) ? s : GUNS[t].slot === 'side' && !pick.some((q, i) => GUNS[q] && fits(q, i) && SLOTS[i].kind === 'side') ? undefined : -1; return { type: t, slot, ...(tubed(t) || GUNS[t].rev ? { loose: 90 } : {}), ...(rangeLamp() ? {} : { mods: { laser: '' } }), ...(tubed(t) ? {} : { mags: Array(GUNS[t].maxMags - 1).fill(GUNS[t].cap), mag: null }) }; });
+  const pick = store.get('range', ['pistol', 'shotgun']); if (!pick[1] && pick[2]) pick[1] = pick[2]; return Object.keys(GUNS).map(t => { const s = pick.indexOf(t), slot = s >= 0 && s < SLOTS.length && fits(t, s) ? s : GUNS[t].slot === 'side' && !pick.some((q, i) => GUNS[q] && fits(q, i) && SLOTS[i].kind === 'side') ? undefined : -1; return { type: t, slot, ...(tubed(t) || GUNS[t].rev ? { loose: 90 } : {}), mods: rangeMods(t), ...(tubed(t) ? {} : (d => ({ mags: Array(Math.max(1, d.maxMags - 1)).fill(d.cap), mag: null }))(modFit(t, rangeMods(t)).d)) }; });
 }
 function openLoadout() { letGo(); clsNow = ''; cur().stow(); go('loadout'); game.sel = 99; Snd.pick('crate'); }
-function closeLoadout() { store.set('range', SLOTS.map((q, s) => inSlot(s) ? inSlot(s).type : '')); resume(); Snd.raise(cur().type); }
+// 사격장의 총기 개조: 지닌 총에 모든 부착물을 값 없이 단다. 화면은 작전 준비와 같은 Modding이다
+let rangeBench = '', benchBack = false; // rangeBench: 손보는 총의 이름(빈 글자면 닫힘), benchBack: 닫으면 무기 구성으로 돌아가는가
+const benchGuns = () => SLOTS.map((q, s) => inSlot(s)).filter(g => g && !g.d.fixed);
+function openRangeBench() { // X 또는 무기 구성의 단추. 들고 있는 총부터 펼친다
+  const l = benchGuns(), g = l.find(g => g === cur()) || l[0]; if (!g) return game.mode === 'play' ? say('지닌 총은 개조할 수 없다. Tab으로 다른 총을 고른다') : Snd.slot(); benchBack = game.mode === 'loadout'; if (!benchBack) openLoadout(); rangeBench = g.type; Modding.close(); game.sel = 99; Snd.pick('crate');
+}
+function shutRangeBench() { rangeBench = ''; if (benchBack) { game.sel = 99; Snd.magIn('pistol', false); } else closeLoadout(); }
+const rangeHost = () => { const g = gunOf(rangeBench), clack = () => Snd.magIn(tubed(g.type) ? 'pistol' : g.type, false), full = () => { if (g.isTube) return; if (g.mag) g.mag.n = g.d.cap; g.inv.mags = g.inv.mags.map(() => g.d.cap); }; // 탄창을 바꾸면 새 탄창은 가득 차 있다
+  return { type: g.type, m: g.mods, guns: benchGuns().map(q => ({ type: q.type, t: q.d.short })), set: t => { rangeBench = t; clack(); }, std: { laser: rangeLamp() ? 'light' : '' }, need: [], own: () => true, spec: modFit, foot: g.isTube ? `산탄 ${g.d.cap}발` : `${g.d.cap}발 ${g.d.belt ? '탄통' : '탄창'}`, clock: '사격장에서는 모든 부착물을 그냥 쓴다', done: benchBack ? '무기 구성으로' : '사격장으로',
+    put: (s, id) => { if ((g.mods[s] || '') === id) return Snd.ui(); modSet(g, s, id); if (s === 'laser' && !id) g.mods.laser = ''; if (s === 'mag') full(); rangeKeep(g); clack(); }, back: shutRangeBench,
+    reset: () => { for (const s of MSLOT) modSet(g, s, ''); g.mods.laser = rangeLamp() ? 'light' : ''; g.fit(); full(); const all = store.get('rangemods', {}) || {}; delete all[g.type]; store.set('rangemods', all); clack(); } };
+};
+function closeLoadout() { rangeBench = ''; store.set('range', SLOTS.map((q, s) => inSlot(s) ? inSlot(s).type : '')); resume(); Snd.raise(cur().type); }
 function loadoutButtons() {
-  const list = []; SLOTS.forEach((q, s) => { const held = inSlot(s) && inSlot(s).type, p = clsPick(s, held), ts = p.ts, long = p.l.length > 0, y0 = long ? 94 : 72, h = Math.min(52, Math.floor((long ? 184 : 232) / ts.length) - 4), x = 20 + s * 306; list.push(...clsTabs(p, held, x, 70, 294, 20));
+  if (rangeBench) return Modding.buttons(rangeHost()); const list = []; SLOTS.forEach((q, s) => { const held = inSlot(s) && inSlot(s).type, p = clsPick(s, held), ts = p.ts, long = p.l.length > 0, y0 = long ? 94 : 72, h = Math.min(52, Math.floor((long ? 184 : 232) / ts.length) - 4), x = 20 + s * 306; list.push(...clsTabs(p, held, x, 70, 294, 20));
     ts.forEach((t, i) => { const g = gunOf(t); list.push({ t: GUNS[t].short, gun: g, mark: g.slot === s ? '장착 중' : g.slot >= 0 ? `${g.slot + 1}번에 있음` : '', on: g.slot === s, fn: () => { equip(g, s); }, x, y: y0 + i * (h + 4), w: 294, h }); });
     if (q.kind === 'long') list.push({ t: '비워 두기', mark: inSlot(s) ? '' : '비어 있음', on: !inSlot(s), fn: () => { unequip(s); }, x, y: 280, w: 294, h: 26 }); });
-  list.push({ t: rangeLamp() ? '조명: 장착' : '조명: 장착 안 함', on: rangeLamp(), fn: () => setRangeLamp(!rangeLamp()), x: 20, y: 318, w: 150, h: 26 }); list.push({ t: '사격장으로 돌아가기 (Tab)', fn: closeLoadout, x: 224, y: 318, w: 192, h: 26 }); return list;
+  list.push({ t: rangeLamp() ? '조명: 장착' : '조명: 장착 안 함', on: rangeLamp(), fn: () => setRangeLamp(!rangeLamp()), x: 20, y: 318, w: 150, h: 26 }); list.push({ t: '사격장으로 돌아가기 (Tab)', fn: closeLoadout, x: 224, y: 318, w: 192, h: 26 }); list.push({ t: '총기 개조 (X)', fn: openRangeBench, off: !benchGuns().length, x: 430, y: 318, w: 190, h: 26 }); return list;
 }
 function drawLoadout(c) {
-  R(c, '#12141c', 0, 0, VW, GH); T(c, '무기 구성', 20, 34, '#fff', 24); T(c, '권총 한 자루와 장총 한 자루를 지닌다', 132, 32, '#a9b0c0');
+  if (rangeBench) return Modding.draw(c, rangeHost());   R(c, '#12141c', 0, 0, VW, GH); T(c, '무기 구성', 20, 34, '#fff', 24); T(c, '권총 한 자루와 장총 한 자루를 지닌다', 132, 32, '#a9b0c0');
   SLOTS.forEach((q, s) => { R(c, '#1b1e27', 14 + s * 306, 48, 306, 262); R(c, '#2c303c', 14 + s * 306, 48, 1, 262); T(c, `${s + 1}번  ${q.name}`, 20 + s * 306, 64, '#ffcf6b'); });
 }
 function drawLoadoutButton(c, b, on) {
@@ -79,7 +93,7 @@ function drawLoadoutButton(c, b, on) {
   T(c, b.t, x + 8, y + (h > 30 ? 17 : h / 2 + 4), b.on ? '#fff' : '#cfd6e2'); if (b.mark) T(c, b.mark, h > 30 ? x + 8 : x + w - 8, y + (h > 30 ? 33 : h / 2 + 4), b.on ? '#8fe0a0' : '#8790a3', 9, h > 30 ? 'left' : 'right');
 }
 function loadoutKey(code) {
-  if (code === 'Tab' || code === 'Escape') return closeLoadout(); const b = buttons(); if (code === 'Enter' || code === 'Space') { const q = b[game.sel]; if (q) { Snd.magIn('pistol', false); q.fn(); } return; }
+  if (code === 'Tab' || code === 'Escape') return rangeBench && code === 'Escape' ? Modding.key(code) : closeLoadout(); if (rangeBench) return Modding.key(code); if (code === 'KeyX') return openRangeBench(); const b = buttons(); if (code === 'Enter' || code === 'Space') { const q = b[game.sel]; if (q) { Snd.magIn('pistol', false); q.fn(); } return; }
   const way = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[code]; if (!way) return; if (!b[game.sel]) { game.sel = 0; return Snd.ui(); }
   const i = nextButton(b, game.sel, way); if (i !== game.sel) { game.sel = i; Snd.ui(); }
 }

@@ -101,7 +101,7 @@
 
 `localStorage`의 `chamber.*`. 이름을 바꾸면 하던 진행이 사라진다.
 
-`camp` 캠페인, `raid raidkit raidlast raidmods raidopt raidroe raids` 소탕, `defend` 방어, `sim` 시뮬레이션, `range` 사격장, `save best` 예전 스테이지, `intro` 인트로를 보았는지, `vol autoaim hints ready lamp` 설정
+`camp` 캠페인, `raid raidkit raidlast raidmods raidopt raidroe raids` 소탕, `defend` 방어, `sim` 시뮬레이션, `range rangemods rangelamp` 사격장(지닌 총, 총마다 단 부착물, 조명), `save best` 예전 스테이지, `intro` 인트로를 보았는지, `vol autoaim hints ready lamp` 설정
 
 ## 알아 둘 것
 
@@ -167,3 +167,4 @@
 - 2027-01-01: Specter DR의 배율 키를 X에서 Alt로 바꿨다. 뗄 때 바뀌므로 Alt+Tab으로 나가도 배율은 그대로다. 플레이 중에는 Alt를 누른 채로도 다른 키가 듣고, 브라우저 메뉴로 넘어가지 않는다.
 - 2027-01-01: M67 세열 수류탄을 더했다(새 파일 `nade.js`). 무장 선택과 별개로 늘 2개로 시작하고, 보급 상자, 탄약 가방, 격리거점 방어의 쉬는 시간에 다시 찬다. G로 두 손에 들고, 좌클릭을 누르고 있으면 핀을 뽑아 던질 자세를 잡고(0.33초, 0.68초), 놓으면 던진다(0.28초). 핀을 뽑은 채 R이면 레버를 날려 쿠킹한다(신관 4.5초). 시간은 https://youtu.be/OwLzYJLtsVU 의 5.72~6.40과 8.24~8.80에서 쟀다. 궤적 미리 보기와 실제 비행은 같은 함수(`fly`)를 쓴다. 피해는 폭압(4m, 방탄복 무시)과 파편(16m, 벽과 방탄복에 막힘)으로 나눈다. 총알처럼 동료는 다치지 않고 생존자와 나는 다친다. G가 하던 리볼버 장전은 R만 남았다. 점검에 `nade`를 더했다.
 - 2027-01-01: 수류탄 꺼내기와 계단. G를 누르면 총을 등으로 넘기고 허리 파우치에서 수류탄을 뽑아 두 손으로 쥔다(`nade.js` `DRAW` 0.82초, `PICK`). 집어넣을 때는 거꾸로(`STOW`). 내려가는 계단 입구로 넘어온 수류탄은 디딤판을 튀며 아래층까지 구른다(`roll` `inWell` `tread`, 궤적 표시도 같은 셈). 반대쪽에서 오면 그 층에 남는다. 아울렛 미니맵에 에스컬레이터를 계단 표시로 넣고, 그림이 없는 옥상과 지하 2층에서 에스컬레이터를 탈 수 있던 문제를 고쳤다(`game.js` `stairs`가 `lo`와 `hi` 밖의 층에서도 계단을 찾았다)
+- 2027-01-01: 사격장에서 총기를 개조한다. X, 무기 구성(Tab)의 단추, 일시정지 메뉴로 연다(`arms.js` `rangeHost`). 화면은 작전 준비와 같은 Modding이고, 모든 부착물을 값 없이 단다. 탄창을 바꾸면 새 탄창은 가득 차 있다. 총마다 `rangemods`에 따로 저장해 작전의 부착물(`raidmods`)에는 영향이 없다. 점검에 `rangemod`를 더했다.

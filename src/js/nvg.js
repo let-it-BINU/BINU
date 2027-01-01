@@ -1,10 +1,10 @@
-// 야시경: AN/PVS-14(단안, 초록 형광)와 AN/PVS-31(쌍안, 백린), GPNVG-18(네 눈, 백린, 헬멧 뒤에 배터리팩). 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
-// 야시경으로 보이는 것은 플레이어 둘레 5m의 동그라미 안뿐이고(PVS-31은 바라보는 쪽에 겹친 동그라미가 하나 더, GPNVG-18은 앞과 뒤에 하나씩 더 있다), 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
+// 야시경: AN/PVS-14(단안, 초록 형광)와 AN/PVS-31(쌍안, 백린), GPNVG-18(네 눈, 초록 형광, 헬멧 뒤에 배터리팩). 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
+// 야시경으로 보이는 것은 플레이어 둘레 5m의 동그라미 안뿐이고(PVS-31은 바라보는 쪽에 겹친 동그라미가 하나 더, GPNVG-18은 둘이 더 있다), 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
 const Nvg = (() => {
   const KIND = {
     pvs14: { name: 'AN/PVS-14', price: 300, r: 5, at: [0], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 반경', '5m'], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['화면', '초록 형광']] },
     pvs31: { name: 'AN/PVS-31', price: 700, r: 5, at: [0, 1.1], flip: .5, tint: '#b6cedc', haze: [150, 164, 172], glow: [214, 232, 244], info: [['보이는 곳', '둘레 5m, 앞 10.5m'], ['배율', '1배, 두 눈'], ['길이', '119mm'], ['화면', '백린']] },
-    gpnvg: { name: 'GPNVG-18', price: 1500, r: 5, at: [-1.45, 0, 1.45], flip: .5, tint: '#a9c9de', haze: [146, 164, 176], glow: [210, 232, 248], info: [['보이는 곳', '앞뒤 모두 12.2m'], ['배율', '1배, 관 네 개'], ['길이와 폭', '143 × 216mm'], ['화면', '백린']] }
+    gpnvg: { name: 'GPNVG-18', price: 1500, r: 5, at: [0, 1.1, 2.2], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 곳', '둘레 5m, 앞 16m'], ['배율', '1배, 관 네 개'], ['길이와 폭', '143 × 216mm'], ['화면', '초록 형광']] }
   }; // r: 동그라미의 반경(m), at: 동그라미들의 자리(반경의 배, 앞이 +, 이웃끼리 2보다 가까워야 겹친다. 플레이어의 0이 꼭 있어야 한다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색
   const KEYS = Object.keys(KIND), STOW = -2.2; // STOW: 헬멧 위로 올렸을 때 돌아간 각도(사진)
   const N = () => G && G.nv, kind = () => { const q = N(); if (!q) return ''; return G.def && !Camp.on ? G.def.nv || '' : q.k; }, has = () => !Sim.on && !!KIND[kind()];
@@ -20,7 +20,7 @@ const Nvg = (() => {
   const fx = () => { const q = N(); return q && has() && game.mode !== 'dead' && game.mode !== 'ride' ? ease(q.lit) : 0; }; // 화면과 시야에 드는 효과(0~1)
   const pose = () => has() ? N().t : undefined, reach = () => { const q = N(); return has() && (q.on ? q.t < 1 : q.t > 0) ? q.t : undefined; }; // reach: 왼손이 야시경을 잡고 있는 동안
   const TAUN = Math.PI * 2, RAYS = 180, ring = []; // ring: 둘레로 쏜 광선이 벽에 닿는 거리. 벽 너머는 동그라미 안이라도 밝히지 않는다
-  const rad = () => KIND[kind()].r * METER, mid = () => [G.p.x, G.p.y - 24 + G.p.crouch * 8], offs = () => { const A = KIND[kind()].at, d = A[0] < 0 ? 1 : N().dir; return A.map(u => u * d * rad()); }; // 동그라미의 반지름과 한가운데, 동그라미들이 옆으로 떨어진 거리(앞뒤가 같은 GPNVG-18은 돌아서도 그대로다)
+  const rad = () => KIND[kind()].r * METER, mid = () => [G.p.x, G.p.y - 24 + G.p.crouch * 8], offs = () => KIND[kind()].at.map(u => u * N().dir * rad()); // 동그라미의 반지름과 한가운데, 동그라미들이 옆으로 떨어진 거리
   const hit2 = (dx, dy) => { const r = rad(); return offs().some(d => Math.hypot(dx - d, dy) < r); }; // 한가운데에서 (dx, dy)만큼 떨어진 점이 동그라미 안인지
   function rings(c, x, y, r, D) { c.beginPath(); for (const d of D) { c.moveTo(x + d + r, y); c.arc(x + d, y, r, 0, TAUN); } } // 동그라미들을 합친 길
   function look() {
@@ -121,7 +121,7 @@ const Nvg = (() => {
     const K = KIND[kd] || KIND.pvs14, two = kd === 'pvs31', gp = kd === 'gpnvg'; R(c, '#1b1e27', 322, 148, 298, 164); V(c, ['#465064', '#333b4b', '#252b38'], 323, 149, 138, 162); if (gp) { // 배터리팩에서 거치대까지 이은 전선, 아래에는 앞모습
       const g = [pack(c, 332, 166, .078), [365, 208], [368, 190], [361, 176], [364, 163], [380, 158], [393, 166], [401, 184], [406, 192]]; pic(c, 366, 243, .068, true, kd); front(c, 392, 296, .29); c.lineJoin = c.lineCap = 'round'; for (const [a, w] of [['#08090b', 2.5], ['#4b4f58', .7]]) { c.strokeStyle = a; c.lineWidth = w; c.beginPath(); c.moveTo(g[0][0], g[0][1]); for (let i = 1; i < g.length - 1; i++) c.quadraticCurveTo(g[i][0], g[i][1], (g[i][0] + g[i + 1][0]) / 2, (g[i][1] + g[i + 1][1]) / 2); c.lineTo(...g[g.length - 1]); c.stroke(); }
     } else pic(c, 332, two ? 283 : 260, two ? .115 : .117, true, kd); T(c, K.name, 612, 166, '#ffcf6b', 11, 'right'); K.info.forEach((q, i) => { T(c, q[0], 468, 187 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 187 + i * 15, '#e8edf2', 9, 'right'); });
-    ['N으로 내리고 올린다', gp ? '앞과 뒤가 함께 넓게 보인다' : two ? '바라보는 쪽이 더 넓게 보인다' : '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
+    ['N으로 내리고 올린다', gp ? '바라보는 쪽이 가장 멀리 보인다' : two ? '바라보는 쪽이 더 넓게 보인다' : '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
   }
 
   // ---------- 화면 ----------

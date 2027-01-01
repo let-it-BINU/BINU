@@ -17,7 +17,8 @@ const Melee = (() => {
     mop: { name: '대걸레', dmg: 38, wind: .36, cd: [.65, .95], push: 130, stun: .45, r: 13, two: 9, cm: 130, kg: 1.1, wood: 1 },
     crutch: { name: '목발', dmg: 34, wind: .3, cd: [.55, .8], push: 110, stun: .45, r: 10, two: 8, cm: 120, kg: .8 },
     broom: { name: '빗자루', dmg: 20, wind: .28, cd: [.5, .75], push: 90, stun: .3, r: 12, two: 9, cm: 120, kg: .5, wood: 1 },
-    umbrella: { name: '장우산', dmg: 18, wind: .2, cd: [.4, .6], push: 60, stun: .25, r: 5, cm: 90, kg: .5 }
+    umbrella: { name: '장우산', dmg: 18, wind: .2, cd: [.4, .6], push: 60, stun: .25, r: 5, cm: 90, kg: .5 },
+    baton: { name: '삼단봉', dmg: 44, wind: .18, cd: [.34, .5], push: 90, stun: .7, r: 0, cm: 53, kg: .55 } // 총이 없는 경찰만 든다(AT에는 적지 않는다)
   };
   // 어디에서 무엇을 드는지: 흔한 것일수록 여러 번 적는다
   const HOME = 'knife knife pan pan broom broom umbrella umbrella chair chair hammer bat golf mop wrench'.split(' ');
@@ -42,7 +43,8 @@ const Melee = (() => {
     broom(c, q) { rod(c, q, -11, 12.4, 1, ['#6fb5d8', '#4489b0', '#295a78']); slab(c, q, ['#4a9a62', '#2f7546', '#1b482b'], [[12.2, -1.8], [13.6, -3], [13.6, 3], [12.2, 1.8]], .5); slab(c, q, ['#e9d48c', '#c2a655', '#85702f'], [[13.6, -2.9], [17.2, -3.8], [17.2, 3.8], [13.6, 2.9]], .5); for (const v of [-2, -.6, .8, 2.2]) L(c, '#8d7733', ...q(14, v), ...q(17, v * 1.25), .4); },
     umbrella(c, q) { slab(c, q, ['#3f5a86', '#28406a', '#172642'], [[2, -1], [5, -1.5], [15.4, -.5], [15.4, .5], [5, 1.5], [2, 1]], .5); L(c, '#8aa0c4', ...q(3, -.5), ...q(14, -.2), .4); L(c, '#aab3ba', ...q(15.4, 0), ...q(17.8, 0), .8); L(c, '#6a4526', ...q(-2.4, 0), ...q(2, 0), 1.5); L(c, '#6a4526', ...q(-2.4, 0), ...q(-3.4, 1.4), 1.4); L(c, '#6a4526', ...q(-3.4, 1.4), ...q(-2.4, 2.7), 1.4); }
   };
-  const TIP = { shovel: [13, 17], ext: [8, 11.4], golf: [17.4, 18.8], chair: [14, 17.6], hammer: [4.6, 6], knife: [3, 6.6], pan: [4.6, 8.4], wrench: [3.9, 5.2], mop: [16.6, 19], crutch: [14, 17.6], broom: [14, 17], umbrella: [11, 15] }; // 때린 뒤에 피가 묻는 자리
+  DRAW.baton = (c, q) => { rod(c, q, -2.4, 2, 1.5, ['#4a4c52', '#26282e', '#131418']); rod(c, q, 2, 5.6, 1.1, ['#8a909a', '#50555e', '#2a2d33']); rod(c, q, 5.6, 9.2, .7, ['#b4bac2', '#747b85', '#3d424a']); R(c, '#d5dae0', ...q(9, -.5), 1, 1); };
+  const TIP = { baton: [6.5, 9], shovel: [13, 17], ext: [8, 11.4], golf: [17.4, 18.8], chair: [14, 17.6], hammer: [4.6, 6], knife: [3, 6.6], pan: [4.6, 8.4], wrench: [3.9, 5.2], mop: [16.6, 19], crutch: [14, 17.6], broom: [14, 17], umbrella: [11, 15] }; // 때린 뒤에 피가 묻는 자리
   function draw(c, f, q) { const k = f.loot; if (!DRAW[k]) return false; DRAW[k](c, q); if (f.gore) { const [a, b] = TIP[k], h = k === 'pan' || k === 'shovel' || k === 'ext' ? 1.6 : .7; P(c, 'rgba(112,16,22,.85)', [q(a, -h), q(b, -h * .6), q(b - .4, h * .8), q(a + .8, h)]); } return true; }
   return { KIND, AT, PX, TIP, give, nerve, ang, draw };
 })();

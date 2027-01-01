@@ -446,7 +446,7 @@ const STRAP = ['#23211c', '#9a875c']; function strap(c, ...q) { for (let i = 0; 
 const REST = { pistol: [[8.5, 6, .62], [7.5, 2, -.38]], long: [[7.5, 5, .72], [6.5, 3, -.6]] }, RUNREST = { pistol: [[5.5, 7.5, .8], [5.5, 4.5, -.9]], long: [[4.5, 5.5, .85], [5.5, 5, -1.1]] };
 const restOf = (kind, ready, run, i) => { const h = ease(clamp(ready || 0, 0, 1)), v = q => q[0][i] + (q[1][i] - q[0][i]) * h, w = v(REST[kind]); return w + (v(RUNREST[kind]) - w) * run; };
 const HIPPOS = { pistol: [5.5, 8], long: [2.5, 8.5] }; // 지향사격에서 어깨부터 손잡이까지 [가로, 세로]. 허리띠 바로 위
-const HEAD = mk(24, 24);
+const HEAD = mk(24, 24); let HEADINK = null; // 돌린 머리를 따로 그리는 판. 캔버스에 그릴 때와 먹으로 그릴 때가 다르다
 function copHead(c, hx, y, see, K = {}) { // 구조대원의 머리. K가 없으면 복면과 방탄 헬멧, 헤드셋을 모두 쓴 주인공이다. K: { hat: 'helmet' | 'cap' | '', mask, sk, hair, tail } 동료마다 다르다
   const SK = K.sk || ['#f6cba8', '#dba07b', '#a36a4c'], BK = ['#4b4f58', '#26282e', '#141519'], hat = K.hat ?? 'helmet', mask = K.mask ?? true, hair = K.hair || '#241a16', hl = '#' + mixc(hex(hair), [150, 140, 130], .28).map(n => (n | 0).toString(16).padStart(2, '0')).join('');
   P(c, mask ? ['#7d848f', '#575d67', '#3a3f47'] : SK, [[hx - 3.5, y + 2], [hx + 3.5, y + 2], [hx + 4.5, y + 4.5], [hx + 4, y + 7], [hx + 2, y + 8.5], [hx - 3, y + 7.5]]); if (mask) L(c, '#444a53', hx + .5, y + 6.5, hx + 3.5, y + 5.5, .5); else { R(c, SK[2], hx + 2.5, y + 6, 1.5, .5); R(c, SK[1], hx + 4, y + 4, .5, 1); if (K.beard) P(c, hair, [[hx - .5, y + 5.5], [hx + 1.5, y + 6.8], [hx + 4, y + 6.8], [hx + 3.6, y + 7.6], [hx + 2, y + 8.5], [hx - .8, y + 7.6]]); } // 복면 또는 맨얼굴
@@ -543,7 +543,8 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   const head = c => copHead(c, hx, y, see, KT);
   const gaze = L0.mag && !(o.act === 'tac') ? [lx, ly - 3] : at(4, 3), turnH = .3 * load + nod + see * (1 - load) * clamp(Math.atan2(gaze[1] - y - 3, gaze[0] - hx - 3) * .5, -.2, .5);
   if (Math.abs(turnH) > .02) { // 장전할 때는 장전구를, 잔탄을 확인할 때는 탄창을, 조준할 때는 조준점을 본다. 따로 그려 통째로 돌려야 틈이 생기지 않는다
-    HEAD.setTransform(HD, 0, 0, HD, 0, 0); HEAD.clearRect(0, 0, 24, 24); HEAD.translate(12 - hq(hx), 16 - hq(y + 7)); head(HEAD); c.save(); c.translate(hq(hx), hq(y + 7)); c.rotate(turnH); blit(c, HEAD.canvas, -12, -16); c.restore();
+    let h = HEAD; if (c.ink) { h = HEADINK ||= new Ink.Brush(24, 24); h.wipe(); } else { h.setTransform(HD, 0, 0, HD, 0, 0); h.clearRect(0, 0, 24, 24); } // 먹(ink.js)으로 그릴 때 HEAD를 쓰면 처음 읽은 머리가 계속 나온다
+    h.translate(12 - hq(hx), 16 - hq(y + 7)); head(h); c.save(); c.translate(hq(hx), hq(y + 7)); c.rotate(turnH); blit(c, c.ink ? { width: h.w, height: h.h, px: { w: h.w, h: h.h, d: h.d } } : h.canvas, -12, -16); c.restore();
   } else head(c);
   copNeck(c, hx, y, KT);
   // 총과 앞팔

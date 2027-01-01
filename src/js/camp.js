@@ -31,6 +31,7 @@ const Camp = (() => {
   function take(slot, t) { if (!has(t)) { if (!spend(gunPrice(t))) return; s.guns.push(t); } s.pick[slot] = t; save(); }
   const hasPart = (t, slot, id) => !id || slot === 'laser' && id === 'light' || (s.parts[t] || []).includes(slot + '.' + id) || t === 'mp5' && id === 'exps' && (s.parts[t] || []).includes('sight.dot'); // 없앤 홀로그램 조준경을 산 사람은 EXPS3를 가진 것으로 친다
   function setPart(t, slot, id, m) { if (!hasPart(t, slot, id)) { if (!spend(modOf(t, slot, id).price)) return; (s.parts[t] = s.parts[t] || []).push(slot + '.' + id); } if (id || slot === 'laser') m[slot] = id; else delete m[slot]; s.mods[t] = m; save(); }
+  const setMods = (t, m) => { s.mods[t] = m; save(); }; // 부착물의 자리만 바꾼다
   const clearParts = t => { delete s.mods[t]; save(); };
   const hire = y => { const n = s.mates, p = MATE[n]; return { kind: 'tab', t: p ? `동료 ${n}명  고용: ${p}코인` : '동료 2명 (모두 고용)', off: !p || s.coins < p, on: n > 0, fn: () => { if (p && spend(p)) { s.mates++; save(); } }, x: 20, y, w: 290, h: 24 }; }; // 준비 화면 왼쪽의 고용 단추
   // 동료의 기관총. s.mgs: 산 총마다 남은 탄, s.mg: 삼각대에 걸 총. 배치 화면(field.js)에서 산다
@@ -89,5 +90,5 @@ const Camp = (() => {
   const keepKit = o => { s.kit = o; save(); }, buyTool = (k, p) => { if (!spend(p)) return false; (s.tools = s.tools || []).push(k); save(); return true; }; // 특수 장비(gear.js)
   const bagCount = k => { if (!s) return 0; s.bags = s.bags || {}; const i = (s.tools || []).indexOf(k); if (i >= 0) { s.tools.splice(i, 1); s.bags[k] = (s.bags[k] || 0) + 1; save(); } return s.bags[k] || 0; }; // 가방은 소모품이라 개수로 센다. 예전 저장에서 산 것은 한 개로 옮긴다
   const buyBag = (k, p) => { bagCount(k); if (!spend(p)) return false; s.bags[k] = (s.bags[k] || 0) + 1; save(); return true; }, useBags = l => { for (const k of l) if (bagCount(k) > 0) s.bags[k]--; if (l.length) save(); }; // useBags: 소탕에서 내려놓은 가방은 없어진다
-  return { boxOf, LAST, keepKit, buyTool, bagCount, buyBag, useBags, open, label, leave, mission, setTime, setDrop, has, gunPrice, take, hasPart, setPart, clearParts, hire, MGW, gunner, mgInfo, takeMg, takeBelt, built, spend, save, report, reward, night, nightGuns, turn, seed, defTime, TURNED, ZONE, openOf, dusk, horde, dawn, fell, resume: resume1, buttons, draw, line, nightOf, get on() { return on; }, get s() { return s; }, set s(v) { s = v; save(); } };
+  return { boxOf, LAST, keepKit, buyTool, bagCount, buyBag, useBags, open, label, leave, mission, setTime, setDrop, has, gunPrice, take, hasPart, setPart, setMods, clearParts, hire, MGW, gunner, mgInfo, takeMg, takeBelt, built, spend, save, report, reward, night, nightGuns, turn, seed, defTime, TURNED, ZONE, openOf, dusk, horde, dawn, fell, resume: resume1, buttons, draw, line, nightOf, get on() { return on; }, get s() { return s; }, set s(v) { s = v; save(); } };
 })();

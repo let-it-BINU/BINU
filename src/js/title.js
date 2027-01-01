@@ -97,8 +97,8 @@ return c.canvas;
     const [ox, oy] = drift(t), gx = MASTX + GUNX + ox, gy = FL - HIGH + GUNY + oy + UP; G.t += dt;
     if ((S.spawn -= dt) <= 0) { S.spawn = any(...HERD.gap); if (G.z.length < HERD.most) comer(W + 18); }
     for (const z of [...G.z]) zombie(z, dt);
-    const first = [...G.z].sort((a, b) => a.x - b.x)[0]; if (S.tgt && S.tgt.hp <= 0) { S.tgt = null; S.left = Math.min(S.left, 2); } if (first && (!S.tgt || first.x < HERD.safe + 30)) { if (S.tgt !== first) S.high = Math.random() < .25 ? 30 : any(15, 24); S.tgt = first; } // 가장 앞선 좀비를 노린다
-    const g = S.tgt, near = g && g.x < HERD.safe + 30; if (g) S.spot = [g.x - 1, GROUND - (g.crawl ? 7 : S.high)]; const want = Math.atan2(S.spot[1] - gy, S.spot[0] - gx); S.aim += (want - S.aim) * Math.min(1, dt * 9); S.kick -= dt; S.wait -= dt; S.next -= dt;
+    const first = [...G.z].sort((a, b) => a.x - b.x)[0]; if (S.tgt && S.tgt.hp <= 0) { S.tgt = null; S.left = Math.min(S.left, 2); } if (first && (!S.tgt || first.x < HERD.safe + 30)) { if (S.tgt !== first) S.high = Math.random() < .25 ? 30 : any(15, 24); S.tgt = first; } // 가장 앞선 좀비를 노린다. 머리를 노린 총알은 몸이 기울면 계속 빗나갈 수 있어, 가까워지면(near) 몸통을 쏜다
+    const g = S.tgt, near = g && g.x < HERD.safe + 30; if (g) S.spot = [g.x - 1, GROUND - (g.crawl ? 7 : near ? 18 : S.high)]; const want = Math.atan2(S.spot[1] - gy, S.spot[0] - gx); S.aim += (want - S.aim) * Math.min(1, dt * 9); S.kick -= dt; S.wait -= dt; S.next -= dt;
     if (g && S.left <= 0 && (near || S.wait <= 0 && g.x < g.line && Math.abs(want - S.aim) < .05)) S.left = 4 + (Math.random() * 5 | 0);
     if (S.left > 0 && S.next <= 0) {
       S.next = 60 / MG.rpm; S.left--; S.kick = .045; if (S.left <= 0) S.wait = any(.3, .8); const a = S.aim, mx = gx + Math.cos(a) * BARREL, my = gy + Math.sin(a) * BARREL, [x1, y1] = shot(mx, my, a + (Math.random() + Math.random() - 1) * MG.spread * (near ? .3 : 1));

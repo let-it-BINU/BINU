@@ -485,7 +485,7 @@ const Raid = (() => {
   }
   function hitMan(f, dmg, dir, head, parts, by) { f.hp -= dmg; f.flash = .06; f.fear = 1; (head ? Snd.head : Snd.flesh)(f.x); if (f.hp <= 0) killMan(f, Math.sign(dir) || 1, head, parts, by); else { speak(f, pickOf(LINE.aim)); Snd.allyHurt(f.x); witness(f, 1, true); } }
   function bite(f, z) { // 좀비에게 물렸다. 살아남아도 곧 변한다
-    f.hp -= 24; f.flash = .05; f.grab = 1; if (f.state === 'hide' && !f.nerve && Math.random() < .6) f.nerve = .3; Snd.bite(f.x); Snd.allyHurt(f.x); burst(f.x, f.y - 18, z.face, 8, .7); f.wounds.length ? 0 : stain('rgba(98,14,20,.8)', f.x - 4, f.y, 8, 1); if (f.hp <= 0) return killMan(f, z.face, false, {}, 'bite'); if (!f.bit && (!f.loot || f.civ)) { f.bit = true; f.hide = false; f.mark = pickOf(['arm', 'neck', 'leg']); f.turn = rand(...(Sim.on ? Sim.turnT() : [35, 80])); f.sprK = ''; } if ((f.vis || 0) > .3) f.known = true; else if (!f.known) f.asked = false;
+    f.hp -= Sim.on ? Sim.biteOf(f) : 24; f.flash = .05; f.grab = 1; if (f.state === 'hide' && !f.nerve && Math.random() < .6) f.nerve = .3; Snd.bite(f.x); Snd.allyHurt(f.x); burst(f.x, f.y - 18, z.face, 8, .7); f.wounds.length ? 0 : stain('rgba(98,14,20,.8)', f.x - 4, f.y, 8, 1); if (f.hp <= 0) return killMan(f, z.face, false, {}, 'bite'); if (!f.bit && (!f.loot || f.civ)) { f.bit = true; f.hide = false; f.mark = pickOf(['arm', 'neck', 'leg']); f.turn = rand(...(Sim.on ? Sim.turnT() : [35, 80])); f.sprK = ''; } if ((f.vis || 0) > .3) f.known = true; else if (!f.known) f.asked = false;
   }
   const reviveT = () => Sim.on ? Sim.riseT() : REVIVE; // 시뮬레이션은 설정에서 고른 시간을 쓴다
   const REVIVE = [10, 30]; // 숨진 뒤 좀비로 일어나기까지의 초. 물려서 숨진 사람과 뜯어먹힌 사람, 동료가 같다(뉴스의 대사는 1분에서 5분이다)

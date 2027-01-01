@@ -476,8 +476,8 @@ const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조�
     rest(c, big) { if (!big) return R(c, '#33363d', 17, -3.5, 2.5, 1.5); P(c, '#0b0c0e', [[190.5, 4], [209.5, 4], [209.5, 15], [207.5, 17], [192.5, 17], [190.5, 15]]); P(c, M4C, [[191, 4], [209, 4], [209, 14.5], [207, 16.5], [193, 16.5], [191, 14.5]]); R(c, '#8d939f', 191.5, 9, 17, .5); pin(c, 195, 13, 1.5); pin(c, 205, 13, 1.5); }, // 위에는 레일이 없어 옆 레일에서 받침을 올린다
     under(c) { P(c, M4C, [[78, 3], [140, 3], [140, 5], [137, 6.5], [82, 6.5], [78, 5]]); for (let i = 0; i < 15; i++) { R(c, '#17181c', 80 + i * 4, 3, 1.6, 1.5); R(c, '#9a9fa8', 81.6 + i * 4, 3, 2.4, .5); } P(c, PARK, [[92, 6], [104, 6], [104, 13], [101, 15], [95, 15], [92, 13]]); pin(c, 98, 11, 1.3); } }, // 먼지 덮개 위에 얹고 총몸 옆에 나사로 무는 레일
   g28: { kind: 'long', sight: [98, 8.5, .6, -4.5], muzzle: [250, 20.7, 28.5, -2.4], fore: [172, 28.5, 13.6, -.7], side: [186, 20, 14.5, -2.6], top: [165, 8.5, 12, -4.6] },
-  apc9: { kind: 'long', ammo: 'pistol', eo: 1.33 /* 사진에서 EXPS3는 윗총몸 길이의 0.29배 */, sight: [108, 2, .7, -5.1], muzzle: [225, 21.5, 14.7, -2.8], fore: [187, 29.5, 11.2, -1.5], side: [187, 22, 10.5, -2.9], top: [163, 2, 8, -4.9] },
-  mp9: { kind: 'long', ammo: 'pistol', eo: 1.36 /* 사진에서 EXPS3는 총몸 길이의 0.35배 */, sight: [126, 3, -2.2, -4.4], muzzle: [220, 16.5, 11.6, -2.5], side: [180, 9.5, 5.2, -3.4], top: [178, 3, 4.6, -4.2] },
+  apc9: { kind: 'long', ammo: 'pistol', eo: 1.33 /* 사진에서 EXPS3는 윗총몸 길이의 0.29배 */, mm: .411, sight: [108, 2, .7, -5.1], muzzle: [225, 21.5, 14.7, -2.8], fore: [187, 29.5, 11.2, -1.5], side: [187, 22, 10.5, -2.9], top: [163, 2, 8, -4.9] },
+  mp9: { kind: 'long', ammo: 'pistol', eo: 1.36 /* 사진에서 EXPS3는 총몸 길이의 0.35배 */, mm: .42, sight: [126, 3, -2.2, -4.4], muzzle: [220, 16.5, 11.6, -2.5], side: [180, 9.5, 5.2, -3.4], top: [178, 3, 4.6, -4.2] },
   m249: { kind: 'long', ammo: 'rifle', sight: [106, 4.5, 2, -4.6], muzzle: [287, 18, 33.8, -2.2], fore: [178, 40, 14.5, 1.7], side: [176, 21, 14.5, -1.6], top: [198, 5, 18, -3.4], stock: [66, 13, 1, 0],
     rest(c, big) { if (!big) return R(c, '#33363d', 17.5, -3.5, 5, .5); V(c, M4C, 181, 5, 33, 4); for (let i = 0; i < 8; i++) { R(c, '#121317', 182 + i * 4, 5, 1.6, 1.5); R(c, '#9a9fa8', 183.6 + i * 4, 5, 2.4, .5); } }, // 방열판 위에 까는 짧은 레일
     under(c, small) { if (small) return R(c, '#7d828c', 1.8, -4.4, 6.6, .5); lidRail(SAW, 298, 392, 61, 10)(c); } },
@@ -485,10 +485,17 @@ const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조�
   pistol: { kind: 'side', ammo: 'pistol', sight: [18, 1.5, 1.5, -3.5], muzzle: [121, 9, 8, -2], side: [88, 24.5, 5.5, 1] }
 }; // M10은 개조할 수 없어 적지 않는다
 const COMMON = { long: [], side: [] }, SEAT = { sight: 'sight', muzzle: 'muzzle', fore: 'fore', laser: 'side', grip: 'grip', stock: 'stock' }; // COMMON: 새 총이 물려받는 부착물, SEAT: 자리마다 쓰는 붙는 점
+const ACTUAL = { dot: 120, acog: 147, elcan: 153, t2: 57 }, DRAWN = { dot: 38, acog: 53, elcan: 57, t2: 21 }; // 조준경의 실제 길이(mm. T-2는 마운트의 폭)와 그린 길이(칸). EXPS3는 97mm이고 holoBig이 스스로 크기를 바꾼다
+const growOf = (M, id) => M.mm && ACTUAL[id] ? Math.max(1, M.mm * ACTUAL[id] / DRAWN[id]) : 1; // 다른 총보다 크게 그린 총(MOUNT의 mm: 1mm를 그린 칸 수)에서 조준경을 키우는 배율
+function grown(c, k, draw) { // 붙는 점을 중심으로 k배 키워 그린다. 네모의 네 변을 반 픽셀에 맞춰 옮겨서 픽셀이 흐려지지 않고 틈도 생기지 않는다
+  const own = Object.hasOwn(c, 'fillRect'), old = c.fillRect, A = c.getTransform(), at = (o, v) => hq((o + v) * k) - o; c.fillRect = (x, y, w, h) => { const T = c.getTransform(), ox = (T.e - A.e) / A.a, oy = (T.f - A.f) / A.d, X = at(ox, x), Y = at(oy, y); old.call(c, X, Y, Math.max(.5, at(ox, x + w) - X), Math.max(.5, at(oy, y + h) - Y)); };
+  const big = c.fillRect; c.grow = (x, y, write) => { const T = c.getTransform(), g = c.grow; c.grow = null; c.fillRect = old; write(at((T.e - A.e) / A.a, x), at((T.f - A.f) / A.d, y)); c.fillRect = big; c.grow = g; };
+  try { draw(); } finally { c.grow = null; if (own) c.fillRect = old; else delete c.fillRect; }
+}
 function mountPart(type, slot, q, big, small, mine) { // 총 하나에 부착물 하나를 더한다. mine: 그 총이 따로 그린 큰 그림(MODBIG)이 있으면 손에 든 그림(SMALLMOD)도 따로 그린 것으로 보고 그대로 둔다
   const M = MOUNT[type], at = M[SEAT[slot]], S = MODS[type], k = slot + '.' + q.id; if (!at) return false; S[slot] = S[slot] || []; if (!S[slot].some(p => p.id === q.id)) S[slot].push(q);
-  const put = (c, x, y, fn) => { c.save(); c.translate(x, y); fn(c, M, type); c.restore(); }, B = MODBIG[type] = MODBIG[type] || {}, X = SMALLX[type] = SMALLX[type] || {};
-  if (mine && B[k]) return true; B[k] = c => { if (slot === 'sight' && M.under) M.under(c); put(c, at[0], at[1], big); }; if (big.box) B[k].box = big.box.map((v, i) => v + at[i % 2]); /* 개조 화면의 칸에 보일 넓이 */ X[k] = c => { if (slot === 'sight' && M.under && M.under.length > 1) M.under(c, true); put(c, at[2], at[3], small); }; return true;
+  const put = (c, x, y, fn) => { c.save(); c.translate(x, y); fn(c, M, type); c.restore(); }, z = slot === 'sight' ? growOf(M, q.id) : 1, B = MODBIG[type] = MODBIG[type] || {}, X = SMALLX[type] = SMALLX[type] || {};
+  if (mine && B[k]) return true; B[k] = c => { if (slot === 'sight' && M.under) M.under(c); put(c, at[0], at[1], z > 1 ? (...a) => grown(c, z, () => big(...a)) : big); }; if (big.box) B[k].box = big.box.map((v, i) => v * z + at[i % 2]); /* 개조 화면의 칸에 보일 넓이 */ X[k] = c => { if (slot === 'sight' && M.under && M.under.length > 1) M.under(c, true); put(c, at[2], at[3], small); }; return true;
 }
 let lent = false; /* 다른 총의 부착물 그림을 빌려 그리는 중 */ let smallIn = 0; const SMALLX = {}; // 손에 든 그림: 자리.이름마다 덧그리는 것
 function wrapSmall(type) { // 총마다의 손에 든 파츠 그림 뒤에 공통 부착물을 이어 그린다

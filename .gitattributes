@@ -1,0 +1,5 @@
+# 윈도우에서 받아도 줄 끝이 바뀌지 않게 한다. 합친 파일이 어디서나 같아야 한다
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+original/** -text

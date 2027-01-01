@@ -1,0 +1,13 @@
+{
+  "name": "rescue-has-arrived",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2D 픽셀 좀비 횡스크롤 게임",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/smoke.mjs src/index.html shots"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

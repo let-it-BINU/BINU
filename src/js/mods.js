@@ -1,6 +1,6 @@
 // 총기 개조: 파츠의 목록과 효과, 그리고 파츠 그림. 파츠는 격리거점 방어의 상점(shop.js)에서 산다
-const MSLOT = ['sight', 'barrel', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
-const MSLOTNAME = { sight: '조준경', barrel: '총열', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
+const MSLOT = ['sight', 'barrel', 'guard', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
+const MSLOTNAME = { sight: '조준경', barrel: '총열', guard: '핸드가드', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
 const AMMONAME = { ap: 'AP탄', hp: 'HP탄' };
 // 효과(fx)는 곱하는 배율이다. fall: 거리에 따른 퍼짐 / up: 사격에 드는 상체 스태미나 / spread: 모든 퍼짐 / hip: 총을 들어 조준하는 데 걸리는 시간 / burst: 연사로 늘어나는 퍼짐 / walk: 정조준하고 걷는 속도 / jam: 탄창 때문에 생기는 고장 / seat: 탄창을 끼우는 시간
 // 배율이 아닌 것. cap: 장탄 수, maxMags: 파우치에 드는 탄창 수, see: 자동 조준 거리에 더하는 값, beam: 레이저, lamp: 조명, pen: 관통 [최대 인원, 확률]
@@ -8,9 +8,10 @@ const AMMONAME = { ap: 'AP탄', hp: 'HP탄' };
 // 탄종. dmg: 피해 / keep: 몸을 뚫고 남는 힘 / ap: 여러 명을 뚫는다 / hp: 살에서 벌어져 멈춘다
 const MODS = {
   rifle: {
-    base: { sight: '접이식 뒤 가늠자', barrel: '14.5인치 총열', muzzle: 'A2 소염기', fore: 'KAC 레일 총열덮개', laser: '없음', grip: 'A2 손잡이', stock: 'M4 개머리판', mag: 'STANAG 30발', ammo: 'M855 보통탄' },
+    base: { sight: '접이식 뒤 가늠자', barrel: '14.5인치 총열', guard: 'KAC 레일 총열덮개', muzzle: 'A2 소염기', fore: '없음', laser: '없음', grip: 'A2 손잡이', stock: 'M4 개머리판', mag: 'STANAG 30발', ammo: 'M855 보통탄' },
     sight: [{ id: 'dot', name: 'M68 도트 조준경', price: 160, fx: { fall: .65 } }, { id: 'acog', name: 'ACOG 4배율 조준경', price: 340, fx: { fall: .38, hip: 1.12 } }],
     barrel: [{ id: 'b115', name: '11.5인치 총열', price: 120, fx: { fall: 1.1, spread: 1.04, dmg: .96, hip: .92, walk: 1.08 } }, { id: 'b103', name: '10.3인치 총열', price: 150, fx: { fall: 1.18, spread: 1.08, dmg: .92, hip: .85, walk: 1.15 } }], // 짧을수록 빨리 겨누고 탄은 느려진다. 그림은 art.js의 m4Barrel, 줄어드는 길이는 M4CUT
+    guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, fx: { spread: .94, fall: .9, hip: .95 } }], // 총열에 닿지 않는 핸드가드. 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
     muzzle: [{ id: 'can', name: 'KAC QDC 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
     fore: [{ id: 'ang', name: 'Magpul AFG2', price: 130, fx: { up: .88, burst: .82 } }, { id: 'vert', name: 'KAC 수직 손잡이', price: 170, fx: { up: .78 } }],
     laser: [{ id: 'light', name: '슈어파이어 조명', price: 90, fx: { lamp: 1, see: 100 } }, { id: 'beam', name: 'AN/PEQ-15 레이저', price: 220, fx: { beam: 1, spread: .82, hip: .7 } }, { id: 'both', name: 'PEQ-15 + 조명', price: 290, fx: { beam: 1, lamp: 1, see: 100, spread: .82, hip: .7 } }],
@@ -49,7 +50,7 @@ const MODS = {
     mag: [{ id: 'spring', name: '강화 스프링과 송탄 컵', price: 70, fx: { jam: .3 } }, { id: 'ext', name: '9발 연장 튜브', price: 160, fx: { cap: 9, jam: 2.6 } }], ammo: []
   }
 };
-MODS.mcx = { ...MODS.rifle, barrel: [], // 레일과 탄창 규격이 같아 M4A1의 파츠가 거의 다 맞는다
+MODS.mcx = { ...MODS.rifle, barrel: [], guard: [], // 레일과 탄창 규격이 같아 M4A1의 파츠가 거의 다 맞는다
   base: { sight: '접이식 가늠자', muzzle: '3갈래 소염기', fore: 'M-LOK 핸드가드', laser: '없음', grip: 'SIG 손잡이', stock: '접이식 개머리판', mag: '반투명 30발', ammo: 'M855 보통탄' },
   muzzle: [{ id: 'can', name: 'SIG SRD556 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
   fore: [{ ...MODS.rifle.fore[0], name: 'Magpul AFG M-LOK' }, MODS.rifle.fore[1]], // 핸드가드가 M-LOK이라 레일용 AFG2가 아니라 M-LOK용을 단다. 성능은 같다
@@ -108,6 +109,7 @@ const can = (c, x, y, w, h) => { V(c, ['#6d727c', '#41454e', '#24262c', '#141519
 const holo = (c, x, y) => { // EXPS3. x: 뒤 끝, y: 레일 윗면. 덮개, 옆면의 다이얼 둘, 앞의 건전지통
   R(c, '#0f1013', x + .5, y - .5, 4, .5); V(c, ['#4a4e58', '#2b2e35', '#17181c'], x, y - 2.5, 4, 2); V(c, ['#6a6f79', '#3a3e47'], x + .5, y - 4, 2.5, 1.5); R(c, '#9aa0ac', x + .5, y - 4.5, 2.5, .5); R(c, '#8fd0e6', x + 3, y - 4, .5, 1.5); V(c, ['#5b606b', '#1b1d21'], x + 4, y - 2.5, 1.5, 1.5); R(c, '#08090c', x + 1, y - 2, .5, .5); R(c, '#08090c', x + 2.5, y - 1.5, .5, .5);
 };
+const afgMlok = c => { P(c, ['#50545e', '#33363e', '#1f2126'], [[10.5, 0], [15.5, 0], [15.5, 1], [14.5, 1], [14.5, .5], [13.5, .5], [12, 1.5], [11.5, 2.5], [10.5, 2.5]]); R(c, '#17181c', 11, .5, 1, .5); } /* AFG M-LOK: 구멍이 없다 */;
 const SMALLMOD = {
   rifle(c, m) {
     if (m.muzzle) can(c, 29 - m4Cut(m)[1], -3.8, 8.7, 3);
@@ -116,7 +118,7 @@ const SMALLMOD = {
     if (m.sight === 'dot') { V(c, ['#6a6f79', '#1f2126'], -.5, -8.5, 6, 2.5); R(c, '#24262c', 1, -6, 3, 1.5); R(c, '#8fd0e6', 5, -8, .5, 1.5); R(c, '#ff4a3e', -.5, -7.5, .5, .5); R(c, '#8d939f', 2, -9, 1.5, .5); }
     if (m.sight === 'acog') { V(c, ['#7d838f', '#24262c'], -2, -7.5, 5, 2); V(c, ['#8d939f', '#2a2d35'], 2.5, -8.5, 5, 3.5); R(c, '#ff5a3e', 2.5, -9, 4, .5); R(c, '#24262c', 0, -5.5, 5, 1); R(c, '#ffc76a', 7.5, -8, .5, 2.5); }
     if (m.fore === 'vert') { V(c, ['#50545e', '#1f2126'], 11.5, -.5, 2, 4.5); for (let i = 0; i < 3; i++) R(c, '#757b87', 11.5, .5 + i * 1.2, 2, .5); }
-    if (m.fore === 'ang') { P(c, ['#50545e', '#33363e', '#1f2126'], [[8.5, -.5], [15, -.5], [15, 1], [14, 1], [14, .5], [13, .5], [12, 1.5], [10, 2.5], [10, 3], [9, 3], [8.5, 1]]); R(c, '#0b0c0f', 9.5, .5, 1.5, .5); R(c, '#0b0c0f', 9.5, 1, .5, .5); R(c, '#8d939f', 12, 0, .5, .5); } // 세모 창, 조임 나사, 앞쪽 턱
+    if (m.fore === 'ang' && m.guard) { c.save(); c.translate(0, -.5); afgMlok(c); c.restore(); } else if (m.fore === 'ang') { P(c, ['#50545e', '#33363e', '#1f2126'], [[8.5, -.5], [15, -.5], [15, 1], [14, 1], [14, .5], [13, .5], [12, 1.5], [10, 2.5], [10, 3], [9, 3], [8.5, 1]]); R(c, '#0b0c0f', 9.5, .5, 1.5, .5); R(c, '#0b0c0f', 9.5, 1, .5, .5); R(c, '#8d939f', 12, 0, .5, .5); } // 세모 창, 조임 나사, 앞쪽 턱
     if (m.laser === 'beam' || m.laser === 'both') { V(c, TAN, 11, -6.5, 4.5, 2); R(c, '#4a3c22', 12, -6, 1.5, .5); R(c, '#ff5a4d', 15.5, -6, .5, .5); }
     if (m.laser === 'light' || m.laser === 'both') { V(c, ['#6a6f79', '#1f2126'], 12.5, -3.5, 4.5, 1.5); V(c, ['#8d939f', '#24262c'], 16.5, -4, 2, 2.5); R(c, '#eefaff', 18.5, -3.5, .5, 1.5); }
   },
@@ -131,7 +133,7 @@ const SMALLMOD = {
     if (m.laser === 'beam' || m.laser === 'both') { V(c, TAN, 9.5, -2.8, 4.5, 1.7); R(c, '#4a3c22', 10.5, -2.3, 1.5, .5); R(c, '#ff5a4d', 14, -2.3, .5, .5); }
     if (m.laser === 'light') { V(c, ['#6a6f79', '#1f2126'], 11, -2.8, 4, 1.5); V(c, ['#8d939f', '#24262c'], 14.5, -3.2, 2, 2.3); R(c, '#eefaff', 16.5, -2.8, .5, 1.5); } if (m.laser === 'both') { V(c, ['#6a6f79', '#1f2126'], 12.8, -1, 3, 1.5); R(c, '#eefaff', 15.8, -.7, .5, 1); }
   },
-  mcx(c, m) { SMALLMOD.rifle(c, { ...m, muzzle: '', sight: m.sight || 'fold', fore: m.fore === 'ang' ? '' : m.fore }); if (m.fore === 'ang') { P(c, ['#50545e', '#33363e', '#1f2126'], [[10.5, 0], [15.5, 0], [15.5, 1], [14.5, 1], [14.5, .5], [13.5, .5], [12, 1.5], [11.5, 2.5], [10.5, 2.5]]); R(c, '#17181c', 11, .5, 1, .5); } /* AFG M-LOK: 구멍이 없다 */ if (m.muzzle) can(c, 22, -3.3, 8.7, 3); if (!m.sight) { V(c, ['#5b606b', '#17181c'], -3.5, -5.5, 2.5, 1); V(c, ['#5b606b', '#17181c'], 18.5, -5.5, 2, 1); } },
+  mcx(c, m) { SMALLMOD.rifle(c, { ...m, muzzle: '', sight: m.sight || 'fold', fore: m.fore === 'ang' ? '' : m.fore }); if (m.fore === 'ang') afgMlok(c); if (m.muzzle) can(c, 22, -3.3, 8.7, 3); if (!m.sight) { V(c, ['#5b606b', '#17181c'], -3.5, -5.5, 2.5, 1); V(c, ['#5b606b', '#17181c'], 18.5, -5.5, 2, 1); } },
   pistol(c, m, x) { // x: 슬라이드가 물러난 위치
     if (m.muzzle) { V(c, ['#8d939f', '#2d3037'], 8, -3, 1, 2); can(c, 8.8, -3.7, 7.5, 3.3); }
     if (m.sight === 'night') { R(c, '#7cffa0', x + .5, -4, 1, .5); R(c, '#ffb03a', x + 9.5, -4, .5, .5); }
@@ -362,7 +364,8 @@ MODBIG.mk14 = {
   },
   'muzzle.can'(c) { bigCan(c, 253, 9, 45, 16, '7.62', 4); }
 };
-for (const id of ['', 'b115', 'b103']) MODBIG.rifle['barrel' + (id && '.' + id)] = Object.assign(c => m4Bare(c, id), { box: [108, -12, 278, 30] }); // box: 칸에 넣을 때의 넓이. 셋이 같아야 길이를 견줄 수 있다
+for (const id of ['', 'b115', 'b103']) MODBIG.rifle['barrel' + (id && '.' + id)] = Object.assign((c, g) => m4Bare(c, id, g.mods.guard), { box: [108, -12, 278, 30] }); // box: 칸에 넣을 때의 넓이. 셋이 같아야 길이를 견줄 수 있다
+MODBIG.rifle.guard = c => m4Ras(c); MODBIG.rifle['guard.mk16'] = (c, g) => mk16(c, g.mods.barrel); // 개조 화면의 칸에만 쓴다. 총에는 Art.rBodies가 함께 그려져 있다
 MODBIG.m249 = { stock(c) { sawStock(c); }, 'stock.para'(c) { paraStock(c); }, barrel(c) { sawFront(c, sawBody); }, 'barrel.short'(c) { sawFront(c, paraBody); } }; // 그림은 m249.js
 MODBIG.ak74 = { // 자리는 akX, akY(사진의 점)로 적는다
   stock(c) { // 옆으로 접는 통짜 폴리머 개머리판
@@ -426,6 +429,7 @@ for (const t in MOUNT) if (!MODS[t] || !MODS[t].sight) fitGun(t); // MODS에 bas
 addPart('sight', EXPS, c => holoBig(c, 0, 0), c => holo(c, 0, 0));
 
 for (const t in MODS) { const S = MODS[t]; S.barrel = S.barrel || []; S.base = S.base || {}; S.none = S.none || {}; S.base.barrel = S.base.barrel || '기본 총열'; if (!S.barrel.length) S.none.barrel = S.none.barrel || '이 총의 총열은 바꾸지 않는다'; } // 총열을 바꾸는 총은 M4A1과 M249이다
+for (const t in MODS) { const S = MODS[t]; S.guard = S.guard || []; S.base.guard = S.base.guard || '기본 핸드가드'; if (!S.guard.length) S.none.guard = S.none.guard || '이 총의 핸드가드는 바꾸지 않는다'; } // 핸드가드를 바꾸는 총은 아직 M4A1뿐이다
 const EBRTINT = 'rgba(8,9,13,.24)'; // Mk.14은 사진처럼 다른 소총보다 검다
 const BIGCACHE = {}, bigDraw = (c, k, fn) => { if (!BIGCACHE[k]) { const q = mk(352, 148, true); q.translate(10, 34); fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } blit(c, BIGCACHE[k], -10, -34); };
 const bigMod = (c, g, slot) => { const id = g.mods[slot], fn = MODBIG[g.type][slot + (id ? '.' + id : '')]; if (fn) bigDraw(c, g.type + slot + id, fn); };

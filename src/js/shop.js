@@ -30,7 +30,7 @@ function mgWare(kind, w) { const own = () => G.def.mgs[kind], cost = w.price; re
 function medPic(c, col) { V(c, ['#fdfdf9', '#d0d2ca'], -21, -12, 42, 28); R(c, '#9da097', -21, 15, 42, 1); R(c, '#8a8d86', -7, -16, 14, 2); R(c, '#8a8d86', -7, -16, 2, 4); R(c, '#8a8d86', 5, -16, 2, 4); R(c, col, -3.5, -8, 7, 20); R(c, col, -10, -1.5, 20, 7); }
 function ammoPic(c, k, s) { V(c, [k[1], k[0]], -24, -13, 48, 26); R(c, 'rgba(255,255,255,.35)', -24, -13, 48, 1); R(c, '#fff8e6', -20, -7, 40, 13); T(c, s, 0, 4, '#2a1a10', 11, 'center', null); }
 function gunShow(c, t) { const tip = muzzleOf(t)[0] / GUNS[t].size, k = Math.min(2.4, 104 / (15 + tip)); c.scale(k, k); c.translate(tip > 24 ? (15 - tip) / 2 : -5, 1); handGun(c, t, 0); }
-function magShow(c, t) { const g = gunOf(t), n = g ? g.d.cap : GUNS[t].cap; c.save(); c.translate(-8, -20); c.scale(.8, .8); drawMag(c, t, n, n, true, g && g.mods.mag, g && g.mods.ammo); c.restore(); }
+function magShow(c, t) { const g = gunOf(t), n = g ? g.d.cap : GUNS[t].cap; c.save(); if (g && g.mods.mag === 'pmag') { c.translate(-8, -5); c.scale(.56, .56); } else { c.translate(-8, -20); c.scale(.8, .8); } drawMag(c, t, n, n, true, g && g.mods.mag, g && g.mods.ammo); c.restore(); }
 
 function shopButtons() {
   if (SHOP.tab === MODTAB) return Modding.buttons(modHost());

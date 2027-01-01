@@ -7,35 +7,35 @@ const GUNS = {
     dmg: 36, pellets: 1, pen: [2, .5], spread: .02, kick: .11, noise: 260, feed: .014, stove: .006, dbl: .004, skip: 0, dud: .004, seat: .3 },
   shotgun: { cls: 'sg', name: '레밍턴 M870 폴리스 매그넘', short: 'M870', size: .74, slot: 'long', ammo: '12ga', cap: 6, back: .15, fwd: .12, modes: ['safe', 'semi'], auto: false,
     dmg: 38, pellets: 9, pen: [2, .25], spread: .0425, kick: .3, noise: 420, stove: 0, dbl: 0, skip: .008, dud: .006, seat: .38 },
-  rifle: { cls: 'ar', name: '콜트 M4A1 카빈', short: 'M4A1', size: .67, slot: 'long', ammo: '5.56', cap: 30, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true,
+  rifle: { cls: 'ar', name: '콜트 M4A1 카빈', short: 'M4A1', gas: [.03, .03], rpm: 825, size: .67, slot: 'long', ammo: '5.56', cap: 30, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true,
     dmg: 46, pellets: 1, pen: [4, .9], spread: .012, kick: .055, noise: 380, feed: .009, stove: .004, dbl: .004, skip: 0, dud: .003, seat: .36 }
 };
 GUNS.m1014 = { ...GUNS.shotgun, name: '베넬리 M1014', short: 'M1014', fam: 'shotgun', back: .13, fwd: .07, auto: true, gas: [.05, .07] }; // M870과 제원이 같고, 가스로 저절로 왕복한다. gas: 노리쇠가 물러나고 나아가는 초
-GUNS.mcx = { ...GUNS.rifle, name: 'SIG MCX', short: 'MCX', fam: 'rifle', kick: .048, feed: .0035, stove: .0015, dbl: .0015, aim: .88, up: .85 }; // 5.56mm를 M4A1과 함께 쓴다. aim: 모든 퍼짐에 곱하는 값, up: 사격에 드는 상체 스태미나에 곱하는 값
-GUNS.mp5 = { cls: 'smg', name: 'H&K MP5 MLI', short: 'MP5', size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .15, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, hk: true, // 글록과 같은 9mm를 쓰고 위력과 관통도 같다. 탄창은 따로다. hk: 장전 손잡이가 홈에 걸리는 총. 다 쏴도 노리쇠가 뒤에 걸리지 않고, Q를 두 번 누르면 뒤에 걸고, 다시 누르면 손바닥으로 내려친다(HK 슬랩)
+GUNS.mcx = { ...GUNS.rifle, name: 'SIG MCX', short: 'MCX', fam: 'rifle', rpm: 850, kick: .048, feed: .0035, stove: .0015, dbl: .0015, aim: .88, up: .85 }; // 5.56mm를 M4A1과 함께 쓴다. aim: 모든 퍼짐에 곱하는 값, up: 사격에 드는 상체 스태미나에 곱하는 값
+GUNS.mp5 = { cls: 'smg', name: 'H&K MP5 MLI', short: 'MP5', gas: [.03, .03], rpm: 800, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .15, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, hk: true, // 글록과 같은 9mm를 쓰고 위력과 관통도 같다. 탄창은 따로다. hk: 장전 손잡이가 홈에 걸리는 총. 다 쏴도 노리쇠가 뒤에 걸리지 않고, Q를 두 번 누르면 뒤에 걸고, 다시 누르면 손바닥으로 내려친다(HK 슬랩)
   dmg: 36, pellets: 1, pen: [2, .5], spread: .0085, kick: .03, noise: 270, feed: .006, stove: .003, dbl: .002, skip: 0, dud: .004, seat: .36 };
 GUNS.m10 = { cls: 'rev', name: 'S&W M10', short: 'M10', fam: 'revolver', rev: true, fixed: true, size: .74, slot: 'side', ammo: '.38', cap: 6, maxMags: 6, back: .11, fwd: .06, modes: ['double', 'single'], auto: false, // 리볼버. 탄창 대신 실린더에 여섯 발이 들어가고, 예비탄은 모두 낱탄이라 한 발씩 넣는다. 고장은 불발뿐이다. fixed: 개조할 수 없다
   dmg: 44, pellets: 1, pen: [2, .45], spread: .018, kick: .12, noise: 260, feed: 0, stove: 0, dbl: 0, skip: 0, dud: .005, seat: .42 };
-GUNS.mk14 = { cls: 'dmr', name: 'Mk.14 EBR', short: 'Mk.14', size: .67, slot: 'long', ammo: '7.62', cap: 20, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, // 7.62x51mm. 피해와 반동은 5.56mm(M4A1)의 2배다(사용자가 정했다)
+GUNS.mk14 = { cls: 'dmr', name: 'Mk.14 EBR', short: 'Mk.14', gas: [.03, .03], rpm: 725, size: .67, slot: 'long', ammo: '7.62', cap: 20, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, // 7.62x51mm. 피해와 반동은 5.56mm(M4A1)의 2배다(사용자가 정했다)
   dmg: GUNS.rifle.dmg * 2, pellets: 1, pen: [5, .95], spread: .01, kick: GUNS.rifle.kick * 2, noise: 440, feed: .007, stove: .004, dbl: .003, skip: 0, dud: .003, seat: .4 };
-GUNS.ak74 = { cls: 'ar', name: 'AK-74M', short: 'AK-74M', size: .67, slot: 'long', ammo: '5.45', cap: 30, maxMags: 6, back: .15, fwd: .055, modes: ['safe', 'auto', 'semi'], auto: true, ak: true, noLock: true, // 5.45x39mm. 5.56mm보다 조금 약하지만 반동이 작고 고장이 드물다. 조정간은 실물처럼 안전 다음이 연발이다. noLock: 다 쏴도 노리쇠가 뒤에 걸리지 않는다. ak: 새 탄창을 왼손에 들고 R을 빠르게 두 번 누르면 쳐내기 재장전(KNOCK)을 한다
+GUNS.ak74 = { cls: 'ar', name: 'AK-74M', short: 'AK-74M', rpm: 650, size: .67, slot: 'long', ammo: '5.45', cap: 30, maxMags: 6, back: .15, fwd: .055, modes: ['safe', 'auto', 'semi'], auto: true, ak: true, noLock: true, // 5.45x39mm. 5.56mm보다 조금 약하지만 반동이 작고 고장이 드물다. 조정간은 실물처럼 안전 다음이 연발이다. noLock: 다 쏴도 노리쇠가 뒤에 걸리지 않는다. ak: 새 탄창을 왼손에 들고 R을 빠르게 두 번 누르면 쳐내기 재장전(KNOCK)을 한다
   dmg: 43, pellets: 1, pen: [4, .88], spread: .0135, kick: .045, noise: 385, feed: .0035, stove: .002, dbl: .0015, skip: 0, dud: .004, seat: .42 };
 GUNS.ks12 = { cls: 'sg', name: 'KS-12T', short: 'KS-12', fam: 'shotgun', clip: true, size: .67, slot: 'long', ammo: '12ga', cap: 5, maxMags: 6, back: .15, fwd: .06, modes: ['safe', 'semi'], auto: true, gas: [.05, .07], ak: true, noLock: true, // AK의 작동부를 쓰는 탄창식 산탄총. clip: 탄도와 산탄은 산탄총(fam)이지만, 탄창과 드는 자세와 손동작은 소총처럼 다룬다. 물렁한 산탄 껍데기를 큰 탄창에서 올리느라 관형 탄창보다 고장이 잦다
   dmg: 38, pellets: 9, pen: [2, .25], spread: .0425, kick: .3, noise: 420, feed: .02, stove: .009, dbl: .006, skip: 0, dud: .006, seat: .44 };
 // .45 구경 싱글액션 권총. 9mm보다 한 발이 세고 반동도 세다. thumb: 엄지로 올리는 안전장치(공이치기가 젖혀져 있어야 올라가고, 올리면 슬라이드가 잠긴다), push: 쏠 때 총과 몸이 밀리는 정도에 곱하는 값
 GUNS.m45 = { cls: 'hand', name: 'M45 MEU', short: 'M45', fam: 'pistol', clip: true, size: .74, slot: 'side', ammo: '.45', cap: 7, maxMags: 6, back: .12, fwd: .06, modes: ['semi', 'safe'], auto: true, thumb: true, up: 1.35, push: 1.55,
   dmg: 56, pellets: 1, pen: [2, .45], spread: .019, kick: .18, noise: 275, feed: .012, stove: .006, dbl: .003, skip: 0, dud: .004, seat: .32 };
-// 탄창을 손잡이에 꽂는 작고 가벼운 기관단총. MP5와 같은 9mm이고 갈래(fam)도 같지만 탄창은 따로다(clip). 노리쇠가 가벼워 분당 900발로 빠르고, 짧고 가벼워 빨리 겨누는 대신 조금 더 퍼지고 튄다. 다 쏘면 노리쇠가 뒤에 걸린다. quick: 조준 시간에 곱하는 값
-GUNS.mp9 = { cls: 'smg', name: 'B&T MP9', short: 'MP9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .13, fwd: .05, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.02, .03], quick: .86, aim: 1.12, up: 1.06, push: 1.12,
+// 탄창을 손잡이에 꽂는 작고 가벼운 기관단총. MP5와 같은 9mm이고 갈래(fam)도 같지만 탄창은 따로다(clip). 노리쇠가 가벼워 분당 1,100발로 빠르고, 짧고 가벼워 빨리 겨누는 대신 조금 더 퍼지고 튄다. 다 쏘면 노리쇠가 뒤에 걸린다. quick: 조준 시간에 곱하는 값
+GUNS.mp9 = { cls: 'smg', name: 'B&T MP9', short: 'MP9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .13, fwd: .05, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, quick: .86, aim: 1.12, up: 1.06, push: 1.12,
   dmg: 36, pellets: 1, pen: [2, .5], spread: .0105, kick: .034, noise: 275, feed: .007, stove: .0035, dbl: .002, skip: 0, dud: .004, seat: .32 };
-// MP9과 MP5의 사이에 있는 기관단총. 모든 값을 둘의 가운데쯤에 둔다. 불투명한 글록식 탄창을 앞의 삽입구에 끼운다
-GUNS.apc9 = { cls: 'smg', name: 'B&T APC9 PRO G', short: 'APC9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .14, fwd: .055, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.02, .03], rpm: 800, quick: .93, aim: 1.06, up: 1.03, push: 1.06,
+// MP9과 MP5의 사이에 있는 기관단총. 연사는 실제 자료대로 1,100발이고, 나머지 값은 둘의 가운데쯤에 둔다. 불투명한 글록식 탄창을 앞의 삽입구에 끼운다
+GUNS.apc9 = { cls: 'smg', name: 'B&T APC9 PRO G', short: 'APC9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .14, fwd: .055, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, quick: .93, aim: 1.06, up: 1.03, push: 1.06,
   dmg: 36, pellets: 1, pen: [2, .5], spread: .0095, kick: .032, noise: 272, feed: .0065, stove: .0032, dbl: .002, skip: 0, dud: .004, seat: .34 };
 const tubed = t => GUNS[t].pellets > 1 && !GUNS[t].clip; // 관형 탄창 산탄총인가. 산탄을 한 발씩 넣는 총이다
 const MAGITEM = { pistol: 'dmag9', rifle: 'dmag5', mp5: 'dmagk', mk14: 'dmag7', ak74: 'dmag4', m249: 'dmagb', ks12: 'dmags', m45: 'dmagp', mp9: 'dmagt', apc9: 'dmaga' }; // 탄창의 갈래(kin)마다 바닥에 떨어진 탄창의 이름
 GUNS.mp5.noLock = true;
 // 경기관총. belt: 오픈볼트에 탄띠로 쏘는 총(아래의 Belt). 노리쇠가 뒤에 걸려 있다가 방아쇠를 당기면 전진하며 탄을 물고 들어가 바로 쏜다. mag는 탄통, cap은 탄띠의 발수. back과 fwd: 손으로 당기는 초, 쏠 때의 왕복은 gas
-GUNS.m249 = { cls: 'lmg', name: 'M249 경기관총', short: 'M249', size: .67, slot: 'long', ammo: '5.56', cap: 200, maxMags: 2, back: .3, fwd: .06, modes: ['safe', 'auto'], auto: true, belt: true, gas: [.03, .045],
+GUNS.m249 = { cls: 'lmg', name: 'M249 경기관총', short: 'M249', size: .67, slot: 'long', ammo: '5.56', cap: 200, maxMags: 2, back: .3, fwd: .06, modes: ['safe', 'auto'], auto: true, belt: true, gas: [.03, .03], rpm: 850,
   dmg: 46, pellets: 1, pen: [4, .9], spread: .0145, kick: .03, noise: 400, feed: .0012, stove: .0008, dbl: 0, skip: 0, dud: .001, seat: .4 };
 // 탄띠 재장전의 순서(사용자가 준 영상을 프레임으로 재었다). 전체 시간에 대한 비율. up: 덮개가 열리는 동안, off: 탄통이 빠진다, on: 새 탄통이 걸린다, lay: 탄띠를 받침에 올려 누르는 동안, down: 덮개를 내려치는 동안
 const BELT = { out: { dur: 1.6, up: [.14, .34], off: .74 }, drop: { dur: 1.1, up: [.2, .44], off: .78 }, in: { dur: 3, on: .3, lay: [.45, .76], down: [.86, .93] }, tac: { dur: 4.4, up: [.06, .13], off: .25, on: .57, lay: [.66, .81], down: [.86, .92] }, push: .24 };
@@ -254,7 +254,7 @@ class Gun {
       this.slide = c ? Math.min(.32, this.slide + dt * 3) : Math.max(0, this.slide - dt * 4);
       this.checking = c && this.slide >= .3;
     }
-    if (d.rpm) this.beat = held.trig && this.lastFired ? this.beat - dt : 0; // 게임은 1/60초씩 나아가 연사가 900과 720 사이를 낼 수 없다. rpm을 적은 총은 남는 시간을 다음 발로 넘겨 평균을 맞춘다
+    if (d.rpm) this.beat = held.trig && this.lastFired ? this.beat - dt : 0; // rpm: 실제 총의 분당 발수. 게임은 1/60초씩 나아가므로 남는 시간을 다음 발로 넘겨 평균을 맞춘다. gas의 왕복이 이보다 짧아야 한다
     if (held.trig && (pull || (this.mode === 'auto' && this.lastFired && this.cocked && this.slide === 0 && !(d.rpm && this.beat > dt * .6)))) this.trigger();
     if (!held.trig) this.lastFired = false;
   }
@@ -454,11 +454,12 @@ class Belt extends Gun {
     if (this.peek && !held.mag && !this.act) this.peek = null;
     if (!this.busy && !this.gas && this.queue.length) this.do(...this.queue.shift());
     if (held.check && !this.told && !this.busy && !this.gas) { this.told = true; this.on('msg', this.locked ? '오픈볼트: 노리쇠가 뒤에 걸려 있고 약실은 비어 있다' : '노리쇠가 앞에 있다. Q를 짧게 눌러 뒤에 걸어라'); } if (!held.check) this.told = false;
+    if (this.gas) this.beat = Math.max(-dt, this.beat - dt);
     if (this.gas && this.mot === 'back') {
       this.slide += dt / d.gas[0]; if (this.slide >= 1) { this.slide = 1;
         if (this.force === 'stove' || (!this.noJam && this.rnd() < d.stove)) { this.force = null; this.chamber = null; this.jam = 'stove'; this.slide = .45; this.mot = 'idle'; this.gas = false; this.cocked = false; this.on('jam', 'stove'); return; }
         this.opened(); if (held.trig && this.mode === 'auto' && !this.act) this.mot = 'fwd'; else { this.gas = false; this.mot = 'idle'; this.locked = true; this.on('caught'); } } // 방아쇠를 놓으면 시어가 노리쇠를 뒤에 잡는다
-    } else if (this.gas) { this.slide -= dt / d.gas[1]; if (this.slide <= 0) this.closed(); }
+    } else if (this.gas) { this.slide -= dt / d.gas[1]; if (this.slide <= 0) { if (this.beat > dt * .6) this.slide = .02; else this.closed(); } }
     else if (this.mot === 'hand') { this.slide += dt / d.back; if (this.slide >= 1) { this.slide = 1; this.opened(); this.locked = true; this.mot = 'idle'; this.on('back'); this.act = { name: 'push', t: 0, dur: BELT.push, label: '손잡이 밀어 두기', done: () => this.on('pushed') }; } }
     if (held.trig && pull) this.trigger();
   }
@@ -467,11 +468,11 @@ class Belt extends Gun {
     if (this.lid || !m || !m.n) { this.gas = false; this.mot = 'idle'; this.cocked = false; this.on('slam'); return this.on('dry', 'empty'); }
     m.n--; if (this.force === 'feed' || (!this.noJam && this.rnd() < d.feed)) { this.force = null; this.jam = 'feed'; this.slide = .4; this.gas = false; this.mot = 'idle'; this.cocked = false; return this.on('jam', 'feed'); }
     if (this.force === 'dud' || (!this.noJam && this.rnd() < d.dud)) { this.force = null; this.chamber = 'dud'; this.gas = false; this.mot = 'idle'; this.cocked = false; this.on('slam'); return this.on('jam', 'dud'); }
-    this.chamber = 'spent'; this.lastFired = true; this.shotId = (this.shotId || 0) + 1; this.mot = 'back'; this.on('fire');
+    this.chamber = 'spent'; this.lastFired = true; this.shotId = (this.shotId || 0) + 1; this.mot = 'back'; this.beat += 60 / d.rpm; this.on('fire');
   }
   trigger() {
     if (this.act || this.peek || this.gas || this.mot === 'hand') return; if (this.mode === 'safe') return this.on('dry', 'safe'); if (this.jam) return this.on('dry', this.jam); if (!this.locked) return this.on('dry', this.chamber || 'fwd');
-    this.locked = false; this.cocked = false; this.gas = true; this.mot = 'fwd'; this.on('sear');
+    this.locked = false; this.cocked = false; this.gas = true; this.beat = 0; this.mot = 'fwd'; this.on('sear');
   }
   hint() {
     const v = this.inv, h = v.hand, some = v.mags.some(n => n); if (this.gas || this.peek || this.act) return '';

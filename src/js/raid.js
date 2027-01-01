@@ -480,6 +480,7 @@ const Raid = (() => {
   function killMan(f, dir, head, parts, by) { // 사람이 숨을 거둔다. by가 'bite'면 좀비에게 잃은 것이다
     if (f.kit) return kitFell(f, dir);
     const d = G.raid, sent = leaving(f); G.folk.splice(G.folk.indexOf(f), 1); const mine = by !== 'bite'; f.man = human(f); f.hp0 = f.bp0 = f.fp = null; if (!f.pose) f.pose = JSTAND; f.dt = 0; f.dieDir = dir; f.spr = null; f.rag = makeRag(f, dir, head, by, parts); mine ? G.corpses.push(f) : eaten(f, dir); burst(f.x, f.y - 14, dir, 14); mist(f.x, f.y - 16, dir, 5); splash(f.x, f.y - 16, dir, 1); Snd.manDie(f.x, f.man.fem, head);
+    if (by === 'brawl') return; // 시뮬레이션에서 사람끼리 싸우다 숨졌다
     if (!mine) { witness(f, 2, false); d.lost.push(f.bit); log(`${where(f.room)}의 ${f.cop ? '경찰관' : f.med ? '구급대원' : '사람'}이 좀비에게 목숨을 잃었다`, '#ff8b7a'); if (sent) say('무전: 대피하던 사람이 좀비에게 당했다'); else if (Math.abs(f.y - G.p.y) < 50) say('사람이 좀비에게 당했다'); return; }
     (f.drew ? d.shotArmed : f.bit ? d.shotBit : d.shotSafe).push(f); log((d.by1 ? '동료가 ' : '') + (f.drew ? `${lvl(levelOf(f.y))}에서 칼 든 사람을 사살했다` : `${where(f.room)}에서 ${what(f)}을 사살했다`.replace(/(생존자|약탈자)을/, '$1를')), f.drew || f.bit ? '#ffcf6b' : '#ff8b7a'); witness(f, 2, true);
   }

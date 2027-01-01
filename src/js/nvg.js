@@ -1,7 +1,7 @@
 // 야시경. 지금은 AN/PVS-14 하나다. 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
-// 실물은 한쪽 눈으로 보는 단안경이고 시야각이 40도, 길이가 114mm(4.5인치)다. 그래서 좁은 가운데만 멀리 보이고, 나머지는 맨눈이 보는 만큼이다. 조명과 달리 좀비에게 들키지 않는다
+// 야시경으로 보이는 것은 플레이어 둘레 5m의 동그라미 안뿐이고, 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
 const Nvg = (() => {
-  const KIND = { pvs14: { name: 'AN/PVS-14', price: 300, range: 430, half: .35, flip: .5 } }; // range: 어두운 곳에서 보이는 거리, half: 시야각 40도의 절반(라디안), flip: 내리거나 올리는 데 걸리는 초
+  const KIND = { pvs14: { name: 'AN/PVS-14', price: 300, r: 5, flip: .5 } }; // r: 야시경으로 보이는 반경(m), flip: 내리거나 올리는 데 걸리는 초
   const KEYS = ['pvs14'], STOW = -2.2; // STOW: 헬멧 위로 올렸을 때 돌아간 각도(사진)
   const N = () => G && G.nv, kind = () => { const q = N(); if (!q) return ''; return G.def && !Camp.on ? G.def.nv || '' : q.k; }, has = () => !Sim.on && !!KIND[kind()];
   function give() { const id = G.st.id; G.nv = { k: Intro.on ? '' : id === 'range' ? 'pvs14' : id === 'raid' || Camp.on ? Gear.kit().nv : '', on: false, t: 0, lit: 0 }; } // 사격장에서는 늘 써 볼 수 있다. 격리거점 방어는 상점에서 사고 G.def.nv에 남는다
@@ -12,8 +12,11 @@ const Nvg = (() => {
   function tick(dt) { const q = N(); if (!q || !has()) return; const K = KIND[kind()], old = q.t; q.t = clamp(q.t + (q.on ? dt : -dt) / K.flip, 0, 1); if (old < 1 && q.t === 1) Snd.slot(); q.lit = clamp(q.lit + (q.on && q.t === 1 ? dt / .35 : -dt / .08), 0, 1); }
   const fx = () => { const q = N(); return q && has() && game.mode !== 'dead' && game.mode !== 'ride' ? ease(q.lit) : 0; }; // 화면과 시야에 드는 효과(0~1)
   const pose = () => has() ? N().t : undefined, reach = () => { const q = N(); return has() && (q.on ? q.t < 1 : q.t > 0) ? q.t : undefined; }; // reach: 왼손이 야시경을 잡고 있는 동안
-  const far = base => { const k = fx(); return k ? Math.max(base, base + (KIND[kind()].range * (1 - .45 * Day.here * (Day.on ? 1 : 0)) - base) * k) : base; }; // 밝은 곳에서는 화면이 하얗게 떠서 멀리 보지 못한다
-  const lim = (off, base) => { const k = fx(); if (!k) return base; const u = clamp((KIND[kind()].half + .05 - Math.abs(off)) / .1, 0, 1); return base + (far(base) - base) * u * u * (3 - 2 * u); }; // 시선에서 off만큼 벗어난 쪽으로 보이는 거리
+  const TAUN = Math.PI * 2, RAYS = 90, ring = []; // 둘레로 쏜 광선이 벽에 닿는 거리. 벽 너머는 동그라미 안이라도 밝히지 않는다
+  const rad = () => KIND[kind()].r * METER, mid = () => [G.p.x, G.p.y - 24 + G.p.crouch * 8]; // 동그라미의 반지름과 한가운데
+  function look() { ring.length = 0; if (!fx()) return; const [x0, y0] = mid(), R0 = rad(), inside = solid(x0, y0); for (let i = 0; i < RAYS; i++) { const a = i / RAYS * TAUN, ca = Math.cos(a) * 5, sa = Math.sin(a) * 5; let d = 0, x = x0, y = y0, free = !inside; for (; d < R0; d += 5) { x += ca; y += sa; if (!solid(x, y)) free = true; else if (free || d > 40) break; } ring.push(Math.min(d + 5, R0)); } }
+  function sees(x, y) { if (!ring.length || fx() < .5) return false; const [x0, y0] = mid(), dx = x - x0, dy = y - y0, r = Math.hypot(dx, dy); return r < rad() && r < ring[(Math.round(Math.atan2(dy, dx) / TAUN * RAYS) + RAYS) % RAYS] + 7; } // 이 점이 야시경으로 보이는지
+  function clear(vm, cam, cy, q, col) { if (!ring.length) return; const [x0, y0] = mid(), x = (x0 - cam) / q, y = (y0 - cy) / q; vm.fillStyle = col(fx()); vm.beginPath(); ring.forEach((d, i) => { const a = i / RAYS * TAUN; vm.lineTo(x + Math.cos(a) * (d + 9) / q, y + Math.sin(a) * (d + 9) / q); }); vm.fill(); } // 시야 밖의 그림자(sight.js)를 동그라미 안에서 걷는다
 
   // ---------- 그림 ----------
   // 옆모습 사진의 점(왼쪽을 본 사진을 뒤집는다). (x, y): 눈 대는 쪽의 한가운데, k: 사진의 한 점이 몇 칸인가, mount: 헬멧에 거는 팔까지
@@ -43,20 +46,23 @@ const Nvg = (() => {
   }
   const card = (c, x, y, w, h) => { const k = Math.min((w - 4) / 1060, (h - 6) / 520); pic(c, x + (w - 1060 * k) / 2, y + h / 2 - 78 * k, k, false); };
   function page(c) { // 작전 준비에서 야시경을 고를 때의 큰 그림과 설명
-    R(c, '#1b1e27', 322, 146, 298, 166); V(c, ['#465064', '#333b4b', '#252b38'], 323, 147, 138, 164); pic(c, 332, 259, .118); const l = [['시야각', '40도, 한쪽 눈'], ['길이', '114mm'], ['보이는 거리', `${Math.round(KIND.pvs14.range / METER)}m`], ['들킴', '늘지 않음']]; T(c, 'AN/PVS-14', 612, 164, '#ffcf6b', 11, 'right'); l.forEach((q, i) => { T(c, q[0], 480, 186 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 186 + i * 15, '#e8edf2', 9, 'right'); }); ['N으로 내리고 올린다', '밝은 곳에서는 하얗게 떠서', '조명보다 못하다'].forEach((s, i) => T(c, s, 612, 260 + i * 14, '#a9b0c0', 9, 'right'));
+    R(c, '#1b1e27', 322, 146, 298, 166); V(c, ['#465064', '#333b4b', '#252b38'], 323, 147, 138, 164); pic(c, 332, 259, .118); const l = [['보이는 반경', `${KIND.pvs14.r}m`], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['들킴', '늘지 않음']]; T(c, 'AN/PVS-14', 612, 164, '#ffcf6b', 11, 'right'); l.forEach((q, i) => { T(c, q[0], 480, 186 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 186 + i * 15, '#e8edf2', 9, 'right'); }); ['N으로 내리고 올린다', '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다'].forEach((s, i) => T(c, s, 612, 260 + i * 14, '#a9b0c0', 9, 'right'));
   }
 
   // ---------- 화면 ----------
   let grain = null; function noise() { if (!grain) { grain = document.createElement('canvas'); grain.width = grain.height = 256; const q = grain.getContext('2d'), d = q.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 0; d.data[i + 3] = Math.abs(v - .5) * 130; } q.putImageData(d, 0, 0); } return grain; }
-  function gain() { const k = fx(); if (!k) return; const v = Math.round(150 * k); lc.globalCompositeOperation = 'lighter'; lc.fillStyle = `rgb(${v},${v},${v})`; lc.fillRect(0, -2000, SW / 2, 9000); } // 어두운 곳의 빛을 키운다. 아직 못 본 방을 가리는 Raid.fog보다 먼저 부른다
-  function screen(c, cam, cy) { // 영상 증폭관의 초록 화면: 빛 번짐, 형광의 초록, 어두울수록 심한 잡티, 둥근 가장자리
-    const q = N(), k = fx(); if (q && q.on && q.t > .8 && q.lit < 1 && has() && game.mode !== 'dead') { c.fillStyle = `rgba(0,4,1,${.75 * (1 - q.lit)})`; c.fillRect(cam, cy, SW, SH); } if (!k) return; const lit = Day.on ? Day.here : .5; c.save();
-    c.globalCompositeOperation = 'lighter'; for (const l of G.b.lights) if (!l.sun && !l.sky && l.fl < 2 && l.r > 55 && l.x > cam - 40 && l.x < cam + SW + 40 && l.y > cy - 40 && l.y < cy + SH + 40) { c.globalAlpha = .42 * k; c.drawImage(glowOf([150, 200, 160]), l.x - 24, l.y - 24, 48, 48); } for (const f of G.flashes) { c.globalAlpha = .9 * k; c.drawImage(glowOf([200, 230, 200]), f.x - 60, f.y - 60, 120, 120); } c.globalAlpha = k; c.fillStyle = `rgba(150,170,150,${.05 + .26 * lit * (Day.on ? 1 : .3)})`; c.fillRect(cam, cy, SW, SH);
-    c.globalCompositeOperation = 'color'; c.fillStyle = '#62f284'; c.fillRect(cam, cy, SW, SH); c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false; c.globalAlpha = k * (.2 - .1 * lit); const n = noise(), ox = Math.random() * 120 | 0, oy = Math.random() * 120 | 0; for (let y = -oy; y < SH; y += 256) for (let x = -ox; x < SW; x += 256) c.drawImage(n, cam + x, cy + y, 256, 256); c.globalCompositeOperation = 'color'; c.globalAlpha = k; c.fillRect(cam, cy, SW, SH);
-    c.globalCompositeOperation = 'source-over'; const g = c.createRadialGradient(cam + SW / 2, cy + SH / 2, SH * .55, cam + SW / 2, cy + SH / 2, SW * .62); g.addColorStop(0, 'rgba(0,10,3,0)'); g.addColorStop(1, 'rgba(0,10,3,.72)'); c.fillStyle = g; c.fillRect(cam, cy, SW, SH); c.restore();
+  function gain(cam) { const k = fx(); if (!k) return; const [x, y] = mid(), v = Math.round(150 * k); lc.globalCompositeOperation = 'lighter'; lc.fillStyle = `rgb(${v},${v},${v})`; lc.beginPath(); lc.arc((x - cam) / 2, y / 2, rad() / 2 + 1, 0, TAUN); lc.fill(); } // 동그라미 안의 어두운 빛을 키운다. 아직 못 본 방을 가리는 Raid.fog보다 먼저 부른다
+  function screen(c, cam, cy) { // 영상 증폭관의 초록 화면: 빛 번짐, 형광의 초록, 어두울수록 심한 잡티, 둥글고 두꺼운 검은 테두리(사진). 동그라미 밖은 건드리지 않는다
+    const q = N(), k = fx(); if (!has() || !q.on || q.t <= .8 || game.mode === 'dead') return; const [x, y] = mid(), r = rad(), lit = Day.on ? Day.here : .5, box = () => c.fillRect(x - r, y - r, r * 2, r * 2); c.save(); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAUN); c.clip();
+    if (q.lit < 1) { c.fillStyle = `rgba(0,4,1,${.75 * (1 - q.lit)})`; box(); }
+    if (k) {
+      c.globalCompositeOperation = 'lighter'; for (const l of G.b.lights) if (!l.sun && !l.sky && l.fl < 2 && l.r > 55 && Math.hypot(l.x - x, l.y - y) < r + 24) { c.globalAlpha = .42 * k; c.drawImage(glowOf([150, 200, 160]), l.x - 24, l.y - 24, 48, 48); } for (const f of G.flashes) { c.globalAlpha = .9 * k; c.drawImage(glowOf([200, 230, 200]), f.x - 60, f.y - 60, 120, 120); } c.globalAlpha = k; c.fillStyle = `rgba(150,170,150,${.05 + .26 * lit * (Day.on ? 1 : .3)})`; box();
+      c.globalCompositeOperation = 'color'; c.fillStyle = '#62f284'; box(); c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false; c.globalAlpha = k * (.2 - .1 * lit); c.drawImage(noise(), x - r - (Math.random() * 30 | 0), y - r - (Math.random() * 30 | 0), 256, 256); c.globalCompositeOperation = 'color'; c.globalAlpha = k; box();
+    }
+    c.restore(); const u = ease(clamp((q.t - .8) / .2, 0, 1)), R1 = r + 26, g = c.createRadialGradient(x, y, r * .72, x, y, R1), at = v => (v - r * .72) / (R1 - r * .72); for (const [v, o] of [[r * .72, 0], [r * .9, .22], [r - 3, .7], [r, 1], [r + 9, 1], [r + 17, .5], [R1, 0]]) g.addColorStop(at(v), `rgba(3,4,5,${o * u})`); c.fillStyle = g; c.beginPath(); c.arc(x, y, R1, 0, TAUN); c.fill(); c.restore();
   }
   function badge(c) { // 수류탄 표시의 왼쪽: 켜짐과 꺼짐
     if (!has() || Intro.on || game.mode !== 'play' && game.mode !== 'pause') return; const on = N().on, x = VW - 122; R(c, 'rgba(10,12,18,.62)', x, PY - 21, 66, 17); T(c, 'N', x + 5, PY - 8, '#ffcf6b'); card(c, x + 14, PY - 21, 28, 17); T(c, on ? '켬' : '끔', x + 61, PY - 9, on ? '#8fe0a0' : '#8790a3', 9, 'right');
   }
-  return { KIND, KEYS, give, toggle, tick, fx, pose, reach, far, lim, pic, small, card, page, gain, screen, badge, get has() { return has(); } };
+  return { KIND, KEYS, give, toggle, tick, fx, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, badge, get has() { return has(); } };
 })();

@@ -50,7 +50,7 @@ const Day = (() => {
   function sight(lamp) { // 플레이어에게 보이는 [거리, 부채꼴 반쪽]
     const extra = lamp ? cur().fx.see * .8 : 0; if (!id) return lamp ? [SIGHT.lampRange + extra, SIGHT.lampHalf] : [SIGHT.range, SIGHT.half]; const s = here, d = lamp ? [NIGHTLAMP[0] + extra, NIGHTLAMP[1]] : NAKED, n = [Math.max(SUNNY[0], lamp ? SIGHT.lampRange + extra : 0), SUNNY[1]]; return mix(d, n, s);
   }
-  const reach = () => Math.max(cur().fx.see, id ? 80 * here : 0, 80 * Nvg.fx()); // 조준 거리에 더하는 값. 햇빛 아래서는 조명을 단 만큼 멀리 겨눈다
+  const reach = () => Math.max(cur().fx.see, id ? 80 * here : 0); // 조준 거리에 더하는 값. 햇빛 아래서는 조명을 단 만큼 멀리 겨눈다
   function outdoors(cam, cy) { // 건물 밖(앞마당, 옥상 위, 외부 계단)은 하늘빛을 더 받는다
     if (!id || road) return; if (G.b.raid.cond.includes('dark')) { lc.globalCompositeOperation = 'multiply'; lc.fillStyle = '#ccc'; lc.fillRect(0, 0, SW / 2, SH / 2 + 17); } const base = (G.b.floor + 16 - cy) / 2; if (base < SH / 2 + 17 && G.H > G.b.floor + 60) { lc.globalCompositeOperation = 'source-over'; lc.fillStyle = `rgb(${NIGHT.amb})`; lc.fillRect(0, base, SW / 2, SH / 2 + 17 - base); } if (G.b.raid.city) { for (const p of G.b.raid.parts) if (p.X < cam + SW && p.X + p.w > cam) open(p.q, cam - p.X, cy - p.Y, p.q.F[p.q.GF], p.q.F, p.w, -2000); return; } open(G.b.raid, cam, cy, G.b.floor, G.b.fs, G.W, -200);
   }

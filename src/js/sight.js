@@ -12,13 +12,12 @@ function toggleLamp() { // L: 총에 달린 조명과 레이저를 함께 켜고
 function look(dt) { // 눈에서 커서 쪽으로 광선을 쏘아 벽까지의 거리를 잰다
   const p = G.p, lamp = lampOn(), mx = mouse.x / ZOOM + G.cam, my = mouse.y / ZOOM + G.camY, ex = p.x + p.face * 2, ey = p.y - 30 + p.crouch * 8, e = 1 - Math.exp(-dt * 14), aim = aiming() && p.tgt;
   const tx = aim ? p.ax : mx, ty = aim ? p.ay : my, ahead = (tx - p.x) * p.face > 0, up = p.sprint || !ahead ? p.sprint ? Math.sin(p.phase) * .05 : 0 : clamp(Math.atan2(ty - ey, Math.max(30, Math.abs(tx - ex))), -1.15, 1); // 달릴 때는 앞만 본다
-  p.lk = (p.lk || 0) + (up - (p.lk || 0)) * e; const [far, wide] = Day.sight(lamp); EYES.half += (wide - EYES.half) * e; EYES.near = (EYES.near || far) + (far - (EYES.near || far)) * e; EYES.range = Nvg.far(EYES.near); // near: 맨눈이나 조명으로 보이는 거리. 야시경은 시선의 가운데만 더 멀리 본다
- 
+  p.lk = (p.lk || 0) + (up - (p.lk || 0)) * e; const [far, wide] = Day.sight(lamp); EYES.half += (wide - EYES.half) * e; EYES.range += (far - EYES.range) * e; Nvg.look();
   EYES.x = ex; EYES.y = ey; EYES.a = p.face > 0 ? p.lk : Math.PI - p.lk; const w = EYES.half + .12, n = EYES.n, inside = solid(ex, ey);
-  for (let i = 0; i <= n; i++) { const a = EYES.a - w + w * 2 * i / n, ca = Math.cos(a) * 5, sa = Math.sin(a) * 5, lim = Nvg.lim(a - EYES.a, EYES.near); let d = 0, x = ex, y = ey, free = !inside; for (; d < lim; d += 5) { x += ca; y += sa; const s = solid(x, y); if (!s) free = true; else if (free || d > 40) break; } EYES.d[i] = Math.min(d + 5, lim); }
+  for (let i = 0; i <= n; i++) { const a = EYES.a - w + w * 2 * i / n, ca = Math.cos(a) * 5, sa = Math.sin(a) * 5; let d = 0, x = ex, y = ey, free = !inside; for (; d < EYES.range; d += 5) { x += ca; y += sa; const s = solid(x, y); if (!s) free = true; else if (free || d > 40) break; } EYES.d[i] = Math.min(d + 5, EYES.range); }
 }
 function seenAt(x, y) { // 이 점이 보이는지
-  const dx = x - EYES.x, dy = y - EYES.y, r = Math.hypot(dx, dy); if (r < SIGHT.near && Math.abs(dy) < 34) return true; if (r > EYES.range) return false;
+  const dx = x - EYES.x, dy = y - EYES.y, r = Math.hypot(dx, dy); if (r < SIGHT.near && Math.abs(dy) < 34) return true; if (Nvg.sees(x, y)) return true; if (r > EYES.range) return false;
   const a = Math.atan2(dy, dx) - EYES.a, k = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(k) > EYES.half + .03) return false; const w = EYES.half + .12, i = Math.round((k + w) / (w * 2) * EYES.n); return r < EYES.d[i] + 7;
 }
 function fadeSeen(dt) { // 시야에 들고 나는 것은 잠깐 사이에 나타나고 사라진다
@@ -37,7 +36,7 @@ function shadeOut(cam, cy) { // 시야 밖의 옅은 그림자. 조명 그림(lc
     const gr = vm.createRadialGradient(x, y, 0, x, y, EYES.range / q); gr.addColorStop(0, add(k)); gr.addColorStop(.72, add(k)); gr.addColorStop(1, add(0)); vm.fillStyle = gr; vm.beginPath(); vm.moveTo(x, y); for (let i = cut; i <= n - cut; i++) { const a = EYES.a - w + w * 2 * i / n, d = (EYES.d[i] + 9) / q; vm.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } vm.fill();
   }
   const s = (SIGHT.near + 14) / q, gr = vm.createRadialGradient(x, y + 3, 0, x, y + 3, s); gr.addColorStop(0, add(1)); gr.addColorStop(.5, add(.8)); gr.addColorStop(1, add(0)); vm.fillStyle = gr; vm.fillRect(x - s, y + 3 - s, s * 2, s * 2);
-  lc.globalCompositeOperation = 'multiply'; lc.imageSmoothingEnabled = true; lc.drawImage(vm.canvas, 0, 0, VW / 2, VH / 2);
+  Nvg.clear(vm, cam, cy, q, add); lc.globalCompositeOperation = 'multiply'; lc.imageSmoothingEnabled = true; lc.drawImage(vm.canvas, 0, 0, VW / 2, VH / 2);
 }
 
 // ---------- 라이트 ----------

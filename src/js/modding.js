@@ -5,7 +5,7 @@ const Modding = (() => {
   const BW = 66, BH = 42, CAT = { sight: 1, barrel: 2, guard: 2, muzzle: 1, fore: 1, laser: 1, grip: 2, stock: 2, mag: 0, ammo: 0 }, CNAME = ['필수 부품', '기능 부품', '장비 부품'], CCOL = ['#4a9be8', '#e8edf2', '#7ee06a'], LINE = ['rgba(74,155,232,.75)', 'rgba(214,220,230,.6)', 'rgba(126,224,106,.65)'];
   // 붙는 점: 큰 그림(drawGunBig)의 자리. 새 총을 더하면 여기에도 적는다. 없으면 MOUNT의 자리를 쓴다. low: 칸을 총 아래에 놓는 자리
   const LOW = ['grip', 'mag', 'ammo', 'fore', 'guard'], AT = {
-    rifle: { b115: { muzzle: [236, 16], barrel: [216, 16] }, b103: { muzzle: [224, 16], barrel: [209, 16] }, barrel: [236, 16], guard: [178, 21], sight: [98, 7], muzzle: [268, 16], fore: [154, 25], laser: [186, 16], grip: [81, 44], stock: [36, 17], mag: [122, 56], ammo: [114, 18] },
+    rifle: { b115: { muzzle: [236, 16], barrel: [216, 16] }, b103: { muzzle: [224, 16], barrel: [209, 16] }, barrel: [236, 16], guard: [178, 21], sight: [98, 7], muzzle: [268, 16], fore: [154, 25], laser: [186, 16], grip: [75, 48], stock: [36, 17], mag: [122, 56], ammo: [114, 18] },
     mcx: { sight: [98, 8], muzzle: [226, 19], fore: [158, 26], laser: [186, 16], grip: [78, 46], stock: [30, 17], mag: [122, 56], ammo: [114, 18] },
     mk14: { sight: [96, 8], muzzle: [262, 17], fore: [180, 31], laser: [208, 20], grip: [79, 46], stock: [28, 22], mag: [124, 50], ammo: [118, 18] },
     ak74: { sight: [150, 1], muzzle: [285, 16], fore: [176, 24], laser: [198, 14], grip: [83, 46], stock: [28, 24], mag: [134, 56], ammo: [128, 13] },

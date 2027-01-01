@@ -11,7 +11,7 @@ const MODS = {
     base: { sight: '접이식 뒤 가늠자', barrel: '14.5인치 총열', guard: 'KAC 레일 총열덮개', muzzle: 'A2 소염기', fore: '없음', laser: '없음', grip: 'A2 손잡이', stock: 'M4 개머리판', mag: 'STANAG 30발', ammo: 'M855 보통탄' },
     sight: [{ id: 'dot', name: 'M68 도트 조준경', price: 160, fx: { fall: .65 } }, { id: 'acog', name: 'ACOG 4배율 조준경', price: 340, fx: { fall: .38, hip: 1.12 } }],
     barrel: [{ id: 'b115', name: '11.5인치 총열', price: 120, fx: { fall: 1.1, spread: 1.04, dmg: .96, hip: .92, walk: 1.08 } }, { id: 'b103', name: '10.3인치 총열', price: 150, fx: { fall: 1.18, spread: 1.08, dmg: .92, hip: .85, walk: 1.15 } }], // 짧을수록 빨리 겨누고 탄은 느려진다. 그림은 art.js의 m4Barrel, 줄어드는 길이는 M4CUT
-    guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, fx: { spread: .94, fall: .9, hip: .95 } }], // 총열에 닿지 않는 핸드가드. 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
+    guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, fx: { spread: .94, fall: .9, hip: .95 } }, { id: 'ris2', name: 'DD RIS II', price: 260, fx: { spread: .94, fall: .9, burst: .9, hip: 1.05 } }], // RIS II는 무거워 연사가 덜 퍼지는 대신 조금 늦게 겨눈다. 총열에 닿지 않는 핸드가드. 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
     muzzle: [{ id: 'can', name: 'KAC QDC 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
     fore: [{ id: 'ang', name: 'Magpul AFG2', price: 130, fx: { up: .88, burst: .82 } }, { id: 'vert', name: 'KAC 수직 손잡이', price: 170, fx: { up: .78 } }],
     laser: [{ id: 'light', name: '슈어파이어 조명', price: 90, fx: { lamp: 1, see: 100 } }, { id: 'beam', name: 'AN/PEQ-15 레이저', price: 220, fx: { beam: 1, active: .5 } }, { id: 'both', name: 'PEQ-15 + 조명', price: 290, fx: { beam: 1, lamp: 1, see: 100, active: .5 } }],
@@ -119,7 +119,7 @@ const SMALLMOD = {
     if (m.sight === 'dot') { V(c, ['#6a6f79', '#1f2126'], -.5, -8.5, 6, 2.5); R(c, '#24262c', 1, -6, 3, 1.5); R(c, '#8fd0e6', 5, -8, .5, 1.5); R(c, '#ff4a3e', -.5, -7.5, .5, .5); R(c, '#8d939f', 2, -9, 1.5, .5); }
     if (m.sight === 'acog') { V(c, ['#7d838f', '#24262c'], -2, -7.5, 5, 2); V(c, ['#8d939f', '#2a2d35'], 2.5, -8.5, 5, 3.5); R(c, '#ff5a3e', 2.5, -9, 4, .5); R(c, '#24262c', 0, -5.5, 5, 1); R(c, '#ffc76a', 7.5, -8, .5, 2.5); }
     if (m.fore === 'vert') { V(c, ['#50545e', '#1f2126'], 11.5, -.5, 2, 4.5); for (let i = 0; i < 3; i++) R(c, '#757b87', 11.5, .5 + i * 1.2, 2, .5); }
-    if (m.fore === 'ang' && m.guard) { c.save(); c.translate(0, -.5); afgMlok(c); c.restore(); } else if (m.fore === 'ang') { P(c, ['#50545e', '#33363e', '#1f2126'], [[8.5, -.5], [15, -.5], [15, 1], [14, 1], [14, .5], [13, .5], [12, 1.5], [10, 2.5], [10, 3], [9, 3], [8.5, 1]]); R(c, '#0b0c0f', 9.5, .5, 1.5, .5); R(c, '#0b0c0f', 9.5, 1, .5, .5); R(c, '#8d939f', 12, 0, .5, .5); } // 세모 창, 조임 나사, 앞쪽 턱
+    if (m.fore === 'ang' && m.guard === 'mk16') { c.save(); c.translate(0, -.5); afgMlok(c); c.restore(); } else if (m.fore === 'ang') { P(c, ['#50545e', '#33363e', '#1f2126'], [[8.5, -.5], [15, -.5], [15, 1], [14, 1], [14, .5], [13, .5], [12, 1.5], [10, 2.5], [10, 3], [9, 3], [8.5, 1]]); R(c, '#0b0c0f', 9.5, .5, 1.5, .5); R(c, '#0b0c0f', 9.5, 1, .5, .5); R(c, '#8d939f', 12, 0, .5, .5); } // 세모 창, 조임 나사, 앞쪽 턱
     if (m.laser === 'beam' || m.laser === 'both') { V(c, TAN, 11, -6.5, 4.5, 2); R(c, '#4a3c22', 12, -6, 1.5, .5); R(c, '#ff5a4d', 15.5, -6, .5, .5); }
     if (m.laser === 'light' || m.laser === 'both') { V(c, ['#6a6f79', '#1f2126'], 12.5, -3.5, 4.5, 1.5); V(c, ['#8d939f', '#24262c'], 16.5, -4, 2, 2.5); R(c, '#eefaff', 18.5, -3.5, .5, 1.5); }
   },
@@ -386,7 +386,7 @@ MODBIG.mk14 = {
   'muzzle.can'(c) { bigCan(c, 253, 9, 45, 16, '7.62', 4); }
 };
 for (const id of ['', 'b115', 'b103']) MODBIG.rifle['barrel' + (id && '.' + id)] = Object.assign((c, g) => m4Bare(c, id, g.mods.guard), { box: [108, -12, 278, 30] }); // box: 칸에 넣을 때의 넓이. 셋이 같아야 길이를 견줄 수 있다
-MODBIG.rifle.guard = c => m4Ras(c); MODBIG.rifle['guard.mk16'] = (c, g) => mk16(c, g.mods.barrel); // 개조 화면의 칸에만 쓴다. 총에는 Art.rBodies가 함께 그려져 있다
+MODBIG.rifle.guard = c => m4Ras(c); MODBIG.rifle['guard.mk16'] = (c, g) => mk16(c, g.mods.barrel); MODBIG.rifle['guard.ris2'] = (c, g) => ris2(c, g.mods.barrel); // 개조 화면의 칸에만 쓴다. 총에는 Art.rBodies가 함께 그려져 있다
 MODBIG.m249 = { stock(c) { sawStock(c); }, 'stock.para'(c) { paraStock(c); }, barrel(c) { sawFront(c, sawBody); }, 'barrel.short'(c) { sawFront(c, paraBody); } }; // 그림은 m249.js
 MODBIG.ak74 = { // 자리는 akX, akY(사진의 점)로 적는다
   stock(c) { // 옆으로 접는 통짜 폴리머 개머리판

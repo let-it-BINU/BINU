@@ -2,7 +2,7 @@
 const MSLOT = ['sight', 'barrel', 'guard', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
 const MSLOTNAME = { sight: '조준경', barrel: '총열', guard: '핸드가드', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
 const AMMONAME = { ap: 'AP탄', hp: 'HP탄' };
-// 효과(fx)는 곱하는 배율이다. fall: 거리에 따른 퍼짐 / up: 사격에 드는 상체 스태미나 / spread: 모든 퍼짐 / hip: 총을 들어 조준하는 데 걸리는 시간 / burst: 연사로 늘어나는 퍼짐 / walk: 정조준하고 걷는 속도 / jam: 탄창 때문에 생기는 고장 / seat: 탄창을 끼우는 시간 / active: 액티브 에이밍 자세로 정조준할 때의 퍼짐(장총의 레이저)
+// 효과(fx)는 곱하는 배율이다. fall: 거리에 따른 퍼짐 / up: 사격에 드는 상체 스태미나 / spread: 모든 퍼짐 / hip: 총을 들어 조준하는 데 걸리는 시간 / burst: 연사로 늘어나는 퍼짐 / walk: 정조준하고 걷는 속도 / jam: 탄창 때문에 생기는 고장 / seat: 탄창을 끼우는 시간 / active: 액티브 에이밍 (권총은 중심축)로 정조준할 때의 퍼짐(장총과 권총의 레이저)
 // 배율이 아닌 것. cap: 장탄 수, maxMags: 파우치에 드는 탄창 수, see: 자동 조준 거리에 더하는 값, beam: 레이저, lamp: 조명, pen: 관통 [최대 인원, 확률]
 // quiet: 소음기. 총소리가 매우 큼(같은 층 전체)에서 시끄러움(좌우 방까지)으로 준다. 다른 이점은 없고 가스가 되돌아와 고장이 조금 는다
 // 탄종. dmg: 피해 / keep: 몸을 뚫고 남는 힘 / ap: 여러 명을 뚫는다 / hp: 살에서 벌어져 멈춘다
@@ -25,7 +25,7 @@ const MODS = {
     none: { fore: '권총 레일은 짧아 전방 손잡이를 달 수 없다', stock: '권총에는 개머리판을 달지 않는다' },
     sight: [{ id: 'night', name: '야광 가늠쇠', price: 50, fx: { fall: .85 } }, { id: 'rmr', name: 'RMR 슬라이드 도트', price: 130, fx: { fall: .66 } }], fore: [],
     muzzle: [{ id: 'can', name: '오브시디언 9 소음기', price: 180, fx: { quiet: 1, jam: 1.2 } }],
-    laser: [{ id: 'light', name: 'TLR-1 조명', price: 60, fx: { lamp: 1, see: 60 } }, { id: 'both', name: 'TLR-8 레이저 조명', price: 170, fx: { beam: 1, lamp: 1, see: 60, spread: .85, hip: .65 } }],
+    laser: [{ id: 'light', name: 'TLR-1 조명', price: 60, fx: { lamp: 1, see: 60 } }, { id: 'both', name: 'TLR-8 레이저 조명', price: 170, aim: '중심축', fx: { beam: 1, lamp: 1, see: 60, active: .5 } }],
     grip: [{ id: 'sleeve', name: '고무 그립 슬리브', price: 45, fx: { up: .85 } }, { id: 'tail', name: '비버테일 백스트랩', price: 90, fx: { up: .74 } }], stock: [],
     mag: [{ id: 'spring', name: '강화 스프링 탄창', price: 70, fx: { jam: .45 } }, { id: 'ext', name: '33발 확장 탄창', price: 150, fx: { cap: 33, maxMags: 4, jam: 2.2, seat: 1.2 } }],
     ammo: [{ id: 'ap', name: '9mm AP탄 (검은 탄두)', price: 180, fx: { ap: 1, dmg: .9, pen: [4, .9], keep: .85 } }, { id: 'hp', name: '9mm HP탄 (할로 포인트)', price: 140, fx: { hp: 1, dmg: 1.45, pen: [1, 0] } }]
@@ -99,7 +99,7 @@ function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값)
   if (g.isTube) { g.tube = cut(g.tube); v.loose += over; } else { if (g.mag) g.mag.n = cut(g.mag.n); v.mags = v.mags.map(cut); while (v.mags.length > g.d.maxMags) over += v.mags.pop(); g.absorb(over); g.best(); }
 }
 function modText(q) { // 상점에 적는 효과
-  const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push('액티브 에이밍 명중률 상승'); if (f.lamp) o.push('시야, 조준 거리 증가');
+  const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가');
   if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); return o.join(', ');
 }
 

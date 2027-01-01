@@ -156,17 +156,17 @@ const SMALLMOD = {
     if (m.laser === 'beam' || m.laser === 'both') { V(c, TAN, 11, -6.5, 4.5, 2); R(c, '#4a3c22', 12, -6, 1.5, .5); R(c, '#ff5a4d', 15.5, -6, .5, .5); }
     if (m.laser === 'light' || m.laser === 'both') { V(c, ['#6a6f79', '#1f2126'], 12.5, -3.5, 4.5, 1.5); V(c, ['#8d939f', '#24262c'], 16.5, -4, 2, 2.5); R(c, '#eefaff', 18.5, -3.5, .5, 1.5); }
   },
-  ak74(c, m) { if (m.muzzle) can(c, 30.6, -3.6, 7.2, 2.8); if (m.sight) { V(c, ['#6a6f79', '#24262c'], -.6, -4.7, 11.2, .6); for (let i = 0; i < 11; i++) R(c, '#a5aab3', -.6 + i, -4.7, .5, .5); } },
+  ak74(c, m) { if (m.muzzle) can(c, 30.6, -3.6, 10.8, 2.8); if (m.sight) { V(c, ['#6a6f79', '#24262c'], -.6, -4.7, 11.2, .6); for (let i = 0; i < 11; i++) R(c, '#a5aab3', -.6 + i, -4.7, .5, .5); } },
   m45(c, m, x) { // x: 슬라이드의 왼쪽 끝
-    if (m.muzzle) { V(c, ['#8d939f', '#2d3037'], 8.6, -2.9, 1.2, 1.9); P(c, ['#6d727c', '#41454e', '#24262c', '#141519'], [[9.6, -3.9], [17.4, -3.9], [17.4, .8], [10.4, .8], [9.6, 0]]); R(c, '#8f95a1', 10.1, -3.4, 6.8, .5); for (const q of [11.6, 15.6]) R(c, '#17181c', q, -3.4, .5, 3.8); R(c, '#050506', 16.9, -2.4, .5, 1); }
+    if (m.muzzle) { V(c, ['#8d939f', '#2d3037'], 8.6, -2.9, 1.2, 1.9); P(c, ['#6d727c', '#41454e', '#24262c', '#141519'], [[9.6, -3.9], [22.1, -3.9], [22.1, .8], [10.4, .8], [9.6, 0]]); R(c, '#8f95a1', 10.1, -3.4, 11.5, .5); for (const q of [11.6, 20.3]) R(c, '#17181c', q, -3.4, .5, 3.8); R(c, '#050506', 21.6, -2.4, .5, 1); }
     if (m.sight === 'rmr') { V(c, ['#6a6f79', '#1f2126'], x + 1.3, -5.9, 2.5, 2.4); R(c, '#8fd0e6', x + 3.3, -5.4, .5, 1.5); R(c, '#ff4a3e', x + 1.8, -4.9, .5, .5); }
   },
   g28(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 26.5, -3.3, 2, 2); V(c, ['#c9c0b2', '#8d8578', '#4a443b'], 28, -3.9, 9, 3.1); R(c, '#e6dfd2', 28.5, -3.7, 8, .4); R(c, '#3b362f', 29.5, -3.9, .4, 3.1); R(c, '#3b362f', 35.5, -3.9, .4, 3.1); R(c, '#050506', 36.6, -2.8, .4, .8); } },
   apc9(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 13.1, -4.1, 2.2, 2.5); R(c, '#0c0d10', 14.2, -4.1, .4, 2.5); can(c, 15.3, -4.4, 9.3, 3.1); } },
   mp9(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 9.9, -3.9, 2.4, 2.6); R(c, '#0c0d10', 11, -3.9, .4, 2.6); can(c, 12.3, -4.2, 9.3, 3.2); } },
-  ks12(c, m) { if (m.muzzle === 'can') can(c, 34.4, -3.8, 7.8, 3.2); if (m.sight) { V(c, ['#6a6f79', '#24262c'], -.6, -4.7, 10.6, .6); for (let i = 0; i < 11; i++) R(c, '#a5aab3', -.6 + i, -4.7, .5, .5); } if (m.fore === 'vert') { V(c, ['#50545e', '#33363e', '#1f2126'], 15, -.4, 3.4, 1.2); P(c, ['#50545e', '#1f2126'], [[15.5, .8], [17.9, .8], [17.5, 3.5], [17.8, 6], [15.5, 6], [15.3, 3.5]]); L(c, '#7a808c', 16.9, 1.6, 16.3, 4, .5); } },
+  ks12(c, m) { if (m.muzzle === 'can') can(c, 34.4, -3.8, 8.5, 3.2); if (m.sight) { V(c, ['#6a6f79', '#24262c'], -.6, -4.7, 10.6, .6); for (let i = 0; i < 11; i++) R(c, '#a5aab3', -.6 + i, -4.7, .5, .5); } if (m.fore === 'vert') { V(c, ['#50545e', '#33363e', '#1f2126'], 15, -.4, 3.4, 1.2); P(c, ['#50545e', '#1f2126'], [[15.5, .8], [17.9, .8], [17.5, 3.5], [17.8, 6], [15.5, 6], [15.3, 3.5]]); L(c, '#7a808c', 16.9, 1.6, 16.3, 4, .5); } },
   mk14(c, m) { // 가늠자를 떼고 조준경을 얹으면 총몸 위에 레일을 깐다
-    if (m.muzzle) can(c, 26.2, -3.9, 9, 3.1);
+    if (m.muzzle) can(c, 26.2, -3.9, 11.5, 3.1);
     if (!m.sight) { P(c, ['#6a6e76', '#26282d'], [[-2.6, -3.6], [-2.4, -5], [-.2, -5], [.2, -3.6]]); R(c, '#17181b', -2, -6, 1.4, 1); R(c, '#aab0bc', -2, -6, 1.4, .5); } else if (m.sight !== '-') { R(c, '#4d5159', -2.5, -4.5, 10, .5); for (let i = 0; i < 10; i++) R(c, '#17181c', i - 2, -4.5, .5, .5); }
   },
   mp5(c, m) {
@@ -184,7 +184,7 @@ const SMALLMOD = {
     if (m.grip === 'sleeve') P(c, ['#3a3c43', '#17181c'], [[-1.8, 2.5], [2, 2.5], [1, 5.5], [-3, 5.5]]); if (m.grip === 'tail') P(c, ['#7a808c', '#33363d'], [[-4, -.5], [-1.5, -.5], [-1.5, 1.5], [-3.5, 6], [-4.8, 6], [-2.8, 2]]);
   },
   shotgun(c, m, x) { // x: 펌프의 위치
-    if (m.muzzle) can(c, 23.2, -4.2, 8.6, 3.4);
+    if (m.muzzle) can(c, 23.2, -4.2, 9.6, 3.4);
     if (m.sight === 'ghost') { R(c, '#2b2e36', 0, -5, 1.5, 1.5); R(c, '#aab0bc', 0, -5, 1.5, .5); R(c, '#ffb03a', 23, -4.5, .5, 1); } if (m.sight === 'dot') { V(c, ['#6a6f79', '#1f2126'], 0, -7, 4, 3); R(c, '#8fd0e6', 3.5, -6.5, .5, 2); R(c, '#ff4a3e', 0, -6, .5, .5); R(c, '#24262c', -1, -4, 7, .5); }
     if (m.fore) { V(c, ['#5b606b', '#33363d', '#1c1e23'], x, -1.5, 9, 3.5); for (let i = 0; i < 7; i++) R(c, '#15161a', x + 1 + i, 0, .5, 1.5); if (m.fore === 'vert') P(c, ['#50545e', '#1f2126'], [[x + 3, 2], [x + 5.5, 2], [x + 5, 6], [x + 2.5, 6]]); }
     if (m.laser) { V(c, ['#6a6f79', '#1f2126'], 17.5, 1, 4.5, 2); R(c, '#eefaff', 22, 1.5, .5, 1); if (m.laser === 'both') { V(c, ['#6a6f79', '#1f2126'], 18, 3, 3, 1); R(c, '#ff5a4d', 21, 3, .5, .5); } }
@@ -320,10 +320,10 @@ const MODBIG = {
   },
   pistol: {
     'sight.night'(c) { P(c, DARK, [[5, 1], [5.5, -3.5], [7, -4.5], [12, -4.5], [13.5, 1]]); R(c, '#7cffa0', 6.5, -3, 1.5, 1.5); R(c, '#7cffa0', 10, -3, 1.5, 1.5); P(c, DARK, [[111, 1], [112.5, -4], [116, -4], [117, 1]]); R(c, '#ffb03a', 113, -3.5, 2.5, 2.5); R(c, '#eaffb0', 113.5, -3, 1.5, 1.5); },
-    'sight.rmr'(c) { P(c, DARK, [[111, 1], [112.5, -5], [116, -5], [117, 1]]); R(c, '#ffb03a', 113.5, -4.5, 1.5, 1.5); P(c, SLIDE, [[18, 1.5], [18, -3], [22, -5], [33, -6], [34, -13], [36, -14.5], [42, -14.5], [43, -13], [43, 1.5]]); P(c, ['#d9f4ff', '#5fa3c4', '#1c3f58'], [[40.5, -13], [42.5, -13], [42.5, -2], [40.5, -2]]); L(c, '#c5cad3', 22, -5, 33, -6, .5); V(c, ['#8f95a1', '#33363d'], 25, -4, 5, 4); R(c, '#17181c', 27, -3.5, .5, 3); R(c, '#ff5a4d', 35, -9, .5, 1); micro(c, 'RMR', 33.5, -3, '#e8ecf2'); },
-    'muzzle.can'(c) { V(c, SLIDE, 121, 4.5, 6, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', 122 + i * 1.3, 4.5, .5, 9.5); bigCan(c, 125, -1.5, 78, 20, 'OBSIDIAN 9', 9); },
-    'laser.light'(c) { V(c, SLIDE, 88, 24.5, 26, 11); R(c, '#c5cad3', 88, 24.5, 26, .5); for (let i = 0; i < 4; i++) R(c, '#1d1f24', 93 + i * 2, 25, .5, 10); V(c, SLIDE, 113, 23.5, 9, 13); R(c, '#17181c', 115, 24, .5, 12); R(c, '#17181c', 119, 24, .5, 12); P(c, ['#aab0bc', '#3f434c'], [[84, 27], [88, 26], [88, 34], [85, 33]]); lens(c, 122, 24.5, 11); micro(c, 'TLR-1', 101.5, 28.5, '#cfd5de'); },
-    'laser.both'(c) { V(c, SLIDE, 86, 24.5, 28, 9.5); R(c, '#c5cad3', 86, 24.5, 28, .5); V(c, SLIDE, 112, 23.5, 8, 11); R(c, '#17181c', 114, 24, .5, 10); lens(c, 120, 24.5, 9); micro(c, 'TLR-8', 95, 27.5, '#cfd5de'); V(c, SLIDE, 92, 34, 24, 6); R(c, '#25272d', 92, 34, 24, .5); pin(c, 97, 37, 1); V(c, ['#33363d', '#0d0e11'], 115, 34.5, 3, 5); R(c, '#ff5a4d', 117.5, 36, .5, 2); P(c, ['#aab0bc', '#3f434c'], [[82, 27], [86, 26], [86, 33], [83, 32]]); },
+    'sight.rmr'(c) { P(c, DARK, [[111, 1], [112.5, -5], [116, -5], [117, 1]]); R(c, '#ffb03a', 113.5, -4.5, 1.5, 1.5); sized(c, 18, 1.5, 1.26, () => { P(c, SLIDE, [[18, 1.5], [18, -3], [22, -5], [33, -6], [34, -13], [36, -14.5], [42, -14.5], [43, -13], [43, 1.5]]); P(c, ['#d9f4ff', '#5fa3c4', '#1c3f58'], [[40.5, -13], [42.5, -13], [42.5, -2], [40.5, -2]]); L(c, '#c5cad3', 22, -5, 33, -6, .5); V(c, ['#8f95a1', '#33363d'], 25, -4, 5, 4); R(c, '#17181c', 27, -3.5, .5, 3); R(c, '#ff5a4d', 35, -9, .5, 1); micro(c, 'RMR', 33.5, -3, '#e8ecf2'); }); },
+    'muzzle.can'(c) { V(c, SLIDE, 121, 4.5, 6, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', 122 + i * 1.3, 4.5, .5, 9.5); bigCan(c, 125, -3.5, 80, 24, 'OBSIDIAN 9', 9); },
+    'laser.light'(c) { sized(c, 86, 24.5, 1.5, () => { V(c, SLIDE, 88, 24.5, 26, 11); R(c, '#c5cad3', 88, 24.5, 26, .5); for (let i = 0; i < 4; i++) R(c, '#1d1f24', 93 + i * 2, 25, .5, 10); V(c, SLIDE, 113, 23.5, 9, 13); R(c, '#17181c', 115, 24, .5, 12); R(c, '#17181c', 119, 24, .5, 12); P(c, ['#aab0bc', '#3f434c'], [[84, 27], [88, 26], [88, 34], [85, 33]]); lens(c, 122, 24.5, 11); micro(c, 'TLR-1', 101.5, 28.5, '#cfd5de'); }); },
+    'laser.both'(c) { sized(c, 86, 24.5, 1.14, () => { V(c, SLIDE, 86, 24.5, 28, 9.5); R(c, '#c5cad3', 86, 24.5, 28, .5); V(c, SLIDE, 112, 23.5, 8, 11); R(c, '#17181c', 114, 24, .5, 10); lens(c, 120, 24.5, 9); micro(c, 'TLR-8', 95, 27.5, '#cfd5de'); V(c, SLIDE, 92, 34, 24, 6); R(c, '#25272d', 92, 34, 24, .5); pin(c, 97, 37, 1); V(c, ['#33363d', '#0d0e11'], 115, 34.5, 3, 5); R(c, '#ff5a4d', 117.5, 36, .5, 2); P(c, ['#aab0bc', '#3f434c'], [[82, 27], [86, 26], [86, 33], [83, 32]]); }); },
     'grip.sleeve'(c) { P(c, ['#4a4c54', '#2f3138', '#1b1c20'], [[10.5, 44], [43, 43], [43.5, 50], [41, 53], [41, 57], [38, 60], [38, 64], [35, 67], [34.5, 74], [2, 73], [6, 57]]); for (let y = 0; y < 14; y++) for (let x = 0; x < 13; x++) { const Y = 46 + y * 2, X = 11 - y * .8 + x * 2.2; if (X < 39 - y * .6) R(c, (x + y) % 2 ? '#6d717c' : '#121316', X, Y, 1.5, 1); } },
     'grip.tail'(c) { P(c, ['#9aa0ac', '#666b76', '#3a3e47'], [[-7, 25], [2, 27.5], [9, 31], [13, 37], [12, 43], [6, 56], [0, 74], [-5, 74], [0, 55], [6, 41], [4, 35], [-3, 30]]); L(c, '#d3d8e0', -6, 25.5, 4, 29, .5); for (let i = 0; i < 9; i++) L(c, '#24262c', 7 - i * 1.1, 44 + i * 3, 10 - i * 1.1, 44.5 + i * 3, .5); }
   },
@@ -334,7 +334,7 @@ const MODBIG = {
     'fore.vert'(c) { MODBIG.shotgun['fore.syn'](c); P(c, POLY, [[18, 16], [36, 16], [35, 22], [32, 44], [31, 46], [17, 46], [16, 44], [19, 26]]); ribs(c, 19, 24, 13, 8, 2.4); L(c, '#8d939f', 19.5, 18, 17, 44, .5); },
     'laser.light'(c) { R(c, '#0b0c0e', 210.5, 20, 9, 11); V(c, PARK, 211, 20, 8, 11); R(c, '#8d939f', 211, 21, 8, .5); R(c, '#111216', 211, 25, 8, .5); /* 탄창관을 감싸는 고리 */ V(c, PARK, 206, 28, 14, 4); pin(c, 213, 30, 1); V(c, SLIDE, 198, 31, 28, 7.5); R(c, '#c5cad3', 198, 31, 28, .5); for (let i = 0; i < 5; i++) R(c, '#1d1f24', 201 + i * 2, 31.5, .5, 7); V(c, SLIDE, 225, 29.5, 10, 10.5); R(c, '#17181c', 228, 30, .5, 9.5); R(c, '#17181c', 232, 30, .5, 9.5); lens(c, 235, 30.5, 8.5); },
     'laser.both'(c) { MODBIG.shotgun['laser.light'](c); V(c, TAN, 203, 38.5, 20, 6); R(c, '#f0dfb8', 203, 38.5, 20, .5); V(c, ['#33363d', '#0d0e11'], 222.5, 39.5, 3, 4); R(c, '#ff5a4d', 225, 41, .5, 1.5); },
-    'muzzle.can'(c) { bigCan(c, 229, 6, 54, 17, 'SALVO 12', 6); },
+    'muzzle.can'(c) { bigCan(c, 229, 6, 61, 17, 'SALVO 12', 6); },
     'mag.ext'(c) { V(c, SLIDE, 231, 20.5, 5, 8.5); V(c, BAR, 236, 21, 11, 7); V(c, SLIDE, 245, 20.5, 5, 8); for (let i = 0; i < 4; i++) R(c, '#25272d', 246 + i, 21, .5, 7); },
     'mag.spring'(c) { V(c, ['#ff8a7a', '#d0382c', '#7a1a14'], 231, 20.5, 5, 8); for (let i = 0; i < 4; i++) R(c, '#5a120e', 232 + i, 21, .5, 7); }
   },
@@ -357,7 +357,7 @@ const MODBIG = {
     },
     'stock.pad'(c) { MODBIG.m1014.stock(c); P(c, ['#8a4a40', '#5e2a24', '#33130f'], [[-10, 28], [0, 27], [1, 64], [-8, 66]]); for (let i = 0; i < 6; i++) P(c, '#1a0807', [[-7.5, 31 + i * 5.5], [-2, 30.5 + i * 5.5], [-2, 33 + i * 5.5], [-7.5, 33.5 + i * 5.5]]); },
     'stock.fix'(c) { P(c, POLY, [[-1, 24], [36, 17.5], [60, 16], [66, 18], [66, 28], [56, 30], [44, 32], [30, 41], [4, 62], [-1, 63]]); hole(c, () => P(c, '#000', [[8, 33], [30, 28], [34, 30], [28, 37], [10, 50]])); L(c, '#8d939f', 0, 24, 36, 18, .5); L(c, '#8d939f', 36, 18, 60, 16.5, .5); P(c, ['#3f3c3b', '#1c1a19'], [[-8, 24], [0, 23], [1, 63], [-6, 65]]); for (let y = 26; y < 62; y += 1.5) R(c, '#56504d', -7 + (y - 24) * .05, y, 5, .5); },
-    'muzzle.can'(c) { bigCan(c, 233, 6, 54, 17, 'SALVO 12', 6); },
+    'muzzle.can'(c) { bigCan(c, 233, 6, 61, 17, 'SALVO 12', 6); },
     'mag.ext'(c) { V(c, SLIDE, 239, 20, 5, 9.5); V(c, BAR, 244, 21, 8, 7.5); V(c, SLIDE, 249, 20.5, 5, 8.5); for (let i = 0; i < 4; i++) R(c, '#25272d', 250 + i, 21, .5, 7.5); },
     'mag.spring'(c) { V(c, ['#ff8a7a', '#d0382c', '#7a1a14'], 224, 20.5, 3, 8.5); }
   }
@@ -429,7 +429,7 @@ MODBIG.mp5 = {
 // ---------- 총과 부착물 맞추기 ----------
 // 사용자가 정했다: 새 총은 기존 부착물을 바로 쓰고, 새 부착물은 기존 총을 모두 고려한다.
 MODBIG.mk14 = { sight(c) { ebrSight(c); }, grip(c) { ebrGrip(c); }, stock(c) { ebrStock(c); }, // ebr.js
-  'muzzle.can'(c) { bigCan(c, 253, 9, 45, 16, '7.62', 4); }
+  'muzzle.can'(c) { bigCan(c, 253, 9, 64, 15, '7.62', 5); }
 };
 for (const id of ['', 'b115', 'b103']) MODBIG.rifle['barrel' + (id && '.' + id)] = Object.assign((c, g) => m4Bare(c, id, g.mods.guard), { box: [108, -12, 278, 30] }); // box: 칸에 넣을 때의 넓이. 셋이 같아야 길이를 견줄 수 있다
 MODBIG.rifle.guard = c => m4Ras(c); MODBIG.rifle['guard.mk16'] = (c, g) => mk16(c, g.mods.barrel); MODBIG.rifle['guard.ris2'] = (c, g) => ris2(c, g.mods.barrel); // 개조 화면의 칸에만 쓴다. 총에는 Art.rBodies가 함께 그려져 있다
@@ -449,53 +449,54 @@ MODBIG.ak74 = { // 자리는 akX, akY(사진의 점)로 적는다
     PZ('#08090b', [[292, 121], [315, 121], [299, 193], [277, 186]]); for (let i = 0; i < 9; i++) LZ('#2a2c31', 291 - i * 1.6, 126 + i * 7, 311 - i * 1.6, 127 + i * 7.2);
   },
   'grip.ergo'(c) { c.save(); c.translate(2.5, -2); MODBIG.rifle['grip.ergo'](c); c.restore(); }, // K2의 AK용. 모양은 같고 붙는 자리만 다르다
-  'muzzle.can'(c) { bigCan(c, 268, 9.5, 48, 13, 'PBS-4', 4); }
+  'muzzle.can'(c) { bigCan(c, 268, 9, 70, 14, 'PBS-4', 5); }
 };
 const ksLend = (from, id, dx, dy) => c => { c.save(); c.translate(dx, dy); MODBIG[from][id](c); c.restore(); }; // 스톡튜브의 높이에 맞춰 AR의 개머리판을 옮겨 끼운다
 MODBIG.m45 = { grip(c) { mfGrip(c, ''); }, 'grip.slim'(c) { mfGrip(c, 'slim'); }, 'grip.wrap'(c) { mfGrip(c, 'wrap'); }, 'sight.rmr'(c) { c.save(); c.translate(3, .5); MODBIG.pistol['sight.rmr'](c); c.restore(); },
-  'muzzle.can'(c) { V(c, SLIDE, 127, 5.5, 7, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', 128.5 + i * 1.3, 5.5, .5, 9.5); const O = [[133, 0], [136, -3], [214, -3], [216, -1], [216, 27], [214, 29], [143, 29], [133, 21]]; P(c, '#08090b', O.map(([x, y]) => [x + (x > 170 ? .5 : -.5), y + (y > 10 ? .5 : -.5)])); P(c, ['#7d828c', '#565a63', '#3f434b', '#33363d', '#2a2c32', '#1f2126'], O); // 오스프리: 총열 아래로 더 내려오는 네모난 소음기
-    L(c, '#aab0bc', 136.5, -2.5, 213, -2.5, .5); L(c, '#60656f', 134, 3.5, 215, 3.5, .5); for (const x of [146, 205]) { R(c, '#0c0d10', x, -3, .5, 32); R(c, '#6d727c', x + .5, -3, .5, 32); } for (let i = 0; i < 9; i++) { R(c, '#16171b', 152 + i * 5.5, 22, 3.5, 4); R(c, '#60656f', 152 + i * 5.5, 26, 3.5, .5); } micro(c, 'OSPREY 45', 160, 9, '#cfd5de'); pin(c, 139, 13, 1.2); R(c, '#050506', 215.5, 7, 1, 7); } };
+  'muzzle.can'(c) { V(c, SLIDE, 127, 5.5, 7, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', 128.5 + i * 1.3, 5.5, .5, 9.5); const O = [[133, 0], [136, -3], [266, -3], [268, -1], [268, 27], [266, 29], [143, 29], [133, 21]]; P(c, '#08090b', O.map(([x, y]) => [x + (x > 170 ? .5 : -.5), y + (y > 10 ? .5 : -.5)])); P(c, ['#7d828c', '#565a63', '#3f434b', '#33363d', '#2a2c32', '#1f2126'], O); // 오스프리: 총열 아래로 더 내려오는 네모난 소음기
+    L(c, '#aab0bc', 136.5, -2.5, 265, -2.5, .5); L(c, '#60656f', 134, 3.5, 267, 3.5, .5); for (const x of [146, 257]) { R(c, '#0c0d10', x, -3, .5, 32); R(c, '#6d727c', x + .5, -3, .5, 32); } for (let i = 0; i < 18; i++) { R(c, '#16171b', 152 + i * 5.5, 22, 3.5, 4); R(c, '#60656f', 152 + i * 5.5, 26, 3.5, .5); } micro(c, 'OSPREY 45', 186, 9, '#cfd5de'); pin(c, 139, 13, 1.2); R(c, '#050506', 267.5, 7, 1, 7); } };
 MODBIG.g28 = { stock: c => gqStock(c), 'stock.slim': c => gqSlim(c), guard: c => gqGuard(c), 'guard.mlok': c => gqMlok(c), muzzle: c => gqMuzzle(c), 'muzzle.can': c => gqCan(c) }; // 그림은 g28.js
 MODBIG.apc9 = { stock(c) { apStock(c); }, 'stock.skel'(c) { apSkel(c); }, 'muzzle.can'(c) { c.save(); c.translate(3.5, 4.5); mpCan(c); c.restore(); } }; // 그림은 apc9.js
 MODBIG.mp9 = { stock(c) { mpStock(c); }, 'muzzle.can'(c) { mpCan(c); } }; // 그림은 mp9.js
-MODBIG.ks12 = { stock(c) { ksStock(c); }, grip(c) { ksGrip(c); }, muzzle(c) { ksMuzzle(c); }, 'muzzle.brake'(c) { ksBrake(c); }, 'muzzle.can'(c) { bigCan(c, 290, 7, 45, 17, 'SALVO 12', 5); }, 'fore.vert'(c) { ksVert(c); }, 'grip.ergo': ksLend('rifle', 'grip.ergo', 1, -2), 'stock.m4': ksLend('rifle', 'stock', -8, 3.5), 'stock.crane': ksLend('rifle', 'stock.crane', -8, 3.5), 'stock.sl': (c => { c.save(); c.translate(-3, 3.5); slStock(c); c.restore(); }), 'stock.prs'(c) { c.save(); c.translate(-14, 3.5); prsBig(c, 68.5); c.restore(); } }; // 그림은 ks12.js
+MODBIG.ks12 = { stock(c) { ksStock(c); }, grip(c) { ksGrip(c); }, muzzle(c) { ksMuzzle(c); }, 'muzzle.brake'(c) { ksBrake(c); }, 'muzzle.can'(c) { bigCan(c, 290, 7, 49, 17, 'SALVO 12', 5); }, 'fore.vert'(c) { ksVert(c); }, 'grip.ergo': ksLend('rifle', 'grip.ergo', 1, -2), 'stock.m4': ksLend('rifle', 'stock', -8, 3.5), 'stock.crane': ksLend('rifle', 'stock.crane', -8, 3.5), 'stock.sl': (c => { c.save(); c.translate(-3, 3.5); slStock(c); c.restore(); }), 'stock.prs'(c) { c.save(); c.translate(-14, 3.5); prsBig(c, 68.5); c.restore(); } }; // 그림은 ks12.js
 // 새 총: MOUNT에 자리를 적고 MODS에 base(기본 장착품의 이름)만 적으면, COMMON의 부착물이 목록과 그림까지 저절로 붙는다. 총마다 따로 그린 것이 있으면 그것이 먼저다. 달 수 없는 자리는 적지 않고 MODS의 none에 까닭을 적는다
 // 새 부착물: 아래의 addPart를 한 번 부르면 그 자리가 있는 모든 총에 들어간다. 원점은 붙는 점(조준경은 뒤 끝과 레일 윗면)이다
 // 확인: 검사 도구의 QA.mods()가 빠진 것을 찾고 모든 조합을 사진으로 찍는다
-const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조준경의 뒤 끝과 레일 윗면, muzzle: 총구의 가운데, fore: 전방 손잡이가 붙는 아래 레일, side: 옆 레일의 조명, top: 위 레일의 레이저, grip, stock: 손잡이와 개머리판을 바꿔 끼우는 총만. kind: 권총 side, 장총 long / ammo: 탄종을 빌리는 총 / under: 조준경 밑에 함께 그리는 것
-  rifle: { kind: 'long', ammo: 'rifle', sight: [97, 8.5, 0, -4.5], muzzle: [253, 15.75, 29, -2.3], fore: [162, 26, 12.5, -.5], side: [183, 17, 12.5, -2.75], top: [159, 8.5, 11, -4.5], grip: [80, 31, 0, 0], stock: [57, 13, 0, 0],
+const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조준경의 뒤 끝과 레일 윗면, muzzle: 총구의 가운데, fore: 전방 손잡이가 붙는 아래 레일, side: 옆 레일의 조명, top: 위 레일의 레이저, grip, stock: 손잡이와 개머리판을 바꿔 끼우는 총만. kind: 권총 side, 장총 long / mm: 실물 1mm를 그린 칸 수(전체 길이와 총몸 길이에서 쟀다). 부착물을 실제 크기로 맞추는 기준 / ammo: 탄종을 빌리는 총 / under: 조준경 밑에 함께 그리는 것
+  rifle: { kind: 'long', mm: .328, ammo: 'rifle', sight: [97, 8.5, 0, -4.5], muzzle: [253, 15.75, 29, -2.3], fore: [162, 26, 12.5, -.5], side: [183, 17, 12.5, -2.75], top: [159, 8.5, 11, -4.5], grip: [80, 31, 0, 0], stock: [57, 13, 0, 0],
     under(c) { P(c, DARK, [[76, 8], [78, 5], [89, 5], [91, 8]]); R(c, '#8d939f', 79, 5, 9, .5); pin(c, 80, 6.5, 1); R(c, '#08090c', 85, 5.5, 2, 1.5); } }, // 접어 둔 보조 가늠자
-  mcx: { kind: 'long', ammo: 'rifle', sight: [97, 8.5, 0, -4.5], muzzle: [219, 19.5, 22, -1.8], fore: [162, 26, 12.5, -.5], side: [183, 17, 12.5, -2.75], top: [159, 8.5, 11, -4.5], grip: [80, 31, 0, 0], stock: [57, 13, 0, 0], under(c) { MODBIG.mcx.sight(c); } },
-  mp5: { kind: 'long', ammo: 'pistol', sight: [101, 2, 2, -4.5], muzzle: [185, 16, 17, -2.4], fore: [151.5, 24.5, 11.2, -.5], side: [167, 18, 11, -2], top: [142, 10.4, 9.5, -2.8] },
-  shotgun: { kind: 'long', sight: [88, 7, 0, -4], muzzle: [229, 14.5, 23.2, -2.5], fore: [27, 16, 12, 2], side: [215, 34.5, 17.5, 2], under(c, small) { if (small) return R(c, '#24262c', -1, -4, 7, .5); V(c, PARK, 76, 7, 44, 3.5); for (let i = 0; i < 11; i++) R(c, '#1d1f24', 78 + i * 4, 7, 2, 1.5); } }, // 총몸 위에 까는 레일. 전방 손잡이의 자리는 움직이는 펌프의 왼쪽 위에서 잰다
-  m1014: { kind: 'long', sight: [88, 7, 0, -4], muzzle: [233, 14.5, 23.2, -2.5], fore: [160, 33, 11.5, 1.5], side: [215, 34.5, 17.5, 2], under(c, small) { MOUNT.shotgun.under(c, small); } },
-  mk14: { kind: 'long', sight: [97, 8.5, .5, -4.5], muzzle: [254, 17, 26.4, -2.4], fore: [196, 33.5, 12.5, 0], side: [208, 21, 15, -2.2], top: [168, 8.5, 12, -4.8], grip: [60, 36, 0, 0], stock: [43, 21, 0, .6], under(c) { P(c, M4C, [[79, 8.5], [139, 8.5], [139, 13.5], [130, 13.5], [127, 11.5], [106, 11.5], [103, 13.5], [90, 13.5], [79, 11]]); for (let i = 0; i < 15; i++) { R(c, '#17181c', 81 + i * 4, 8.5, 1.6, 2); R(c, '#9a9fa8', 82.6 + i * 4, 8.5, 2.4, .5); } pin(c, 98, 12, 1); pin(c, 134, 12, 1); } }, // 조준경을 달면 가늠자 앞에 레일을 얹는다
-  ak74: { kind: 'long', sight: [101, 3, 3, -4.7], muzzle: [268, 16, 30.6, -2.2], fore: [174, 23.5, 13.5, -.6], side: [196, 16.5, 15.6, -2.6], top: [170, 3, 13, -4.1], stock: [59, 14, 0, -.2],
+  mcx: { kind: 'long', mm: .328, ammo: 'rifle', sight: [97, 8.5, 0, -4.5], muzzle: [219, 19.5, 22, -1.8], fore: [162, 26, 12.5, -.5], side: [183, 17, 12.5, -2.75], top: [159, 8.5, 11, -4.5], grip: [80, 31, 0, 0], stock: [57, 13, 0, 0], under(c) { MODBIG.mcx.sight(c); } },
+  mp5: { kind: 'long', mm: .3, ammo: 'pistol', sight: [101, 2, 2, -4.5], muzzle: [185, 16, 17, -2.4], fore: [151.5, 24.5, 11.2, -.5], side: [167, 18, 11, -2], top: [142, 10.4, 9.5, -2.8] },
+  shotgun: { kind: 'long', mm: .3, sight: [88, 7, 0, -4], muzzle: [229, 14.5, 23.2, -2.5], fore: [27, 16, 12, 2], side: [215, 34.5, 17.5, 2], under(c, small) { if (small) return R(c, '#24262c', -1, -4, 7, .5); V(c, PARK, 76, 7, 44, 3.5); for (let i = 0; i < 11; i++) R(c, '#1d1f24', 78 + i * 4, 7, 2, 1.5); } }, // 총몸 위에 까는 레일. 전방 손잡이의 자리는 움직이는 펌프의 왼쪽 위에서 잰다
+  m1014: { kind: 'long', mm: .3, sight: [88, 7, 0, -4], muzzle: [233, 14.5, 23.2, -2.5], fore: [160, 33, 11.5, 1.5], side: [215, 34.5, 17.5, 2], under(c, small) { MOUNT.shotgun.under(c, small); } },
+  mk14: { kind: 'long', mm: .335, sight: [97, 8.5, .5, -4.5], muzzle: [254, 17, 26.4, -2.4], fore: [196, 33.5, 12.5, 0], side: [208, 21, 15, -2.2], top: [168, 8.5, 12, -4.8], grip: [60, 36, 0, 0], stock: [43, 21, 0, .6], under(c) { P(c, M4C, [[79, 8.5], [139, 8.5], [139, 13.5], [130, 13.5], [127, 11.5], [106, 11.5], [103, 13.5], [90, 13.5], [79, 11]]); for (let i = 0; i < 15; i++) { R(c, '#17181c', 81 + i * 4, 8.5, 1.6, 2); R(c, '#9a9fa8', 82.6 + i * 4, 8.5, 2.4, .5); } pin(c, 98, 12, 1); pin(c, 134, 12, 1); } }, // 조준경을 달면 가늠자 앞에 레일을 얹는다
+  ak74: { kind: 'long', mm: .3155, sight: [101, 3, 3, -4.7], muzzle: [268, 16, 30.6, -2.2], fore: [174, 23.5, 13.5, -.6], side: [196, 16.5, 15.6, -2.6], top: [170, 3, 13, -4.1], stock: [59, 14, 0, -.2],
     under(c) { P(c, M4C, [[78, 3], [146, 3], [146, 5.5], [143, 7], [82, 7], [78, 5.5]]); for (let i = 0; i < 17; i++) { R(c, '#17181c', 80 + i * 4, 3, 1.6, 1.5); R(c, '#9a9fa8', 81.6 + i * 4, 3, 2.4, .5); } P(c, PARK, [[138, 6.5], [146, 6.5], [146, 12], [142, 12]]); pin(c, 144, 9.5, 1); P(c, PARK, [[78, 6.5], [84, 6.5], [80, 12], [76, 12]]); } }, // 먼지 덮개 위에 얹는 레일. 앞은 가늠자 뭉치가, 뒤는 총몸이 받친다
-  ks12: { kind: 'long', sight: [101, 3, 3, -4.7], muzzle: [290, 15.5, 34.4, -2.2], fore: [180, 25, 15.5, -.5], side: [206, 11, 17.5, -2.9], top: [200, 5, 17, -3.4], stock: [49, 16.5, -1, .6],
+  ks12: { kind: 'long', mm: .32, sight: [101, 3, 3, -4.7], muzzle: [290, 15.5, 34.4, -2.2], fore: [180, 25, 15.5, -.5], side: [206, 11, 17.5, -2.9], top: [200, 5, 17, -3.4], stock: [49, 16.5, -1, .6],
     rest(c, big) { if (!big) return R(c, '#33363d', 17, -3.5, 2.5, 1.5); P(c, '#0b0c0e', [[190.5, 4], [209.5, 4], [209.5, 15], [207.5, 17], [192.5, 17], [190.5, 15]]); P(c, M4C, [[191, 4], [209, 4], [209, 14.5], [207, 16.5], [193, 16.5], [191, 14.5]]); R(c, '#8d939f', 191.5, 9, 17, .5); pin(c, 195, 13, 1.5); pin(c, 205, 13, 1.5); }, // 위에는 레일이 없어 옆 레일에서 받침을 올린다
     under(c) { P(c, M4C, [[78, 3], [140, 3], [140, 5], [137, 6.5], [82, 6.5], [78, 5]]); for (let i = 0; i < 15; i++) { R(c, '#17181c', 80 + i * 4, 3, 1.6, 1.5); R(c, '#9a9fa8', 81.6 + i * 4, 3, 2.4, .5); } P(c, PARK, [[92, 6], [104, 6], [104, 13], [101, 15], [95, 15], [92, 13]]); pin(c, 98, 11, 1.3); } }, // 먼지 덮개 위에 얹고 총몸 옆에 나사로 무는 레일
-  g28: { kind: 'long', sight: [98, 8.5, .6, -4.5], muzzle: [250, 20.7, 28.5, -2.4], fore: [172, 28.5, 13.6, -.7], side: [186, 20, 14.5, -2.6], top: [165, 8.5, 12, -4.6] },
-  apc9: { kind: 'long', ammo: 'pistol', eo: 1.33 /* 사진에서 EXPS3는 윗총몸 길이의 0.29배 */, mm: .411, sight: [108, 2, .7, -5.1], muzzle: [225, 21.5, 14.7, -2.8], fore: [187, 29.5, 11.2, -1.5], side: [187, 22, 10.5, -2.9], top: [163, 2, 8, -4.9] },
-  mp9: { kind: 'long', ammo: 'pistol', eo: 1.36 /* 사진에서 EXPS3는 총몸 길이의 0.35배 */, mm: .42, sight: [126, 3, -2.2, -4.4], muzzle: [220, 16.5, 11.6, -2.5], side: [180, 9.5, 5.2, -3.4], top: [178, 3, 4.6, -4.2] },
-  m249: { kind: 'long', ammo: 'rifle', sight: [106, 4.5, 2, -4.6], muzzle: [287, 18, 33.8, -2.2], fore: [178, 40, 14.5, 1.7], side: [176, 21, 14.5, -1.6], top: [198, 5, 18, -3.4], stock: [66, 13, 1, 0],
+  g28: { kind: 'long', mm: .29, sight: [98, 8.5, .6, -4.5], muzzle: [250, 20.7, 28.5, -2.4], fore: [172, 28.5, 13.6, -.7], side: [186, 20, 14.5, -2.6], top: [165, 8.5, 12, -4.6] },
+  apc9: { kind: 'long', ammo: 'pistol', mm: .411, sight: [108, 2, .7, -5.1], muzzle: [225, 21.5, 14.7, -2.8], fore: [187, 29.5, 11.2, -1.5], side: [187, 22, 10.5, -2.9], top: [182, 2, 8, -4.9] },
+  mp9: { kind: 'long', ammo: 'pistol', mm: .42, sight: [126, 3, -2.2, -4.4], muzzle: [220, 16.5, 11.6, -2.5], side: [180, 9.5, 5.2, -3.4], top: [184, 3, 4.6, -4.2] },
+  m249: { kind: 'long', mm: .299, ammo: 'rifle', sight: [106, 4.5, 2, -4.6], muzzle: [287, 18, 33.8, -2.2], fore: [178, 40, 14.5, 1.7], side: [176, 21, 14.5, -1.6], top: [198, 5, 18, -3.4], stock: [66, 13, 1, 0],
     rest(c, big) { if (!big) return R(c, '#33363d', 17.5, -3.5, 5, .5); V(c, M4C, 181, 5, 33, 4); for (let i = 0; i < 8; i++) { R(c, '#121317', 182 + i * 4, 5, 1.6, 1.5); R(c, '#9a9fa8', 183.6 + i * 4, 5, 2.4, .5); } }, // 방열판 위에 까는 짧은 레일
     under(c, small) { if (small) return R(c, '#7d828c', 1.8, -4.4, 6.6, .5); lidRail(SAW, 298, 392, 61, 10)(c); } },
-  m45: { kind: 'side', sight: [21, 2, 1.7, -3.4], muzzle: [127, 10, 9, -2], side: [85, 28, 5, 1] },
-  pistol: { kind: 'side', ammo: 'pistol', sight: [18, 1.5, 1.5, -3.5], muzzle: [121, 9, 8, -2], side: [88, 24.5, 5.5, 1] }
+  m45: { kind: 'side', mm: .69, sight: [21, 2, 1.7, -3.4], muzzle: [127, 10, 9, -2], side: [85, 28, 5, 1] },
+  pistol: { kind: 'side', mm: .69, ammo: 'pistol', sight: [18, 1.5, 1.5, -3.5], muzzle: [121, 9, 8, -2], side: [88, 24.5, 5.5, 1] }
 }; // M10은 개조할 수 없어 적지 않는다
 const COMMON = { long: [], side: [] }, SEAT = { sight: 'sight', muzzle: 'muzzle', fore: 'fore', laser: 'side', grip: 'grip', stock: 'stock' }; // COMMON: 새 총이 물려받는 부착물, SEAT: 자리마다 쓰는 붙는 점
-const ACTUAL = { dot: 120, acog: 147, elcan: 153, t2: 57 }, DRAWN = { dot: 38, acog: 53, elcan: 57, t2: 21 }; // 조준경의 실제 길이(mm. T-2는 마운트의 폭)와 그린 길이(칸). EXPS3는 97mm이고 holoBig이 스스로 크기를 바꾼다
-const growOf = (M, id) => M.mm && ACTUAL[id] ? Math.max(1, M.mm * ACTUAL[id] / DRAWN[id]) : 1; // 다른 총보다 크게 그린 총(MOUNT의 mm: 1mm를 그린 칸 수)에서 조준경을 키우는 배율
+const SIZE = { 'sight.dot': [120, 38.5], 'sight.acog': [147, 53], 'sight.elcan': [153, 57], 'sight.exps': [97, 30], 'sight.t2': [57, 21], 'fore.ang': [119.4, 50], 'fore.vert': [91.5, 30], 'laser.light': [137, 38], 'laser.beam': [117, 34], 'muzzle.can': [165, 54] }; // 함께 쓰는 부착물의 [실제 길이 mm, 그린 길이 칸]. T-2는 마운트의 폭, 수직 손잡이는 높이(M4A1에 그린 크기를 기준으로 삼은 값)
+const sizeOf = (M, key) => { const s = SIZE[key], k = s && M.mm ? M.mm * s[0] / s[1] : 1; return Math.abs(k - 1) < .04 ? 1 : k; }; // 총의 비율에 맞춰 부착물을 키우거나 줄이는 배율
 function grown(c, k, draw) { // 붙는 점을 중심으로 k배 키워 그린다. 네모의 네 변을 반 픽셀에 맞춰 옮겨서 픽셀이 흐려지지 않고 틈도 생기지 않는다
   const own = Object.hasOwn(c, 'fillRect'), old = c.fillRect, A = c.getTransform(), at = (o, v) => hq((o + v) * k) - o; c.fillRect = (x, y, w, h) => { const T = c.getTransform(), ox = (T.e - A.e) / A.a, oy = (T.f - A.f) / A.d, X = at(ox, x), Y = at(oy, y); old.call(c, X, Y, Math.max(.5, at(ox, x + w) - X), Math.max(.5, at(oy, y + h) - Y)); };
   const big = c.fillRect; c.grow = (x, y, write) => { const T = c.getTransform(), g = c.grow; c.grow = null; c.fillRect = old; write(at((T.e - A.e) / A.a, x), at((T.f - A.f) / A.d, y)); c.fillRect = big; c.grow = g; };
-  try { draw(); } finally { c.grow = null; if (own) c.fillRect = old; else delete c.fillRect; }
+  c.tight = k < .95; /* 작게 그릴 때는 좁은 면의 글자를 뺀다 */ try { draw(); } finally { c.grow = null; c.tight = false; if (own) c.fillRect = old; else delete c.fillRect; }
 }
+const sized = (c, x, y, k, draw) => { if (k === 1) return draw(); c.save(); c.translate(x, y); grown(c, k, () => { c.translate(-x, -y); draw(); }); c.restore(); }; // (x, y)에 붙은 그림을 k배로
 function mountPart(type, slot, q, big, small, mine) { // 총 하나에 부착물 하나를 더한다. mine: 그 총이 따로 그린 큰 그림(MODBIG)이 있으면 손에 든 그림(SMALLMOD)도 따로 그린 것으로 보고 그대로 둔다
   const M = MOUNT[type], at = M[SEAT[slot]], S = MODS[type], k = slot + '.' + q.id; if (!at) return false; S[slot] = S[slot] || []; if (!S[slot].some(p => p.id === q.id)) S[slot].push(q);
-  const put = (c, x, y, fn) => { c.save(); c.translate(x, y); fn(c, M, type); c.restore(); }, z = slot === 'sight' ? growOf(M, q.id) : 1, B = MODBIG[type] = MODBIG[type] || {}, X = SMALLX[type] = SMALLX[type] || {};
-  if (mine && B[k]) return true; B[k] = c => { if (slot === 'sight' && M.under) M.under(c); put(c, at[0], at[1], z > 1 ? (...a) => grown(c, z, () => big(...a)) : big); }; if (big.box) B[k].box = big.box.map((v, i) => v * z + at[i % 2]); /* 개조 화면의 칸에 보일 넓이 */ X[k] = c => { if (slot === 'sight' && M.under && M.under.length > 1) M.under(c, true); put(c, at[2], at[3], small); }; return true;
+  const put = (c, x, y, fn) => { c.save(); c.translate(x, y); fn(c, M, type); c.restore(); }, z = slot === 'laser' ? 1 : sizeOf(M, k), B = MODBIG[type] = MODBIG[type] || {}, X = SMALLX[type] = SMALLX[type] || {};
+  if (mine && B[k]) return true; B[k] = c => { if (slot === 'sight' && M.under) M.under(c); put(c, at[0], at[1], z !== 1 ? (...a) => grown(c, z, () => big(...a)) : big); }; if (big.box) B[k].box = big.box.map((v, i) => v * z + at[i % 2]); /* 개조 화면의 칸에 보일 넓이 */ X[k] = c => { if (slot === 'sight' && M.under && M.under.length > 1) M.under(c, true); put(c, at[2], at[3], small); }; return true;
 }
 let lent = false; /* 다른 총의 부착물 그림을 빌려 그리는 중 */ let smallIn = 0; const SMALLX = {}; // 손에 든 그림: 자리.이름마다 덧그리는 것
 function wrapSmall(type) { // 총마다의 손에 든 파츠 그림 뒤에 공통 부착물을 이어 그린다
@@ -509,7 +510,7 @@ function fitGun(type) { // 새 총에 COMMON의 부착물을 모두 단다
   if (M.ammo && !S.ammo.length) S.ammo = MODS[M.ammo].ammo; for (const p of COMMON[M.kind]) mountPart(type, p.slot, p.q, p.big, p.small, true); for (const s of MSLOT) if (!S[s].length && !S.none[s]) S.none[s] = '이 총에는 달 수 있는 것이 없다';
 }
 { // 지금까지의 부착물 가운데 규격이 같은 것을 새 총에 물려준다. 그림은 M4A1과 글록의 것을 붙는 점에 맞춰 옮겨 쓴다
-  const lend = (from, slot, id) => { const A = MOUNT[from], at = A[SEAT[slot]], S = SMALLMOD[from], blank = { sight: '-' }, one = (c, M, k, i, big) => { const a = A[k], b = M[k] || (k === 'top' ? [M.side[0] - 24, M.side[1] - 8.5, M.side[2] - 1.5, M.side[3] - 1.75] : M[SEAT[slot]]), h = M[SEAT[slot]], o = big ? 0 : 2; c.save(); c.translate(b[o] - h[o] - a[o], b[o + 1] - h[o + 1] - a[o + 1]); lent = true; big ? MODBIG[from][slot + '.' + i](c) : S(c, { ...blank, [slot]: i }, 0); lent = false; c.restore(); }; // M: 옮겨 다는 총의 자리. 위 레일이 없으면 레이저를 옆 레일의 조명 위에 둔다
+  const lend = (from, slot, id) => { const A = MOUNT[from], at = A[SEAT[slot]], S = SMALLMOD[from], blank = { sight: '-' }, one = (c, M, k, i, big) => { const a = A[k], b = M[k] || (k === 'top' ? [M.side[0] - 24, M.side[1] - 8.5, M.side[2] - 1.5, M.side[3] - 1.75] : M[SEAT[slot]]), h = M[SEAT[slot]], o = big ? 0 : 2; c.save(); c.translate(b[o] - h[o] - a[o], b[o + 1] - h[o + 1] - a[o + 1]); lent = true; big ? sized(c, a[0], a[1], slot === 'laser' && from === 'rifle' ? sizeOf(M, 'laser.' + i) : 1, () => MODBIG[from][slot + '.' + i](c)) : S(c, { ...blank, [slot]: i }, 0); lent = false; c.restore(); }; // M: 옮겨 다는 총의 자리. 위 레일이 없으면 레이저를 옆 레일의 조명 위에 둔다
     const draw = big => (c, M) => slot === 'laser' && from === 'rifle' ? (id !== 'light' && (M.rest && (c.save(), c.translate(-M.side[big ? 0 : 2], -M.side[big ? 1 : 3]), M.rest(c, big), c.restore()), one(c, M, 'top', 'beam', big)), id !== 'beam' && one(c, M, 'side', 'light', big)) : one(c, M, SEAT[slot], id, big); COMMON[A.kind].push({ slot, q: MODS[from][slot].find(p => p.id === id), big: draw(true), small: draw(false) }); };
   for (const [s, ids] of [['sight', ['dot', 'acog']], ['muzzle', ['can']], ['fore', ['ang', 'vert']], ['laser', ['light', 'beam', 'both']], ['grip', ['ergo', 'miad']], ['stock', ['crane', 'prs']]]) for (const id of ids) lend('rifle', s, id); for (const [s, ids] of [['sight', ['rmr']], ['muzzle', ['can']], ['laser', ['light', 'both']]]) for (const id of ids) lend('pistol', s, id);
 }
@@ -517,8 +518,9 @@ for (const t in SMALLMOD) wrapSmall(t);
 for (const id of ['dot', 'acog']) { const p = COMMON.long.find(p => p.slot === 'sight' && p.q.id === id); mountPart('mp5', 'sight', id === 'dot' ? { ...p.q, id: 'm68' } : p.q, p.big, p.small); } // MP5의 M68은 이름이 m68이다. dot은 없앤 홀로그램 조준경의 이름이라 newPart가 EXPS3로 바꾼다
 for (const t in MOUNT) if (!MODS[t] || !MODS[t].sight) fitGun(t); // MODS에 base만 적은 새 총. addPart보다 앞에서 부른다(addPart가 sight를 먼저 만들면 새 총인 줄 모른다)
 for (const t in MODS) if (!AR15.includes(t)) MODS[t].stock = (MODS[t].stock || []).filter(p => p.id !== 'prs'); // 물려받은 PRS GEN3는 AR-15 계열에만 남긴다
-for (const [B, k, back] of [[MODBIG.g28, 'fore.ang', MODBIG.mcx['fore.ang']], [SMALLX.g28, 'fore.ang', afgMlok]]) { const old = B[k], big = B === MODBIG.g28; B[k] = (c, x) => { if ((big ? x && x.mods : x || {}).guard !== 'mlok') return old(c, x); c.save(); c.translate(big ? 9.5 : 1.5, big ? -.5 : -.6); back(c); c.restore(); }; } // G28: 피카티니 핸드가드에는 AFG2, Geissele M-LOK에는 AFG M-LOK
-addPart('sight', EXPS, (c, M) => holoBig(c, 0, 0, M.eo), c => holo(c, 0, .5));
+for (const [B, k, back] of [[MODBIG.g28, 'fore.ang', MODBIG.mcx['fore.ang']], [SMALLX.g28, 'fore.ang', afgMlok]]) { const old = B[k], big = B === MODBIG.g28; B[k] = (c, x) => { if ((big ? x && x.mods : x || {}).guard !== 'mlok') return old(c, x); c.save(); c.translate(big ? 9.5 : 1.5, big ? -.5 : -.6); big ? sized(c, 162, 29, MOUNT.g28.mm / MOUNT.mcx.mm, () => back(c)) : back(c); c.restore(); }; } // G28: 피카티니 핸드가드에는 AFG2, Geissele M-LOK에는 AFG M-LOK
+const OWNSIZE = [['sight.acog', 'sight'], ['fore.ang', 'fore'], ['laser.light', 'side'], ['laser.beam', 'top']]; for (const t of ['rifle', 'mcx']) for (const [k, seat] of OWNSIZE) { const old = MODBIG[t][k], M = MOUNT[t], z = sizeOf(M, k); if (t === 'mcx' && k === 'fore.ang') continue; MODBIG[t][k] = (c, x) => { if (lent) return old(c, x); if (seat === 'sight') M.under(c); lent = seat === 'sight'; sized(c, M[seat][0], M[seat][1], z, () => old(c, x)); lent = false; }; } // M4A1과 MCX가 따로 가진 그림. 다른 총이 빌려 갈 때(lent)는 그 총의 배율로 그린다
+addPart('sight', EXPS, c => holoBig(c, 0, 0), c => holo(c, 0, .5));
 
 for (const t in MODS) { const S = MODS[t]; S.barrel = S.barrel || []; S.base = S.base || {}; S.none = S.none || {}; S.base.barrel = S.base.barrel || '기본 총열'; if (!S.barrel.length) S.none.barrel = S.none.barrel || '이 총의 총열은 바꾸지 않는다'; } // 총열을 바꾸는 총은 M4A1과 M249이다
 for (const t in MODS) { const S = MODS[t]; S.guard = S.guard || []; S.base.guard = S.base.guard || '기본 핸드가드'; if (!S.guard.length) S.none.guard = S.none.guard || '이 총의 핸드가드는 바꾸지 않는다'; } // 핸드가드를 바꾸는 총은 아직 M4A1뿐이다

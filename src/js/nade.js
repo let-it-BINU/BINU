@@ -14,7 +14,7 @@ const Nade = (() => {
   // ---------- 조작 ----------
   function take() {
     const q = N(), p = G.p; if (!q.n) return say('수류탄이 없다. 보급 상자나 탄약 가방에서 채운다'); if (p.sprint) return say('달리는 중에는 손을 쓸 수 없다'); if (G.swap > 0 || p.shove > .2) return;
-    if (Gear.out()) { if (Intro.bare()) return; G.gear.out = false; G.gear.t = 0; } cur().stow(); keys.KeyR = keys.KeyQ = false; G.qT = G.rT = 9; G.tube = false; p.point = p.hip = 0; G.hintT = 0; q.n--; q.s = 'draw'; q.u = 0; q.t = 0; q.want = false; q.pin = false; q.cook = 0; q.down = q.up = false; mouse.l = mouse.lp = false; Snd.cloth(); say('수류탄: 좌클릭을 누르고 있으면 핀을 뽑는다');
+    if (Gear.out()) { if (Intro.bare()) return; G.gear.out = false; G.gear.t = 0; } cur().stow(); keys.KeyR = keys.KeyQ = false; G.qT = G.rT = 9; G.tube = false; p.point = p.hip = 0; G.hintT = 0; q.n--; q.s = 'draw'; q.u = 0; q.t = 0; q.f = aimed(); q.face = p.face; q.turn = 0; q.want = false; q.pin = false; q.cook = 0; q.down = q.up = false; mouse.l = mouse.lp = false; Snd.cloth(); say('수류탄: 좌클릭을 누르고 있으면 핀을 뽑는다');
   }
   function away(quiet) { const q = N(); if (!out() || q.pin || q.s === 'throw' || q.s === 'done') return false; q.s = ''; q.n++; G.swap = .3; if (!quiet) { Snd.cloth(); Snd.raise(cur().type); } return true; } // 곧바로 놓는다
   function back() { const q = N(); if (q.s !== 'draw') q.u = 1; q.s = 'stow'; q.t = 0; q.down = false; Snd.cloth(); } // 꺼낸 순서를 거꾸로 밟아 집어넣는다
@@ -30,6 +30,7 @@ const Nade = (() => {
   function tick(dt) { // 손에 든 동안. 플레이어가 살아서 움직일 때만 흐른다
     const q = N(), p = G.p; if (!out()) return; if (mouse.l || mouse.lp) { q.down = true; q.up = false; mouse.l = mouse.lp = false; } // 총이 나가지 않게 가져간다
     if (Grab.on()) { if (q.pin) { say('수류탄을 떨어뜨렸다!'); drop(); } else away(true); return; }
+    if (q.s !== 'throw' && q.s !== 'done') { const g = aimed(), e = 1 - Math.exp(-dt * 13); if (q.face !== p.face) { q.face = p.face; q.turn = TURN; q.f = g; } for (const k in g) q.f[k] += (g[k] - q.f[k]) * e; } q.turn = Math.max(0, q.turn - dt); // 던지기 시작하면 자세가 굳는다
     q.t += dt; if (q.cook && q.s !== 'done') { q.flick += dt; if ((q.cook += dt) >= FUSE) { const [x, y] = hand(); q.s = ''; q.pin = false; return burstAt(x, y, true); } }
     if (q.s === 'draw') { const u = q.u; q.u = Math.min(1, u + dt / DRAW); if (u < .46 && q.u >= .46) Snd.slot(); if (u < .8 && q.u >= .8) Snd.cloth(); if (q.u >= 1) { q.s = 'hold'; q.t = 0; } }
     else if (q.s === 'stow') { const u = q.u; q.u = u - dt / STOW; q.down = false; if (u >= .5 && q.u < .5) Snd.slot(); if (q.u <= 0) { q.s = ''; q.n++; G.swap = .15; Snd.raise(cur().type); } }
@@ -43,9 +44,14 @@ const Nade = (() => {
   }
   function drop() { const q = N(), p = G.p; q.live.push({ x: p.x + p.face * 5, y: p.y - 18, vx: p.face * 20, vy: -20, r: 0, t: q.cook || .0001, n: 0, st: born() }); if (!q.cook) Snd.nade('lever', p.x); q.s = ''; q.pin = false; q.cook = 0; }
   // ---------- 궤적 ----------
-  function hand() { const p = G.p, y = p.y - 32 + p.crouch * 6, x = p.x + p.face * 10; for (let i = 0; i <= 10; i += 2) if (solid(p.x + p.face * (i + 2), y)) return [p.x, y]; return [x, y]; } // 손을 떠나는 자리. 벽에 붙어 있으면 몸 쪽으로 당긴다
-  function speed() { // 방향은 커서 쪽, 세기는 커서까지의 거리
-    const [x, y] = hand(), dx = mouse.x / ZOOM + G.cam - x, dy = mouse.y / ZOOM + G.camY - y, d = Math.hypot(dx, dy) || 1, v = clamp(VMIN + d * 1.35, VMIN, VMAX), face = G.p.face; let a = Math.atan2(dy, Math.max(4, dx * face)); a = clamp(a, -1.45, 1.1); return [Math.cos(a) * v * face, Math.sin(a) * v];
+  // 궤적에 맞춘 자세. f: { el: 던지는 각도(위가 +), w: 세기 0~1, u: 아래로 던지기 0~1 }. 가깝거나 내리막으로 살짝 던질 때는 팔을 아래로 휘둘러 굴리듯 놓는다
+  const TURN = .2, ramp = (v, a, b) => ease(clamp((v - a) / (b - a), 0, 1));
+  const aimed = () => { const [vx, vy] = speed(G.p.x + G.p.face * 10, G.p.y - 32 + G.p.crouch * 6), v = Math.hypot(vx, vy), el = Math.atan2(-vy, Math.abs(vx)), w = clamp((v - VMIN) / (VMAX - VMIN), 0, 1); return { el, w, u: Math.max(ramp(w, .28, .17), ramp(el, -.3, -.55) * ramp(w, .7, .5)) }; };
+  const faceTo = mx => { const q = N(), p = G.p; return q.s === 'throw' || q.s === 'done' || Math.abs(mx - p.x) < 6 ? p.face : mx > p.x ? 1 : -1; }; // 든 동안에는 늘 던질 쪽을 본다. 계단을 오르내리거나 뒤로 걸을 때도 같다
+  const offOf = f => { const a = clamp(.35 + f.el * .75, -.5, 1.35), b = clamp(f.el * .5 - .25, -.7, .6); return lerp2([13.8 * Math.cos(a), -13.8 * Math.sin(a)], [12.5 * Math.cos(b), -12.5 * Math.sin(b)], f.u); }; // 손을 떠나는 순간의 오른손(어깨에서)
+  function hand() { const p = G.p, h = offOf(N().f || { el: .35, w: .5, u: 0 }), y = p.y - 23 + h[1] + p.crouch * 6, x = p.x + p.face * Math.max(4, h[0] - 1); for (let i = 0; i <= 10; i += 2) if (solid(p.x + p.face * (i + 2), y)) return [p.x, y]; return [x, y]; } // 손을 떠나는 자리. 벽에 붙어 있으면 몸 쪽으로 당긴다
+  function speed(x, y) { // 방향은 커서 쪽, 세기는 커서까지의 거리
+    if (x === undefined) [x, y] = hand(); const dx = mouse.x / ZOOM + G.cam - x, dy = mouse.y / ZOOM + G.camY - y, d = Math.hypot(dx, dy) || 1, v = clamp(VMIN + d * 1.35, VMIN, VMAX), face = G.p.face; let a = Math.atan2(dy, Math.max(4, dx * face)); a = clamp(a, -1.45, 1.1); return [Math.cos(a) * v * face, Math.sin(a) * v];
   }
   const DT = 1 / 120;
   // 계단. o.st: { s: 계단, n: 아래층의 번호, leg: 1 아래 절반, 2 위 절반 }. 층계의 모양은 그림과 같은 칸 수로 잰다
@@ -130,13 +136,18 @@ const Nade = (() => {
     if (!o.bare) { L(c, '#7b8556', 1, -4.5, 2.5, -2, 1); L(c, '#7b8556', 2.5, -2, 2.5, 1.5, 1); } if (!o.pulled) { R(c, '#d6d1a4', 1.5, -4, 1, .5); R(c, '#d6d1a4', 1, -3.5, .5, 1); R(c, '#d6d1a4', 2.5, -3.5, .5, 1); R(c, '#d6d1a4', 1.5, -2.5, 1, .5); } c.restore();
   }
   // ---------- 자세. 어깨에서 잰 두 손의 자리 [오른손, 왼손, 몸의 기울기, 내디딘 정도]. Gear.man이 부른다 ----------
-  const HOLD_ = [[7, 7], [9, 6], .6, 0], PULLED = [[6, 5], [13, 1.5], 0, 0], COCKED = [[-6, -5], [12.5, -4.5], -2.4, -.5], TOP = [[1, -12.5], [11, 0], 1, .5], OFF = [[11, -9], [6, 6], 3.6, 1], DOWN = [[10, 6], [3, 8], 4.6, 1];
+  const HOLD_ = [[7, 7], [9, 6], .6, 0], PULLED = [[6, 5], [13, 1.5], 0, 0];
   // 꺼내기 [진행 0~1, 자세]: 총을 등 뒤로 넘기고, 오른손이 허리 파우치로 내려가 덮개를 젖히고, 수류탄을 뽑아 올리면 왼손이 와서 받친다
   const PICK = [[0, [[4, 5], [11, 4], .6, 0]], [.16, [[-1, 3], [8, 2], -.6, 0]], [.28, [[-3, 4], [7, 6], -.4, 0]], [.44, [[2.5, 9], [6, 8], 1.8, 0]], [.52, [[3.5, 7], [6.5, 8.5], 1.6, 0]], [.6, [[2.5, 9.5], [7, 8.5], 2, 0]], [.78, [[7, 3.5], [8, 8.5], .6, 0]], [1, HOLD_]], GRIP = .6, SLING = .28;
   const pick = u => { for (let i = 1; i < PICK.length; i++) if (u <= PICK[i][0]) { const [a, A] = PICK[i - 1], [b, B] = PICK[i]; return mix(A, B, ease(clamp((u - a) / (b - a), 0, 1))); } return HOLD_; };
-  const mix = (a, b, u) => [0, 1, 2, 3].map(i => i < 2 ? lerp2(a[i], b[i], u) : a[i] + (b[i] - a[i]) * u);
-  function pose() { const q = N(); return out() ? { k: 'nade', s: q.s, t: q.t, pulled: q.pin, bare: q.cook > 0, n: q.n, u: q.u, moving: q.s === 'draw' || q.s === 'stow', gone: q.s === 'done' || (q.s === 'draw' || q.s === 'stow') && q.u < GRIP, lid: (q.s === 'draw' || q.s === 'stow') ? clamp(1 - Math.abs(q.u - .58) / .12, 0, 1) : 0, sling: q.s === 'draw' || q.s === 'stow' ? clamp(q.u / SLING, 0, 1) : 1, gun: cur().type } : null; }
-  function stand(w) { const t = w.t; if (w.moving) return pick(w.u); if (w.s === 'pull') return t < PULL ? mix(HOLD_, PULLED, ease(t / PULL) ** 2) : mix(PULLED, COCKED, ease(clamp((t - PULL) / (COCK - PULL), 0, 1))); if (w.s === 'cock') return COCKED; if (w.s === 'throw') return t < LET * .55 ? mix(COCKED, TOP, ease(t / (LET * .55))) : mix(TOP, OFF, (t - LET * .55) / (LET * .45)); if (w.s === 'done') return t < LET + .24 ? mix(OFF, DOWN, ease(clamp((t - LET) / .24, 0, 1))) : DOWN; return HOLD_; }
+  // 각도와 세기로 만드는 자세. 높이 던질수록 몸을 젖히고 왼손이 하늘을 가리키며, 세게 던질수록 팔을 더 뒤로 빼고 발을 벌린다
+  const cocked = f => { const up = Math.max(0, f.el), dn = Math.max(0, -f.el), a = clamp(f.el * .85 + .1, -.7, 1.3); return mix([[-5.5 - 3 * f.w, -5 + 5 * up - 4 * dn], [13 * Math.cos(a), -13 * Math.sin(a)], .4 - 2.6 * f.w - 2.6 * up + 2.4 * dn, .1 + .4 * f.w], [[-10, 7.5], [9.5, 3 - 3 * up + 2 * dn], 2.6 + dn - up * 1.5, .5], f.u); };
+  const topOf = f => mix([[.5 - 2 * Math.max(0, f.el), -12.8], [10 - 2 * Math.max(0, f.el), 0], 1 - 1.5 * Math.max(0, f.el), .5], [[0, 12.8], [7, 5], 2.8, .55], f.u), offPose = f => mix([null, [6, 6], 2.4 + 2.2 * f.w - 2.2 * Math.max(0, f.el) + 1.4 * Math.max(0, -f.el), .5 + .5 * f.w], [null, [3, 8], 2.2, .6], f.u, offOf(f));
+  const downOf = f => mix([[10 - 3 * Math.max(0, f.el), 6 - 5 * Math.max(0, f.el)], [3, 8], 2.8 + 2.4 * f.w - 1.6 * Math.max(0, f.el), .5 + .5 * f.w], [[11, -5], [2, 8], 1.6, .5], f.u);
+  const mix = (a, b, u, h) => [0, 1, 2, 3].map(i => !i && h ? h : i < 2 ? lerp2(a[i], b[i], u) : a[i] + (b[i] - a[i]) * u);
+  function pose() { const q = N(); return out() ? { k: 'nade', f: q.f, look: q.f.el * ({ pull: q.pin ? 1 : .5, cock: 1, throw: 1, hold: .5 }[q.s] || 0), turn: q.turn / TURN, s: q.s, t: q.t, pulled: q.pin, bare: q.cook > 0, n: q.n, u: q.u, moving: q.s === 'draw' || q.s === 'stow', gone: q.s === 'done' || (q.s === 'draw' || q.s === 'stow') && q.u < GRIP, lid: (q.s === 'draw' || q.s === 'stow') ? clamp(1 - Math.abs(q.u - .58) / .12, 0, 1) : 0, sling: q.s === 'draw' || q.s === 'stow' ? clamp(q.u / SLING, 0, 1) : 1, gun: cur().type } : null; }
+  function stand(w) { const s = stand1(w); return w.turn > 0 && !w.moving ? mix(s, [[2, -3], [6, 1], .2, 0], Math.sin(Math.min(1, w.turn) * Math.PI / 2)) : s; } // 돌아설 때는 팔을 몸에 붙였다가 다시 편다
+  function stand1(w) { const t = w.t, COCKED = cocked(w.f), TOP = topOf(w.f), OFF = offPose(w.f), DOWN = downOf(w.f); if (w.moving) return pick(w.u); if (w.s === 'pull') return t < PULL ? mix(HOLD_, PULLED, ease(t / PULL) ** 2) : mix(PULLED, COCKED, ease(clamp((t - PULL) / (COCK - PULL), 0, 1))); if (w.s === 'cock') return COCKED; if (w.s === 'throw') return t < LET * .55 ? mix(COCKED, TOP, ease(t / (LET * .55))) : mix(TOP, OFF, (t - LET * .55) / (LET * .45)); if (w.s === 'done') return t < LET + .24 ? mix(OFF, DOWN, ease(clamp((t - LET) / .24, 0, 1))) : DOWN; return HOLD_; }
   // ---------- 화면 ----------
   const PUFF = []; const puff = (k, s) => PUFF[k * 3 + s] || (PUFF[k * 3 + s] = (() => { const c = mk(24, 24), C = ['#8d8a84', '#6c6964', '#a8a49b'][s]; for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const d = Math.hypot(x - 11.5, y - 11.5) + hash(k * 7 + Math.floor(Math.atan2(y - 11.5, x - 11.5) * 2.2)) * 3.4; if (d < 11) { c.globalAlpha = .75 * Math.min(1, (11.5 - d) / 5); c.fillStyle = y < 9 && d < 9 ? '#bdb9b0' : C; c.fillRect(x, y, 1, 1); } } return c.canvas; })());
   function world(c, vis) { const q = N(); if (!q) return; for (const o of q.live) if (vis(o.x)) small(c, hq(o.x), hq(o.y - .5), o.r, { bare: true, pulled: true }); for (const d of q.dust) if (vis(d.x) && d.t > 0) { const s = d.s * (.45 + 1.25 * (1 - Math.exp(-d.t * 7)) + d.t * .25); c.globalAlpha = clamp((d.life - d.t) / d.life, 0, 1) * .8; c.drawImage(puff(d.k, d.c), d.x - s / 2, d.y - s / 2, s, s); } c.globalAlpha = 1; }
@@ -155,5 +166,5 @@ const Nade = (() => {
     if (q.cook) { const k = clamp(1 - q.cook / FUSE, 0, 1); R(c, '#0b0d12', 440, PY + 40, 184, 7); R(c, k < .35 ? '#ff5a4d' : '#ffb26b', 441, PY + 41, 182 * k, 5); T(c, `${Math.max(0, FUSE - q.cook).toFixed(1)}초`, 624, PY + 35, '#ffcf6b', 9, 'right'); }
     T(c, q.s === 'hold' ? '좌클릭 누르기: 핀 뽑기   G 집어넣기' : q.cook ? '놓으면 던진다' : q.s === 'cock' || q.s === 'pull' ? '놓으면 던진다   R 레버 날리기(쿠킹)' : '', 440, PY + 58, '#8790a3', 9);
   }
-  return { give, fill, short, out, armed, left, key, tick, live, pose, stand, small, pic, world, arc, badge, hud, away, letGo, burstAt, path, speed, FUSE, get now() { return N(); } };
+  return { give, fill, short, out, armed, left, key, tick, live, pose, stand, small, pic, world, arc, badge, hud, away, faceTo, letGo, burstAt, path, speed, FUSE, get now() { return N(); } };
 })();

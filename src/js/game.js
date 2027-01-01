@@ -274,8 +274,8 @@ function autoAim(dt) { // 우클릭을 누르고 있을 때만 적을 조준한�
     if (br && facing(br, mx) && clearTo(br.x - Math.sign(br.x - p.x) * 8, br.y - 11)) best = { barrel: br, x: br.x, y: br.y }; else { for (const t of [...(G.z.length ? G.z : G.b.targets), ...G.folk.filter(f => f.state === 'stab')]) if (ok(t) && (!resting(t) || lieOver(t, mx, my))) { const s = score(t); if (s < bs) { bs = s; best = t; } } for (const f of G.folk) if ((!first || f.state === 'stab') && Math.abs(mx - f.x) < (f === p.tgt ? 15 : 10) && my > f.y - (f === p.tgt ? 80 : 48) && my < f.y + 6 && ok(f) && Math.abs(f.x - mx) < (best ? Math.abs(best.x - mx) : 99)) best = f; } // 사람은 커서를 몸 위에 올렸을 때만 겨눈다
     p.tgt = best;
   }
-  const a = p.tgt && !hand ? aimPoint(p.tgt, partOf()) : { x: mx, y: my }; p.ax = a.x; p.ay = a.y;
-  const dir = moveDir(), face = (p.sprint || p.stair && !aiming() && !(p.point > 0)) && dir ? dir : Math.abs(a.x - p.x) < 4 ? p.face : a.x >= p.x ? 1 : -1;
+  const nade = Nade.out(), a = p.tgt && !hand && !nade ? aimPoint(p.tgt, partOf()) : { x: mx, y: my }; p.ax = a.x; p.ay = a.y;
+  const dir = moveDir(), face = nade && !p.sprint ? Nade.faceTo(mx) : (p.sprint || p.stair && !aiming() && !(p.point > 0)) && dir ? dir : Math.abs(a.x - p.x) < 4 ? p.face : a.x >= p.x ? 1 : -1;
   if (face !== p.face) { p.face = face; p.aim = Math.PI - p.aim; }
   let want = Math.atan2(a.y - sy, a.x - p.x); if (p.point > 0 && !on && !p.sprint) { const w = clamp(Math.atan2(Math.min(a.y, G.camY + VH) - hipY(), Math.max(24, Math.abs(a.x - p.x))), -.8, .6); want = face > 0 ? w : Math.PI - w; } else if (p.sprint || !on) want = face > 0 ? 0 : Math.PI; const d = Math.atan2(Math.sin(want - p.aim), Math.cos(want - p.aim)); p.aim += d * Math.min(1, dt * (p.focus > .5 ? 22 : 16));
 }

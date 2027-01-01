@@ -263,7 +263,7 @@ function aimPoint(t, k) { // 부위별 조준점
 }
 function clearTo(x, y) { const p = G.p, oy = p.y - 23 + p.crouch * 6, n = Math.ceil(Math.hypot(x - p.x, y - oy) / 6); for (let i = 1; i < n; i++) if (solid(p.x + (x - p.x) * i / n, oy + (y - oy) * i / n)) return false; return true; }
 function autoAim(dt) { // 우클릭을 누르고 있을 때만 적을 조준한다. 설정에서 자동 조준을 끄면(Setup.auto) 커서가 있는 곳을 그대로 겨눈다. 놓으면 커서가 있는 쪽을 보고 대기 자세를 취한다
-  const p = G.p, mx = mouse.x / ZOOM + G.cam, my = mouse.y / ZOOM + G.camY, sy = p.y - 23 + p.crouch * 6, ok = t => { const a = aimPoint(t, 1), d = Math.abs(t.x - p.x); return spotted(t) && facing(t, mx) && d < REACH[cur().fam] + Day.reach() && t.x > G.cam - 6 && t.x < G.cam + VIEW + 6 && (clearTo(a.x, a.y) || (t.kind && !t.crawl && clearTo(aimPoint(t, 0).x, aimPoint(t, 0).y))); };
+  const p = G.p, mx = mouse.x / ZOOM + G.cam, my = mouse.y / ZOOM + G.camY, sy = p.y - 23 + p.crouch * 6, ok = t => { const a = aimPoint(t, 1), d = Math.abs(t.x - p.x); return spotted(t) && facing(t, mx) && d < REACH[cur().fam] + Day.reach() + cur().fx.long && t.x > G.cam - 6 && t.x < G.cam + VIEW + 6 && (clearTo(a.x, a.y) || (t.kind && !t.crawl && clearTo(aimPoint(t, 0).x, aimPoint(t, 0).y))); };
   const on = aiming(), alive = t => t.folk ? G.folk.includes(t) : t.kind ? G.z.includes(t) : t.barrel ? G.b.barrels.includes(t.barrel) : true;
   const foe = z => !z.bound && !resting(z) && offCursor(z, mx, my) < 60 && ok(z), first = on && !!G.folk.length && G.z.some(foe), hand = !Setup.auto; // first: 커서 가까이에 겨눌 수 있는 좀비가 있으면 사람보다 좀비가 먼저다(묶인 좀비와 누운 좀비는 빼고)
   if (!on) p.tgt = null; else if (hand) { const br = G.b.barrels.find(b => underCursor({ x: b.x, y: b.y, barrel: b }, mx, my)); p.tgt = br ? { barrel: br, x: br.x, y: br.y } : [...G.z, ...G.b.targets, ...G.folk].filter(t => underCursor(t, mx, my) && ok(t)).sort((a, b) => Math.abs(a.x - mx) - Math.abs(b.x - mx))[0] || null; } // 커서 밑에 있는 것. 겨누는 곳은 바꾸지 않고 명중률과 감염 표시에만 쓴다
@@ -350,7 +350,7 @@ function press(code) {
   if (code === 'KeyV') { if (!G.raid || !Raid.tapV()) Gear.out() ? Gear.swing() : shove(); return; }
   if (Gear.out() && (HAND[code] || code === 'KeyQ' || code === 'Space')) { if (code === 'KeyF' && target()) return take(target()); return say('3을 눌러 총을 다시 든다'); }
   if (code === 'Space') { stance(); return; }
-  if (code === 'KeyL') return toggleLamp();
+  if (code === 'KeyL') return toggleLamp(); if (code === 'KeyX') { zoomLever(g); return; }
   if (code === 'CapsLock') { game.ready = 1 - game.ready; store.set('ready', game.ready); G.readied = true; Snd.cloth(); say(READY[game.ready].full); return; }
   if (code === 'KeyF') { if (G.raid && Raid.useSack()) return; const it = target(); if (it) return take(it); if (G.raid && Raid.beg()) return; }
   if (code === 'KeyR') { G.rT = 0; if (g.isTube) return; }
@@ -432,7 +432,7 @@ function step(dt) {
   G.b.cps.forEach((c, i) => { if (!c.on && p.x > c.x - 12) checkpoint(i); });
   if (G.st.id === 'range') lessons(); hold(dt);
   if (G.st.id !== 'range' && !G.def && (G.b.heli ? G.heli >= 1 && Math.abs(p.x - G.b.exit) < 26 && p.y > 200 : p.x > G.b.exit && (!G.b.goal || p.y === G.b.goal))) clearStage();
-  const tx = clamp(p.x - VIEW / 2 + (mouse.x / ZOOM - VIEW / 2) * (.46 + p.focus * .25), 0, G.W - VIEW); G.cam += (tx - G.cam) * Math.min(1, dt * 6); G.camY += (camYTo() - G.camY) * Math.min(1, dt * 5);
+  const tx = clamp(p.x - VIEW / 2 + (mouse.x / ZOOM - VIEW / 2) * (.46 + p.focus * (zoomed(cur()) ? .36 : .25)), 0, G.W - VIEW); G.cam += (tx - G.cam) * Math.min(1, dt * 6); G.camY += (camYTo() - G.camY) * Math.min(1, dt * 5);
 }
 function zombie(z, dt) {
   if (Grab.pull(z, dt)) return move(z, dt);
@@ -560,6 +560,7 @@ function drawHud() {
   }
   if (g.d.belt && !g.act && !g.peek) T(c, g.jam ? '노리쇠 걸림' : g.locked ? '노리쇠 후퇴' : g.gas ? '' : '노리쇠 전진', 419, PY + 42, g.jam ? '#ff8b7a' : g.locked ? '#8fe0a0' : '#ffb26b', 9, 'right'); // 오픈볼트: 뒤에 걸려 있어야 쏠 수 있다
   if (g.d.modes.length > 1) T(c, `B ${MODE_NAME[g.mode]}`, 420, PY + 17, g.mode === 'safe' ? '#6fd08c' : g.mode === 'auto' ? '#ff6a5a' : '#ffb26b', 11, 'right');
+  if (hasZoom(g) && !g.checking) T(c, `X ${g.pow === 1 ? 1 : 4}배`, 419, PY + 52, '#bfe6ff', 9, 'right');
   T(c, `Space ${g.stance.name}`, 231, PY + 16, g.alt ? '#ffcf6b' : '#cfd6e2', 9);
   if (g.seal > 0 && !g.checking && !(g.fam === 'pistol' && (g.peek || v.hand))) T(c, `E 완전 폐쇄 ${g.seal}발`, 419, PY + 62, '#8fe0a0', 9, 'right'); // 폐쇄를 확인한 효과가 남은 발수
   if (hasLaser(g) && !g.checking) T(c, `L ${{ light: '조명', beam: '레이저', both: '조명+레이저' }[g.mods.laser]} ${RAIL.on ? '켬' : '끔'}`, 231, PY + 62, RAIL.on ? '#bfe6ff' : '#6b7385', 9);
@@ -611,7 +612,7 @@ function buttons() { if (game.mode === 'ride') return [];
   if (game.mode === 'clear') return col([G.i > 0 && STAGES[G.i + 1] && !STAGES[G.i + 1].arena && { t: '다음 스테이지', fn: () => startStage(G.i + 1) }, { t: '메인 화면으로', fn: () => go('title') }], 225, 268);
   return [];
 }
-const KEYS = [['A D / S / W', '이동 / 앉기 / 계단: W 위로, S 아래로'], ['Shift', '달리기'], ['우클릭 누르기', '조준: 가슴, 올리면 머리, 내리면 다리'], ['좌클릭', '조준 중 발사. 연달아 쏘면 명중률 하락'], ['Caps Lock', '대기 자세: 로우 레디 / 하이 레디'], ['R', '탄창 빼기, 끼우기 / 산탄 / M10 실린더 열기'], ['F 다음 R', '전술 재장전: 총과 왼손의 탄창 교환'], ['R 길게', '잔탄 확인, 놓으면 자동으로 끼우기'], ['R 빠르게 두 번', '긴급: 탄창을 바로 버리기'], ['Q 짧게', '장전, 펌프질, M10 닫기 / MP5 두 번: 고정'], ['Q 길게', '약실 확인'], ['휠', '파우치에서 탄창 고르기'], ['F1 / F2 / F3', '명령할 동료: 전체 / 레드팀 / 블루팀'], ['휠 클릭', '동료에게 명령: 휠이나 커서로 고르고 클릭'], ['F', '탄창 꺼내기 / 줍기 / 동료에게서 탄창 받기'], ['C', '탄창 쳐서 고장 해결, 예방'], ['E', '노리쇠 전진: 고장 예방 / M10 길게: 코킹'], ['G', 'M10: 열린 실린더에 낱탄 넣기 (R과 같다)'], ['B', '안전 / 단발 / 연발, M10 더블 / 싱글액션'], ['Space', '자세 바꾸기: 조준 자세 / 장전 자세'], ['L', '총에 단 조명, 레이저 켜고 끄기'], ['V', '밀어내기, 붙잡은 좀비 떼어 내기, 문, 제압'], ['T / Z / V 두 번', '살피기, 대피 / 포박, 풀기 / 멈추라고 명령'], ['1 2 / 3', '권총, 장총 / 특수 장비(수색 섬멸)'], ['H / M / F11 / Esc', '도움말 / 소리 / 전체 화면 / 멈춤, 설정']];
+const KEYS = [['A D / S / W', '이동 / 앉기 / 계단: W 위로, S 아래로'], ['Shift', '달리기'], ['우클릭 누르기', '조준: 가슴, 올리면 머리, 내리면 다리'], ['좌클릭', '조준 중 발사. 연달아 쏘면 명중률 하락'], ['Caps Lock', '대기 자세: 로우 레디 / 하이 레디'], ['R', '탄창 빼기, 끼우기 / 산탄 / M10 실린더 열기'], ['F 다음 R', '전술 재장전: 총과 왼손의 탄창 교환'], ['R 길게', '잔탄 확인, 놓으면 자동으로 끼우기'], ['R 빠르게 두 번', '긴급: 탄창을 바로 버리기'], ['Q 짧게', '장전, 펌프질, M10 닫기 / MP5 두 번: 고정'], ['Q 길게', '약실 확인'], ['휠', '파우치에서 탄창 고르기'], ['F1 / F2 / F3', '명령할 동료: 전체 / 레드팀 / 블루팀'], ['휠 클릭', '동료에게 명령: 휠이나 커서로 고르고 클릭'], ['F', '탄창 꺼내기 / 줍기 / 동료에게서 탄창 받기'], ['C', '탄창 쳐서 고장 해결, 예방'], ['E', '노리쇠 전진: 고장 예방 / M10 길게: 코킹'], ['G', 'M10: 열린 실린더에 낱탄 넣기 (R과 같다)'], ['B', '안전 / 단발 / 연발, M10 더블 / 싱글액션'], ['Space', '자세 바꾸기: 조준 자세 / 장전 자세'], ['L / X', '조명, 레이저 켜고 끄기 / Specter DR 1배, 4배'], ['V', '밀어내기, 붙잡은 좀비 떼어 내기, 문, 제압'], ['T / Z / V 두 번', '살피기, 대피 / 포박, 풀기 / 멈추라고 명령'], ['1 2 / 3', '권총, 장총 / 특수 장비(수색 섬멸)'], ['H / M / F11 / Esc', '도움말 / 소리 / 전체 화면 / 멈춤, 설정']];
 const deadTitle = c => T(c, G.def && G.def.lost ? '격리 거점이 무너졌다' : meVic() && meVic().ill ? '감염으로 사망' : '사망', 320, G.def ? 56 : 66, '#ff8b7a', 24, 'center'); // 쓰러지는 순간부터 뜨고, 단추는 연출 뒤에 나온다
 function drawMenu() {
   const c = cx, m = game.mode;

@@ -103,10 +103,11 @@ const EXPS = { id: 'exps', name: 'EOTech EXPS3', price: 190, fx: { fall: .62 } }
 const AR15 = ['rifle', 'mcx', 'ks12']; // PRS GEN3를 달 수 있는 총: AR-15 계열과, AR의 스톡튜브를 쓰는 KS-12
 const newPart = (type, m) => m && m.stock === 'prs' && !AR15.includes(type) ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
 const modOf = (type, slot, id) => MODS[type][slot].find(q => q.id === id), modKey = m => MSLOT.map(s => m && m[s] || '').join();
-const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1 };
+const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1, long: 0 };
 const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다
-function modFit(type, mods) { // 파츠를 모두 반영한 총의 제원 d와 효과 fx
-  const d = { ...GUNS[type] }, fx = { ...MODFX }; for (const s of MSLOT) { const q = mods[s] && (s !== 'laser' || RAIL.on) && modOf(type, s, mods[s]); if (q) for (const k in q.fx) if (k === 'cap' || k === 'maxMags' || k === 'pen' || k === 'keep') d[k] = q.fx[k]; else if (MODFX[k]) fx[k] *= q.fx[k]; else fx[k] = Math.max(fx[k], q.fx[k]); }
+function modFit(type, mods, pow) { // pow: 배율을 바꾸는 조준경의 지금 배율. 1이면 fx 대신 fx1을 쓴다
+   // 파츠를 모두 반영한 총의 제원 d와 효과 fx
+  const d = { ...GUNS[type] }, fx = { ...MODFX }; for (const s of MSLOT) { const q = mods[s] && (s !== 'laser' || RAIL.on) && modOf(type, s, mods[s]); const qx = q && (pow === 1 && q.fx1 || q.fx); if (q) for (const k in qx) if (k === 'cap' || k === 'maxMags' || k === 'pen' || k === 'keep') d[k] = qx[k]; else if (MODFX[k]) fx[k] *= qx[k]; else fx[k] = Math.max(fx[k], qx[k]); }
   d.dmg *= fx.dmg; d.feed *= fx.jam; d.dbl *= fx.jam; d.skip *= fx.jam; if (fx.quiet) d.stove *= 1.2; d.seat *= type === 'shotgun' ? 1 : fx.seat; return { d, fx };
 }
 function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값). 새 탄창에 들어가지 않는 탄은 다른 탄창으로 옮겨 담는다
@@ -114,8 +115,8 @@ function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값)
   if (g.isTube) { g.tube = cut(g.tube); v.loose += over; } else { if (g.mag) g.mag.n = cut(g.mag.n); v.mags = v.mags.map(cut); while (v.mags.length > g.d.maxMags) over += v.mags.pop(); g.absorb(over); g.best(); }
 }
 function modText(q) { // 상점에 적는 효과
-  const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가');
-  if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); return o.join(', ');
+  const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가'); if (f.long) o.push(`조준 거리 +${Math.round(f.long / 22)}m`);
+  if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); return (q.fx1 ? '4배: ' : '') + o.join(', ') + (q.fx1 ? ' / X로 1배 전환' : '');
 }
 
 // ---------- 손에 든 크기의 파츠. 원점은 손잡이 ----------
@@ -480,5 +481,5 @@ for (const t in MODS) { const S = MODS[t]; S.barrel = S.barrel || []; S.base = S
 for (const t in MODS) { const S = MODS[t]; S.guard = S.guard || []; S.base.guard = S.base.guard || '기본 핸드가드'; if (!S.guard.length) S.none.guard = S.none.guard || '이 총의 핸드가드는 바꾸지 않는다'; } // 핸드가드를 바꾸는 총은 아직 M4A1뿐이다
 const EBRTINT = 'rgba(8,9,13,.24)'; // Mk.14은 사진처럼 다른 소총보다 검다
 const BIGCACHE = {}, bigDraw = (c, k, fn) => { const x0 = k.endsWith('stockprs') || /^(m45grip|mk14stock)/.test(k) ? 40 : 10; /* x0: 원점 왼쪽의 여백. PRS GEN3는 길어 더 넓게 잡는다 */ if (!BIGCACHE[k]) { const q = mk(342 + x0, 148, true); q.translate(x0, 34); fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } blit(c, BIGCACHE[k], -x0, -34); };
-const bigMod = (c, g, slot) => { const id = g.mods[slot], fn = MODBIG[g.type][slot + (id ? '.' + id : '')]; if (fn) bigDraw(c, g.type + slot + id, fn); };
+const bigMod = (c, g, slot) => { const id = g.mods[slot], fn = MODBIG[g.type][slot + (id ? '.' + id : '')]; if (!fn) return; elLev = id === 'elcan' ? leverOf(g) : 0; bigDraw(c, g.type + slot + id + (elLev ? elLev.toFixed(1) : ''), fn); elLev = 0; };
 const foreDrop = g => g.mods.fore === 'vert' ? 11 : g.mods.fore === 'ang' ? 5 : 0; // 전방 손잡이를 쥐면 왼손이 이만큼 내려간다

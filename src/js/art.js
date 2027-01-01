@@ -402,6 +402,7 @@ function leftHand(o, at, sx, sy, hy) {
     }
     case 'seal': if (o.gun === 'rifle' || o.semi) break; return { p: sealAt(o.model || o.gun, o.actK, at, o.gun === 'pistol' ? at(1, 3) : at(12, o.low || 1)).p, quick: true }; // 왼손으로 슬라이드 뒤나 튜브를 친다
     case 'slap': return { behind: o.actK < SLAP.hit + .15, quick: true, p: slapAt(o.actK, at, at(10.5, .5)).p };
+    case 'zoom': { const q = o.actK, hi = at(3.5, -9), v = clamp01((q - .31) / .43); return { quick: true, p: q < .16 ? lerp2(holdP, hi, ease(q / .16)) : q < .31 ? lerp2(hi, at(2, -5), ease((q - .16) / .15)) : q < .74 ? lerp2(at(2, -5), at(4.5, -5), ease(v)) : lerp2(at(4.5, -5), holdP, ease((q - .74) / .26)) }; } // 조준경 위로 넘어와 배율 레버를 민다
     case 'notch': return { behind: true, quick: true, p: at(7.9, -5 - ease(Math.min(1, o.actK * 2)) * 1.3) }; // 장전 손잡이를 위로 돌려 홈에 건다
     case 'drop': return { p: [well[0], well[1] - 1] };
     case 'tap': return { p: lerp2([well[0] - .5, well[1] + 5], well, Math.sin(k * 3.14)), quick: true };

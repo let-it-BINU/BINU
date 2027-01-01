@@ -70,7 +70,7 @@ class Gun {
     this.inv = { mags: o.mags || [], hand: null, sel: 0 }; if (this.boxed) this.absorb(o.loose || 0); else this.inv.loose = o.loose || 0; // loose: 산탄총의 산탄과 리볼버의 낱탄. 탄창을 쓰는 총에는 낱탄이 없고, 예전 저장에 남은 낱탄은 탄창으로 바꿔 담는다
     this.on = () => {}; this.rnd = Math.random;
   }
-  fit() { const { d, fx } = modFit(this.type, this.mods); this.d = d; this.fx = fx; }
+  fit() { const { d, fx } = modFit(this.type, this.mods, this.pow); this.d = d; this.fx = fx; }
   get fam() { return GUNS[this.type].fam || this.type; } // 총의 갈래. 산탄총 두 가지는 탄도, 자세, 산탄을 함께 쓴다
   get kin() { return GUNS[this.type].clip ? this.type : this.fam; } // 탄창의 갈래. 같은 갈래끼리 탄창을 나누어 쓴다
   get isTube() { return this.kin === 'shotgun'; }

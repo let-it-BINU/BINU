@@ -1,17 +1,17 @@
 // 무기 슬롯: 1번은 권총, 2번은 장총. G.guns는 몸에 지닌 총(슬롯 순서), G.stash는 보관함에 둔 총이다.
 // 새 무기를 넣으려면 guns.js의 GUNS에 제원(slot, ammo, fam), mods.js의 MOUNT에 부착물이 붙는 자리와 MODS에 base(기존 부착물은 저절로 따라온다), art.js에 그림(gunPic, drawGunBig), 여기 ARMS에 상점 정보를 더한다. 그러면 슬롯, 사격장, 상점에 저절로 나온다
 const SLOTS = [{ name: '권총', kind: 'side' }, { name: '장총', kind: 'long' }];
-const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄
-  pistol: { desc: '처음부터 지닌 권총', price: 150, was: 4900, sold: '41만', star: 4.7, n: 15, loose: 15 },
+const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산탄총과 리볼버만)
+  pistol: { desc: '처음부터 지닌 권총', price: 150, was: 4900, sold: '41만', star: 4.7, n: 15 },
   m10: { desc: '리볼버. 고장은 불발뿐', price: 120, was: 3900, sold: '7,302', star: 4.8, n: 6, loose: 12 },
   shotgun: { desc: '펌프. 산탄 12발 포함', price: 320, was: 9900, sold: '3.3만', star: 4.8, n: 6, loose: 6 },
   m1014: { desc: '반자동. 산탄 12발 포함', price: 560, was: 18900, sold: '8,140', star: 4.9, n: 6, loose: 6 },
-  mp5: { desc: '자동. 탄은 글록과 공용', price: 480, was: 14900, sold: '2.6만', star: 4.9, n: 30, loose: 0 },
-  rifle: { desc: '자동. 30발 탄창 2개', price: 600, was: 15900, sold: '1.2만', star: 4.9, n: 30, loose: 0 },
-  mcx: { desc: '정확하고 고장이 적다', price: 900, was: 32900, sold: '3,417', star: 5, n: 30, loose: 0 },
-  mk14: { desc: '강하고 반동이 크다', price: 1000, was: 36900, sold: '2,108', star: 4.9, n: 20, loose: 0 },
-  ak74: { desc: '자동. 반동이 작다', price: 650, was: 17900, sold: '7,474', star: 4.9, n: 30, loose: 0 },
-  m249: { desc: '경기관총. 탄띠 급탄', price: 1500, was: 54900, sold: '1,249', star: 4.8, n: 200, loose: 0 }
+  mp5: { desc: '자동. 탄은 글록과 공용', price: 480, was: 14900, sold: '2.6만', star: 4.9, n: 30 },
+  rifle: { desc: '자동. 30발 탄창 2개', price: 600, was: 15900, sold: '1.2만', star: 4.9, n: 30 },
+  mcx: { desc: '정확하고 고장이 적다', price: 900, was: 32900, sold: '3,417', star: 5, n: 30 },
+  mk14: { desc: '강하고 반동이 크다', price: 1000, was: 36900, sold: '2,108', star: 4.9, n: 20 },
+  ak74: { desc: '자동. 반동이 작다', price: 650, was: 17900, sold: '7,474', star: 4.9, n: 30 },
+  m249: { desc: '경기관총. 탄띠 급탄', price: 1500, was: 54900, sold: '1,249', star: 4.8, n: 200 }
 };
 const AMMOS = { '9mm': '9mm', '.38': '.38', '12ga': '산탄', '5.56': '5.56mm', '7.62': '7.62mm', '5.45': '5.45mm' }; // 구경의 이름
 const CLASSES = { ar: '소총', smg: '기관단총', sg: '산탄총', dmr: '지정사수소총', lmg: '경기관총', hand: '권총', rev: '리볼버' }; // 총의 분류. 총마다 GUNS의 cls에 적는다. 이 차례대로 단추가 놓인다
@@ -26,8 +26,8 @@ function drawCls(c, b, on) { // 분류 단추. 아래의 노란 줄은 펼친 �
 const fits = (t, s) => !!SLOTS[s] && GUNS[t].slot === SLOTS[s].kind, inSlot = s => G.guns.find(g => g.slot === s), owned = () => [...G.guns, ...G.stash];
 const gunOf = t => owned().find(g => g.type === t), ammoFor = t => owned().find(g => g.fam === t) || (t === 'rifle' ? owned().find(g => g.fam === 'm249') : undefined); // ammoFor: 그 탄약을 쓰는 총. 보관함의 총도 찾는다
 const magGun = t => [cur(), ...G.guns].find(g => g.fam === t) || ammoFor(t); // 같은 탄창을 쓰는 총이 여럿이면 들고 있거나 지닌 총이 먼저 받는다
-function linkAmmo(guns) { // 구경이 같은 총은 낱탄을 함께 쓴다
-  const box = {}; for (const g of guns) { const b = box[g.d.ammo] = box[g.d.ammo] || { n: g.inv.loose }; Object.defineProperty(g.inv, 'loose', { get: () => b.n, set: n => { b.n = n; }, enumerable: true, configurable: true }); }
+function linkAmmo(guns) { // 산탄총끼리는 산탄을 함께 쓴다
+  const box = {}; for (const g of guns) if (g.isTube) { const b = box[g.d.ammo] = box[g.d.ammo] || { n: g.inv.loose }; Object.defineProperty(g.inv, 'loose', { get: () => b.n, set: n => { b.n = n; }, enumerable: true, configurable: true }); }
 }
 function dealGuns(list) { // 시작할 때 총을 슬롯에 나눈다. 슬롯이 없거나 지금은 없는 슬롯을 가리키는 예전 저장은 앞에서부터 빈 자리에 넣고, 남으면 보관함으로 보낸다
   const used = {}; for (const g of list) if (g.slot >= 0) { if (used[g.slot] || !fits(g.type, g.slot)) g.slot = undefined; else used[g.slot] = 1; }
@@ -44,8 +44,8 @@ function equip(g, s) { // 가진 총을 슬롯에 넣는다. 그 자리에 있�
 function unequip(s) { const g = inSlot(s), held = cur(); if (!g || SLOTS[s].kind === 'side') return; held.stow(); held.was = held.slot; g.slot = -1; sortGuns(owned(), held); }
 function freeSlot(t) { const all = SLOTS.map((q, i) => i).filter(i => fits(t, i)), e = all.find(i => !inSlot(i)); return e !== undefined ? e : all.includes(cur().slot) ? cur().slot : all[0]; } // 빈 자리, 없으면 지금 든 총의 자리
 function addGun(t, n, loose = 6, s = freeSlot(t), from) { // from: 바닥에 내려놓았던 총. 그 자리에 있던 총은 보관함으로 가고, 그 총을 돌려준다
-  const g = lampUp(gunFrom(from || (GUNS[t].pellets > 1 ? { type: t, tube: n, loose } : { type: t, mags: [GUNS[t].cap], loose, mag: { n, seated: true } })), G.st), same = owned().find(q => q.d.ammo === g.d.ammo), old = inSlot(s), held = cur();
-  if (same) same.inv.loose += g.inv.loose; g.noJam = G.st.id === 'range'; if (old) { if (old === held) held.stow(); held.was = held.slot; old.slot = -1; } g.slot = s; sortGuns([...owned(), g], held); return old;
+  const g = lampUp(gunFrom(from || (GUNS[t].pellets > 1 ? { type: t, tube: n, loose } : { type: t, mags: [GUNS[t].cap], ...(GUNS[t].rev ? { loose } : {}), mag: { n, seated: true } })), G.st), same = owned().find(q => q.d.ammo === g.d.ammo), old = inSlot(s), held = cur();
+  if (same && g.isTube) same.inv.loose += g.inv.loose; g.noJam = G.st.id === 'range'; if (old) { if (old === held) held.stow(); held.was = held.slot; old.slot = -1; } g.slot = s; sortGuns([...owned(), g], held); return old;
 }
 function dropGun(g) { // 장총을 지닌 채로 다른 장총을 주우면 지니던 총을 내려놓는다
   G.stash.splice(G.stash.indexOf(g), 1); const o = gunSave(g); delete o.slot; if (owned().some(q => q.d.ammo === g.d.ammo)) o.loose = 0; G.items.push({ type: g.type, gun: o, x: G.p.x - G.p.face * 12, y: G.p.y - 16, vx: -G.p.face * 30, vy: -60, age: 0 });
@@ -56,7 +56,7 @@ const backGuns = () => G.guns.filter(g => g !== cur() && GUNS[g.type].slot === '
 const rangeLamp = () => store.get('rangelamp', true) !== false; // 사격장의 총에 조명을 다는가
 function setRangeLamp(on) { store.set('rangelamp', on); for (const g of owned()) if (!g.d.fixed) { g.mods.laser = on ? 'light' : ''; g.fit(); } }
 function rangeGuns() { // 모든 무기를 갖고 시작한다. 지난번에 고른 구성을 기억한다
-  const pick = store.get('range', ['pistol', 'shotgun']); if (!pick[1] && pick[2]) pick[1] = pick[2]; return Object.keys(GUNS).map(t => { const s = pick.indexOf(t), slot = s >= 0 && s < SLOTS.length && fits(t, s) ? s : GUNS[t].slot === 'side' && !pick.some((q, i) => GUNS[q] && fits(q, i) && SLOTS[i].kind === 'side') ? undefined : -1; return { type: t, slot, loose: 90, ...(rangeLamp() ? {} : { mods: { laser: '' } }), ...(GUNS[t].pellets > 1 ? {} : { mags: Array(GUNS[t].maxMags - 1).fill(GUNS[t].cap), mag: null }) }; });
+  const pick = store.get('range', ['pistol', 'shotgun']); if (!pick[1] && pick[2]) pick[1] = pick[2]; return Object.keys(GUNS).map(t => { const s = pick.indexOf(t), slot = s >= 0 && s < SLOTS.length && fits(t, s) ? s : GUNS[t].slot === 'side' && !pick.some((q, i) => GUNS[q] && fits(q, i) && SLOTS[i].kind === 'side') ? undefined : -1; return { type: t, slot, ...(GUNS[t].pellets > 1 || GUNS[t].rev ? { loose: 90 } : {}), ...(rangeLamp() ? {} : { mods: { laser: '' } }), ...(GUNS[t].pellets > 1 ? {} : { mags: Array(GUNS[t].maxMags - 1).fill(GUNS[t].cap), mag: null }) }; });
 }
 function openLoadout() { letGo(); clsNow = ''; cur().stow(); go('loadout'); game.sel = 99; Snd.pick('crate'); }
 function closeLoadout() { store.set('range', SLOTS.map((q, s) => inSlot(s) ? inSlot(s).type : '')); resume(); Snd.raise(cur().type); }

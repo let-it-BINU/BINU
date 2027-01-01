@@ -1,5 +1,5 @@
 // size: 사람이 들었을 때의 크기. 머리가 큰 체형이라 키가 아니라 머리와 상체에 견주어 맞춘다(장총은 머리 높이의 2.5~2.8배)
-// slot: 들어가는 슬롯(side 권총, long 장총) / ammo: 구경. 같으면 낱탄을 함께 쓴다 / fam: 탄도, 자세, 소리의 갈래. 없으면 자기 이름
+// slot: 들어가는 슬롯(side 권총, long 장총) / ammo: 구경. 산탄총끼리는 산탄을 함께 쓴다 / fam: 탄도, 자세, 소리의 갈래. 없으면 자기 이름
 // 총기 작동 로직. 화면이나 소리는 모르고, 일어난 일을 on(이벤트)으로만 알린다.
 // pen: [한 발이 맞힐 수 있는 최대 인원, 몸을 뚫고 나갈 확률] / feed: 급탄 불량, stove: 탄피 걸림, dbl: 이중 급탄, skip: 튜브에서 산탄이 올라오지 않음, dud: 불발. 파츠(mods.js)를 달면 총마다 따로 바뀐다
 const GUNS = {
@@ -60,12 +60,13 @@ class Gun {
     this.jam = null;                        // feed | stove | double
     this.act = null; this.queue = []; this.clk = 0; this.outAt = -9; this.peek = null; this.swapOld = null; // swapOld: 전술 재장전 중 뽑아 든 헌 탄창의 잔탄 / peek: R을 누른 채 잔탄을 보고 있는 탄창
     this.trig = 0; this.checking = false; this.force = null; this.noJam = false; this.seal = 0; this.tight = false; // seal: 폐쇄를 확인한 효과가 남은 발수, tight: 방금 쏜 발에 그 효과가 있었는가
-    this.inv = { mags: o.mags || [], loose: o.loose || 0, hand: null, sel: 0 };
+    this.inv = { mags: o.mags || [], hand: null, sel: 0 }; if (this.boxed) this.absorb(o.loose || 0); else this.inv.loose = o.loose || 0; // loose: 산탄총의 산탄과 리볼버의 낱탄. 탄창을 쓰는 총에는 낱탄이 없고, 예전 저장에 남은 낱탄은 탄창으로 바꿔 담는다
     this.on = () => {}; this.rnd = Math.random;
   }
   fit() { const { d, fx } = modFit(this.type, this.mods); this.d = d; this.fx = fx; }
   get fam() { return GUNS[this.type].fam || this.type; } // 총의 갈래. 산탄총 두 가지는 탄도, 자세, 산탄을 함께 쓴다
   get isTube() { return this.fam === 'shotgun'; }
+  get boxed() { return !this.isTube && !this.d.rev; } // 탄창이나 탄통으로만 탄을 받는 총
   get semi() { return this.isTube && this.d.auto; } // 반자동 산탄총
   get stance() { return STANCE[this.fam][this.alt ? 1 : 0]; }
   // 견착 자세의 산탄총은 약실이 비었거나, 튜브까지 다 쏘고 빈 탄피만 남았으면 약실에 바로 넣는다
@@ -81,8 +82,14 @@ class Gun {
   // 새로 들어온 탄창은 맨 왼쪽 빈 칸 자리에 꽂히고, 고르던 칸은 그대로 따라간다
   addMag(n) { const v = this.inv; v.mags.unshift(n); if (++v.sel >= this.slots) this.best(); }
 
+  // 탄은 탄창째로만 받는다. 파우치가 다 찼으면 탄이 가장 적은 탄창과 바꾼다
+  get room() { return Math.max(0, this.d.maxMags - this.inv.mags.length) + this.inv.mags.filter(n => n < this.d.cap).length; } // 가득 찬 탄창을 몇 개 더 받을 수 있는가
+  put(n) { const m = this.inv.mags; if (m.length < this.d.maxMags) { this.addMag(n); return true; } const i = m.indexOf(Math.min(...m)); if (m[i] >= n) return false; m[i] = n; return true; }
+  supply(k) { let u = 0; while (u < k && this.put(this.d.cap)) u++; if (u && !this.inv.hand) this.best(); return u; } // 가득 찬 탄창 k개. 실제로 받은 수를 돌려준다
+  absorb(n) { const { mags: m } = this.inv, { cap, maxMags } = this.d; for (let i = 0; i < m.length && n > 0; i++) { const k = Math.min(n, Math.max(0, cap - m[i])); m[i] += k; n -= k; } while (n > 0 && m.length < maxMags) { m.push(Math.min(n, cap)); n -= cap; } } // 저장을 옮기거나 탄창 크기가 바뀔 때, 남은 탄을 탄창에 나누어 담는다
+
   // --- 손동작: 한 번에 하나, 다음 동작은 세 개까지 예약 ---
-  // mag: 탄창 빼기, 끼우기 / emer: 바로 버리기 / pouch: 꺼내기, 넣기 / tap: 탄창 치기 / seal: 폐쇄 확인 / rack: 노리쇠 왕복 / fill: 낱탄 / mode: 조정간
+  // mag: 탄창 빼기, 끼우기 / emer: 바로 버리기 / pouch: 꺼내기, 넣기 / tap: 탄창 치기 / seal: 폐쇄 확인 / rack: 노리쇠 왕복 / mode: 조정간
   do(name, env = {}) {
     const v = this.inv, q = this.queue, a = this.act;
     if (name === 'mode') { const m = this.d.modes; if (m.length < 2) return this.on('msg', '글록은 방아쇠 안전장치뿐이라 조작할 것이 없다'); if (this.d.ak && this.slide > .02 && m[(m.indexOf(this.mode) + 1) % m.length] === 'safe') return this.on('msg', '노리쇠가 끝까지 닫혀야 안전 레버를 올릴 수 있다'); this.mode = m[(m.indexOf(this.mode) + 1) % m.length]; this.on('mode'); return; }
@@ -152,12 +159,6 @@ class Gun {
         this.mag.seated = this.mag.tapped = true; this.on('tap');
         if (this.jam === 'feed') { this.jam = null; this.chamber = 'live'; this.cycled = false; this.mot = 'fwd'; this.on('cleared'); }
       }, '탄창 치기');
-    } else if (name === 'fill') {
-      const hand = v.hand;
-      if (!hand) return this.on('msg', '탄창을 손에 들어야 채울 수 있다');
-      if (hand.n >= this.d.cap) return this.on('msg', '탄창이 가득 찼다');
-      if (v.loose <= 0) return this.on('msg', '낱탄이 없다');
-      go('fill', .2, () => { hand.n++; hand.old = false; v.loose--; this.on('fill'); }, '낱탄 채우기');
     }
   }
   get barred() { return !!this.d.ak && this.mode === 'safe'; } // AK의 안전 레버는 장전 손잡이가 지나는 홈을 막는다. 탄창은 그대로 빼고 끼울 수 있다
@@ -289,8 +290,8 @@ class Gun {
     } else {
       if (this.mag && !this.mag.seated) return '탄창이 덜 꽂혔다. C로 쳐 올려라';
       const none = !this.chamber;
-      if (none && this.mag && this.mag.n === 0) return h && h.n ? this.d.ak ? 'R을 빠르게 두 번 눌러 왼손의 새 탄창으로 쳐내라' : 'R로 왼손 탄창과 교환해라' : some ? '탄창이 비었다. R을 빠르게 두 번 눌러 버려라' : v.loose ? 'R로 탄창을 빼고 G로 낱탄을 채워라' : '탄이 없다. 무기를 바꾸거나 V로 밀어내라';
-      if (none && !this.mag) return h ? (h.n ? 'R로 탄창을 끼워라' : some ? v.mags[v.sel] ? 'F로 새 탄창과 바꿔라' : '휠로 탄이 든 탄창을 골라라' : v.loose ? 'G로 낱탄을 채워라' : '탄이 없다. 무기를 바꿔라') : v.mags.length ? 'F로 탄창을 꺼내라' : '예비 탄창이 없다';
+      if (none && this.mag && this.mag.n === 0) return h && h.n ? this.d.ak ? 'R을 빠르게 두 번 눌러 왼손의 새 탄창으로 쳐내라' : 'R로 왼손 탄창과 교환해라' : some ? '탄창이 비었다. R을 빠르게 두 번 눌러 버려라' : '탄이 없다. 무기를 바꾸거나 V로 밀어내라';
+      if (none && !this.mag) return h ? (h.n ? 'R로 탄창을 끼워라' : some ? v.mags[v.sel] ? 'F로 새 탄창과 바꿔라' : '휠로 탄이 든 탄창을 골라라' : '탄이 없다. 무기를 바꿔라') : v.mags.length ? 'F로 탄창을 꺼내라' : '예비 탄창이 없다';
       if (this.locked && this.d.hk) return 'Q를 눌러 장전 손잡이를 내려쳐라'; if (this.locked) return `Q를 짧게 눌러 ${this.type === 'pistol' ? '슬라이드' : '노리쇠'}를 전진시켜라`;
       if (none) return 'Q를 짧게 눌러 약실에 올려라';
     }
@@ -417,10 +418,6 @@ class Belt extends Gun {
     if (name === 'mag' || name === 'emer') {
       if (this.mag) return this.start(name === 'emer' ? 'drop' : v.hand ? 'tac' : 'out'); if (v.hand) return this.start('in'); return this.on('msg', 'F로 탄통을 먼저 꺼내라');
     }
-    if (name === 'fill') {
-      const h = v.hand; if (!h) return this.on('msg', '탄통을 손에 들어야 채울 수 있다'); if (h.n >= this.d.cap) return this.on('msg', '탄통이 가득 찼다'); if (v.loose <= 0) return this.on('msg', '낱탄이 없다');
-      this.act = { name: 'fill', t: 0, dur: .5, label: '탄띠 잇기', done: () => { const k = Math.min(10, this.d.cap - h.n, v.loose); h.n += k; h.old = false; v.loose -= k; this.on('fill'); } }; return; // 링크로 열 발씩 이어 붙인다
-    }
     super.do(name, env); // 꺼내기, 넣기, 바꾸기
   }
   start(name) { // 탄띠 재장전. 덮개를 열고, 탄통을 빼고, 새 탄통을 걸고, 탄띠를 깔고, 덮개를 내려친다
@@ -464,8 +461,8 @@ class Belt extends Gun {
   hint() {
     const v = this.inv, h = v.hand, some = v.mags.some(n => n); if (this.gas || this.peek || this.act) return '';
     if (this.jam === 'feed') return '급탄 불량! Q로 노리쇠를 당겨 털어내라'; if (this.jam === 'stove') return '탄피 걸림! Q로 노리쇠를 당겨 털어내라'; if (this.chamber === 'dud') return '불발탄! Q로 노리쇠를 당겨 뽑아내라';
-    if (!this.mag) return h ? h.n ? 'R로 탄통을 걸고 탄띠를 깔아라' : some ? v.mags[v.sel] ? 'F로 새 탄통과 바꿔라' : '휠로 탄이 든 탄통을 골라라' : v.loose ? 'G로 탄띠를 채워라' : '탄이 없다. 무기를 바꿔라' : v.mags.length ? 'F로 탄통을 꺼내라' : '예비 탄통이 없다';
-    if (!this.mag.n) return h && h.n ? 'R로 덮개를 열고 새 탄띠로 갈아라' : some ? '탄띠가 끝났다. F로 새 탄통을 꺼내라' : v.loose ? 'R로 탄통을 빼고 G로 채워라' : '탄이 없다. 무기를 바꾸거나 V로 밀어내라';
+    if (!this.mag) return h ? h.n ? 'R로 탄통을 걸고 탄띠를 깔아라' : some ? v.mags[v.sel] ? 'F로 새 탄통과 바꿔라' : '휠로 탄이 든 탄통을 골라라' : '탄이 없다. 무기를 바꿔라' : v.mags.length ? 'F로 탄통을 꺼내라' : '예비 탄통이 없다';
+    if (!this.mag.n) return h && h.n ? 'R로 덮개를 열고 새 탄띠로 갈아라' : some ? '탄띠가 끝났다. F로 새 탄통을 꺼내라' : '탄이 없다. 무기를 바꾸거나 V로 밀어내라';
     if (!this.locked) return 'Q를 짧게 눌러 노리쇠를 뒤에 걸어라'; return this.mode === 'safe' ? 'B로 안전장치를 풀어라' : '';
   }
 }

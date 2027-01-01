@@ -383,7 +383,6 @@ function leftHand(o, at, sx, sy, hy) {
     case 'notch': return { behind: true, quick: true, p: at(7.9, -5 - ease(Math.min(1, o.actK * 2)) * 1.3) }; // 장전 손잡이를 위로 돌려 홈에 건다
     case 'drop': return { p: [well[0], well[1] - 1] };
     case 'tap': return { p: lerp2([well[0] - .5, well[1] + 5], well, Math.sin(k * 3.14)), quick: true };
-    case 'fill': return { p: [holdP[0], holdP[1] - Math.sin(k * 3.14) * 2], mag: true };
   }
   if (o.rack && o.model === 'mp5') return { p: at(11.5 - o.slide * 3.6, -5), quick: true, behind: true }; // 장전 손잡이는 총의 왼쪽 면에 있어 손이 총 뒤로 돌아간다
   if (o.rack && (o.semi || o.model === 'mk14')) return { p: at(6 - o.slide * 4, -2), quick: true };
@@ -453,7 +452,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   mm.run = (mm.run || 0) + ((o.sprint ? 1 : 0) - (mm.run || 0)) * .25; const calm = o.ready === undefined ? 0 : Math.max((1 - ease(Math.min(1, o.focus || 0))) * (1 - load) * (1 - Math.min(1, one)), o.sprint ? 1 : 0) * (1 - on), fam2 = long ? 'long' : 'pistol'; // calm: 조준하지 않고 대기 자세를 취한 정도
   const rest = i => restOf(fam2, o.ready, mm.run, i);
   const a1 = a0 + (.13 - a0) * load, a2 = a1 + (rest(2) + (o.run ? Math.sin(o.phase) * .06 * gait : Math.sin(o.time * 2) * .015) + low * .6 - (o.rec || 0) - a1) * calm, D1 = !long && o.swap ? ease(clamp((.8 - o.swap) / .35, 0, 1)) : 1, D2 = !long && o.swap ? ease(clamp((.45 - o.swap) / .45, 0, 1)) : 1; // D1: 권총집에서 가슴 앞까지, D2: 가슴 앞에서 자세까지
-  const aim0 = Math.atan2(Math.sin(o.aim), Math.cos(o.aim)), pk = ease(mm.pk = clamp01((mm.pk || 0) + (o.peek || o.look ? .07 : -.08))), glance = o.peek || o.look ? 1 : (1 - fine) * (['draw', 'swap', 'fill', 'stow'].includes(o.act) ? 1 : ['in', 'tac', 'bump', 'out', 'seal'].includes(o.act) ? .75 : 0), see = mm.see = (mm.see || 0) + (glance - (mm.see || 0)) * .16; // pk: 왼 팔꿈치를 옆구리에 붙인 정도, see: 고개와 눈이 탄창을 향한 정도
+  const aim0 = Math.atan2(Math.sin(o.aim), Math.cos(o.aim)), pk = ease(mm.pk = clamp01((mm.pk || 0) + (o.peek || o.look ? .07 : -.08))), glance = o.peek || o.look ? 1 : (1 - fine) * (['draw', 'swap', 'stow'].includes(o.act) ? 1 : ['in', 'tac', 'bump', 'out', 'seal'].includes(o.act) ? .75 : 0), see = mm.see = (mm.see || 0) + (glance - (mm.see || 0)) * .16; // pk: 왼 팔꿈치를 옆구리에 붙인 정도, see: 고개와 눈이 탄창을 향한 정도
   const nod0 = clamp(aim0 * .75, -.5, .5) * Math.max(fine, hip), nod = nod0 * (1 - see), eyeX = 3 * Math.cos(nod0) + 4.5 * Math.sin(nod0) - 3, eyeY = 3 * Math.sin(nod0) - 4.5 * Math.cos(nod0) + 4.5; // nod: 조준점을 향해 고개를 숙이거나 든 각도, eyeX와 eyeY: 그만큼 눈이 움직인 거리
   const a3 = 1.45 + (.1 - 1.45) * D1 + (a2 - (1.45 + (.1 - 1.45) * D1)) * D2, sl = o.act === 'slap' ? slapAt(o.actK, (x, y) => [x, y], [0, 0]) : null, sk = o.act === 'seal' ? sealAt(model, o.actK, (x, y) => [x, y], [0, 0]).hit : 0, a = (sl ? sl.hit * .2 - sl.up * .14 : o.act === 'notch' ? -Math.sin(o.actK * 3.14) * .06 : 0) + a3 + (aim0 + one * .06 - a3) * hip + sk * (model === 'shotgun' ? -.07 : .06) - (o.act === 'seal' && long ? Math.min(1, o.actK / .15, (1 - o.actK) / .15) * .1 : 0), ca = Math.cos(a), sa = Math.sin(a);
   const th = load > .02 ? loadRoll(load) : rollOf(o.gun, alt, fine, one) * (1 - calm) * (1 - hip), sway = o.run ? gait * (1 - fine * .75) : 0;

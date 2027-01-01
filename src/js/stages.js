@@ -15,9 +15,9 @@ class Builder {
   barrel(x, row = 13) { this.barrels.push({ x: x * TS, y: row * TS, hp: 30 }); return this; }
 }
 const LOAD = {
-  pistol: (mags = [15, 15, 15], loose = 15) => ({ type: 'pistol', mags, loose, mag: null }),
+  pistol: (mags = [15, 15, 15, 15]) => ({ type: 'pistol', mags, mag: null }),
   shotgun: (loose = 14, tube = 0) => ({ type: 'shotgun', loose, tube }),
-  rifle: (mags = [30, 30], loose = 30) => ({ type: 'rifle', mags, loose, mag: null })
+  rifle: (mags = [30, 30, 30]) => ({ type: 'rifle', mags, mag: null })
 };
 const STAGES = [
   { id: 'range', name: '사격장', sub: '총 다루는 법을 익히는 연습 공간', theme: 'range', ambient: [92, 96, 108],
@@ -46,11 +46,11 @@ const STAGES = [
     build() {
       const b = new Builder(190);
       b.prop('car', 5).lamp(6, 11, [255, 120, 50], 100, 2).sign(12, 5, '검문소 500m', '#ffe08a').zom('walker', 20).zom('walker', 23).prop('sandbag', 14).item('rifle', 15, 13, 24).item('mag5', 17).item('mag5', 18).lamp(16, 8, [255, 200, 120], 100);
-      b.zom('walker', 30).zom('walker', 32).zom('runner', 34).zom('walker', 35).prop('car', 31).prop('sandbag', 39).prop('crate', 43).item('ammo5', 43).zom('strider', 48).zom('strider', 50).zom('walker', 53).lamp(47, 6, [255, 230, 180], 120);
+      b.zom('walker', 30).zom('walker', 32).zom('runner', 34).zom('walker', 35).prop('car', 31).prop('sandbag', 39).prop('crate', 43).item('mag5', 43).zom('strider', 48).zom('strider', 50).zom('walker', 53).lamp(47, 6, [255, 230, 180], 120);
       b.prop('car', 57).prop('tent', 64).zom('runner', 66).zom('runner', 68).zom('runner', 71).barrel(73).zom('walker', 74).zom('walker', 75).lamp(70, 11, [255, 120, 50], 110, 2).item('shells', 77, 13, 6).board(80).zom('strider', 83).zom('walker', 85);
       b.cp(92).prop('tent', 88).lamp(92, 8, [255, 200, 120], 130).prop('sandbag', 96);
       b.prop('sandbag', 100).prop('crate', 105).prop('tent', 109).item('mag5', 113).zom('walker', 106).zom('walker', 108).zom('walker', 110).zom('runner', 113).zom('strider', 115).lamp(110, 5, [255, 230, 180], 110);
-      b.prop('car', 119).zom('strider', 130).zom('strider', 132).zom('runner', 128).zom('walker', 134).barrel(129).prop('car', 136).lamp(137, 11, [255, 120, 50], 110, 2).item('ammo5', 139);
+      b.prop('car', 119).zom('strider', 130).zom('strider', 132).zom('runner', 128).zom('walker', 134).barrel(129).prop('car', 136).lamp(137, 11, [255, 120, 50], 110, 2).item('mag5', 139);
       b.board(145).cp(150).sign(155, 5, '헬기 착륙장', '#7cf0a0').lamp(150, 8, [255, 200, 120], 120).item('mag5', 153).item('shells', 154, 13, 8).prop('sandbag', 160).prop('sandbag', 176).barrel(158).barrel(181).lamp(162, 6, [255, 230, 180], 120).lamp(177, 6, [255, 230, 180], 120).prop('sandbag', 169);
       b.events.push({ type: 'hold', x: 164 * TS, l: 153 * TS, r: 188 * TS, time: 50 }); b.exit = 169.5 * TS; b.heli = true;
       return b;

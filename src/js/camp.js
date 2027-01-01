@@ -49,9 +49,9 @@ const Camp = (() => {
   // ---------- 거점 방어: 준비 화면(raid.js의 eve)에서 장비를 다시 고르고 한 웨이브를 막는다 ----------
   const defTime = () => s.def || TURNED[timeOf()], turn = () => ['day', 'dusk', 'night', 'dawn'].indexOf(defTime()) + 1; // turn: day.js의 wave에 넘기는 때
   const night = () => startStage(STAGES.findIndex(q => q.arena));
-  const nightGuns = () => Raid.guns().map(g => ({ ...g, loose: (g.loose || 0) + (GUNS[g.type].belt ? 200 : GUNS[g.type].cap * 6) })); // 탄약은 거점에서 다시 채워 준다
+  const nightGuns = () => Raid.guns().map(g => ({ ...g, ...(GUNS[g.type].pellets > 1 || GUNS[g.type].rev ? { loose: (g.loose || 0) + GUNS[g.type].cap * 6 } : {}) })), boxOf = t => GUNS[t].pellets > 1 || GUNS[t].rev ? 0 : GUNS[t].belt ? 1 : 6; // 탄약은 거점에서 다시 채워 준다. 탄창을 쓰는 총은 거점 앞의 탄창 상자에서 가져간다(boxOf: 총마다 들어 있는 탄창 수)
   function dusk(d) { // defStart가 부른다
-    const q = nightOf(s.day); Object.assign(d, { day: s.day, wave: q.wave, hard: q.hard, left: q.count, stock: { ...s.stock }, bars: s.bars.map(defBar), mines: s.mines.map(x => ({ x, t: 9 })) }); d.camp.hp = s.camp;
+    const q = nightOf(s.day); Object.assign(d, { day: s.day, wave: q.wave, hard: q.hard, left: q.count, stock: { ...s.stock }, bars: s.bars.map(defBar), mines: s.mines.map(x => ({ x, t: 9 })) }); d.camp.hp = s.camp; G.items.push({ type: 'magbox', x: CAMPX + 36, y: GROUND - 6, stock: Object.fromEntries(owned().filter(g => boxOf(g.type)).map(g => [g.type, boxOf(g.type)])) });
     const k = gunner(); if (k) { mountMg(k); d.mg.belt = Math.min(MGS[k].belt, s.mgs[k]); d.mg.res = s.mgs[k] - d.mg.belt; } flareUp(); // 기관총은 산 것만, 탄도 산 만큼만 쓴다. 조명탄을 쏘고 5초 뒤에 몰려온다
   }
   function horde(d) { // 몰려올 좀비
@@ -89,5 +89,5 @@ const Camp = (() => {
   const keepKit = o => { s.kit = o; save(); }, buyTool = (k, p) => { if (!spend(p)) return false; (s.tools = s.tools || []).push(k); save(); return true; }; // 특수 장비(gear.js)
   const bagCount = k => { if (!s) return 0; s.bags = s.bags || {}; const i = (s.tools || []).indexOf(k); if (i >= 0) { s.tools.splice(i, 1); s.bags[k] = (s.bags[k] || 0) + 1; save(); } return s.bags[k] || 0; }; // 가방은 소모품이라 개수로 센다. 예전 저장에서 산 것은 한 개로 옮긴다
   const buyBag = (k, p) => { bagCount(k); if (!spend(p)) return false; s.bags[k] = (s.bags[k] || 0) + 1; save(); return true; }, useBags = l => { for (const k of l) if (bagCount(k) > 0) s.bags[k]--; if (l.length) save(); }; // useBags: 소탕에서 내려놓은 가방은 없어진다
-  return { LAST, keepKit, buyTool, bagCount, buyBag, useBags, open, label, leave, mission, setTime, setDrop, has, gunPrice, take, hasPart, setPart, clearParts, hire, MGW, gunner, mgInfo, takeMg, takeBelt, built, spend, save, report, reward, night, nightGuns, turn, seed, defTime, TURNED, ZONE, openOf, dusk, horde, dawn, fell, resume: resume1, buttons, draw, line, nightOf, get on() { return on; }, get s() { return s; }, set s(v) { s = v; save(); } };
+  return { boxOf, LAST, keepKit, buyTool, bagCount, buyBag, useBags, open, label, leave, mission, setTime, setDrop, has, gunPrice, take, hasPart, setPart, clearParts, hire, MGW, gunner, mgInfo, takeMg, takeBelt, built, spend, save, report, reward, night, nightGuns, turn, seed, defTime, TURNED, ZONE, openOf, dusk, horde, dawn, fell, resume: resume1, buttons, draw, line, nightOf, get on() { return on; }, get s() { return s; }, set s(v) { s = v; save(); } };
 })();

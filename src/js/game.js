@@ -302,22 +302,26 @@ function downed(dir, ill) { // 쓰러졌다. ill: 감염으로 숨졌다. 감염
 }
 
 // ---------- 줍기 ----------
-const ITEM = { ammo9: ['9mm 탄약', '#e2b04a'], mag9: ['권총 탄창', '#aeb7c8'], shells: ['산탄', '#e0544a'], ammo5: ['5.56mm 탄약', '#9fb36a'], mag5: ['소총 탄창', '#aeb7c8'], shotgun: ['레밍턴 M870', '#d08a4a'], rifle: ['M4A1 소총', '#9fb36a'], crate: ['보급 상자', '#ffcf6b'], dmag9: ['떨군 탄창', '#aeb7c8'], dmag5: ['떨군 탄창', '#aeb7c8'], dmagk: ['떨군 탄창', '#aeb7c8'], dmag7: ['떨군 탄창', '#aeb7c8'], dmag4: ['떨군 탄창', '#aeb7c8'], dmagb: ['떨군 탄통', '#aeb7c8'] };
+const ITEM = { magbox: ['탄창 상자', '#ffcf6b'], mag9: ['권총 탄창', '#aeb7c8'], shells: ['산탄', '#e0544a'], mag5: ['소총 탄창', '#aeb7c8'], shotgun: ['레밍턴 M870', '#d08a4a'], rifle: ['M4A1 소총', '#9fb36a'], crate: ['보급 상자', '#ffcf6b'], dmag9: ['떨군 탄창', '#aeb7c8'], dmag5: ['떨군 탄창', '#aeb7c8'], dmagk: ['떨군 탄창', '#aeb7c8'], dmag7: ['떨군 탄창', '#aeb7c8'], dmag4: ['떨군 탄창', '#aeb7c8'], dmagb: ['떨군 탄통', '#aeb7c8'] };
 for (const t in GUNS) ITEM[t] = ITEM[t] || [GUNS[t].name, '#9fb36a'];
-function giveMag(t, n) { const g = magGun(t); if (!g) { say('맞는 총이 없다'); return false; } if (g.d.belt && t !== 'm249') { g.inv.loose += n; return true; } /* 탄창의 탄을 빼 링크로 잇는다 */ const k = Math.min(n, g.d.cap); g.inv.loose += n - k; if (g.inv.mags.length < g.d.maxMags) g.addMag(k); else g.inv.loose += k; return true; }
+function giveMag(t, n) { const g = magFor(t); if (!g) { say('맞는 총이 없다'); return false; } if (!g.put(Math.min(n, g.d.cap))) { say('파우치가 가득 찼다'); return false; } return true; }
 
 // 탄약과 탄창은 맞는 총이 있으면 밟고 지나가기만 해도 줍는다. 내가 버린 탄창은 저절로 줍지 않는다. 곁에서 F를 눌러야 줍는다
 const RNDS = { r9: 'pistol', r5: 'rifle', r7: 'mk14', r4: 'ak74', rs: 'shotgun' }; // 바닥에 떨어진 낱탄 한 발과 그 탄을 쓰는 총
-const AUTO = { ammo9: 'pistol', mag9: 'pistol', dmag9: 'pistol', ammo5: 'rifle', mag5: 'rifle', dmag5: 'rifle', dmagk: 'mp5', dmag7: 'mk14', dmag4: 'ak74', dmagb: 'm249', shells: 'shotgun' };
-const autoTake = t => !t.junk && AUTO[t.type] && ammoFor(AUTO[t.type]) && t.type[0] !== 'd';
+const AUTO = { mag9: 'pistol', dmag9: 'pistol', mag5: 'rifle', dmag5: 'rifle', dmagk: 'mp5', dmag7: 'mk14', dmag4: 'ak74', dmagb: 'm249', shells: 'shotgun' };
+const magFor = f => { const g = magGun(f); return g && (!g.d.belt || f === 'm249') ? g : null; }, useful = t => t.type === 'magbox' ? owned().some(g => g.boxed && g.room && t.stock[g.type]) : t.n !== 0 && (!AUTO[t.type] || !!(AUTO[t.type] === 'shotgun' ? ammoFor('shotgun') : magFor(AUTO[t.type]))); // useful: 맞는 총이 있고, 빈 탄창이 아니다
+const autoTake = t => !t.junk && AUTO[t.type] && t.type[0] !== 'd' && useful(t) && (t.type === 'shells' || magFor(AUTO[t.type]).room > 0);
 function take(it) {
   const p = G.p, t = it.type, need = (g, n) => { const q = ammoFor(g); if (!q) { say('맞는 총이 없다'); return false; } q.inv.loose += n; return true; }; let ok = true, m = '';
-  if (t === 'ammo9') { ok = need('pistol', it.n || 15); m = `9mm 낱탄 +${it.n || 15}`; } else if (t === 'ammo5') { ok = need('rifle', it.n || 30); m = `5.56mm 낱탄 +${it.n || 30}`; } else if (t === 'shells') { ok = need('shotgun', it.n || 6); m = `산탄 +${it.n || 6}`; }
+  if (t === 'shells') { ok = need('shotgun', it.n || 6); m = `산탄 +${it.n || 6}`; }
   else if (t === 'mag9' || t === 'dmag9') { ok = giveMag('pistol', t === 'mag9' ? GUNS.pistol.cap : it.n); m = '권총 탄창 확보'; } else if (t === 'mag5' || t === 'dmag5') { ok = giveMag('rifle', t === 'mag5' ? 30 : it.n); m = '소총 탄창 확보'; } else if (t === 'dmagk') { ok = giveMag('mp5', it.n); m = 'MP5 탄창 확보'; } else if (t === 'dmag7') { ok = giveMag('mk14', it.n); m = 'Mk.14 탄창 확보'; } else if (t === 'dmag4') { ok = giveMag('ak74', it.n); m = 'AK-74M 탄창 확보'; } else if (t === 'dmagb') { ok = giveMag('m249', it.n); m = 'M249 탄통 확보'; }
   else if (GUNS[t]) { const old = gunOf(t) ? null : addGun(t, it.n, 6, undefined, it.gun), g = gunOf(t); if (old) dropGun(old); switchGun(G.guns.indexOf(g)); m = `${ITEM[t][0]} 획득 (${g.slot + 1}번)${it.gun ? '' : '. 안전장치가 걸려 있고 약실은 비었다'}`; }
-  else if (t === 'crate') {
-    if (G.st.id === 'range') { owned().forEach(g => { g.inv.loose = 120; if (!g.isTube && !g.d.rev) g.inv.mags = Array(g.d.maxMags).fill(g.d.cap); }); say('탄약을 가득 채웠다'); Snd.pick('crate'); return; }
-    for (const g of owned()) { const v = g.inv; if (g.isTube || g.d.rev) { v.loose += g.d.rev ? 24 : 8; continue; } v.mags = v.mags.map(() => g.d.cap); while (v.mags.length < (g.d.slot === 'side' ? 3 : 2)) v.mags.push(g.d.cap); v.loose += g.d.slot === 'side' ? 15 : 20; } p.hp = Math.min(100, p.hp + 30); m = Grab.cure() ? '재보급 완료. 상자의 약으로 감염을 치료했다' : '재보급 완료. 파우치의 탄창이 모두 찼다'; it.open = true; Snd.pick('crate'); say(m); return;
+  else if (t === 'magbox') { // 캠페인의 방어: 거점 앞의 탄창 상자. 파우치의 빈 자리만큼 가져간다
+    let n = 0; for (const k in it.stock) { const g = gunOf(k), u = g ? g.supply(it.stock[k]) : 0; it.stock[k] -= u; n += u; } const left = Object.values(it.stock).reduce((a, b) => a + b, 0);
+    if (!n) return say('파우치가 이미 가득 찼다'); if (!left) it.open = true; say(`탄창 ${n}개를 챙겼다. 상자에 ${left ? `${left}개 남았다` : '남은 탄창이 없다'}`); Snd.pick('mag5'); return;
+  } else if (t === 'crate') {
+    if (G.st.id === 'range') { owned().forEach(g => { if (!g.boxed) g.inv.loose = 120; else g.inv.mags = Array(g.d.maxMags).fill(g.d.cap); }); say('탄약을 가득 채웠다'); Snd.pick('crate'); return; }
+    for (const g of owned()) { const v = g.inv; if (g.isTube || g.d.rev) { v.loose += g.d.rev ? 24 : 8; continue; } v.mags = v.mags.map(() => g.d.cap); while (v.mags.length < (g.d.slot === 'side' ? 3 : 2)) v.mags.push(g.d.cap); } p.hp = Math.min(100, p.hp + 30); m = Grab.cure() ? '재보급 완료. 상자의 약으로 감염을 치료했다' : '재보급 완료. 파우치의 탄창이 모두 찼다'; it.open = true; Snd.pick('crate'); say(m); return;
   }
   if (ok) { G.items.splice(G.items.indexOf(it), 1); say(m); Snd.pick(t); }
 }
@@ -354,9 +358,10 @@ function press(code) {
   if (code === 'KeyN' && G.st.id === 'range') { const fs = g.isTube || g.d.rev ? ['dud'] : g.d.belt ? ['feed', 'stove', 'dud'] : ['feed', 'stove', 'double', 'dud'], f = fs[G.forceI++ % fs.length]; g.force = f; say(`다음 발에 고장 예약: ${{ feed: '급탄 불량', stove: '탄피 걸림', double: '이중 급탄', dud: '불발' }[f]}`); return; }
   if (p.sprint && HAND[code]) return say('달리는 중에는 손을 쓸 수 없다');
   if (code === 'KeyE' && g.d.rev && (g.mode === 'single' || g.locked || g.cocked)) return say(g.locked ? '실린더가 열려 있다. Q로 닫아라' : g.mode === 'single' ? '싱글액션에서는 저절로 코킹한다' : '이미 코킹되어 있다');
+  if (code === 'KeyG' && !g.d.rev) return; // G는 리볼버에만 쓴다
   if (HAND[code]) g.do(HAND[code], { moving: Math.abs(p.vx) > 20 });
 }
-const nearItem = () => G.items.filter(t => ITEM[t.type] && !t.open && !t.junk && !autoTake(t) && !(AUTO[t.type] && !ammoFor(AUTO[t.type])) && Math.abs(t.x - G.p.x) < 24 && Math.abs(t.y - G.p.y) < 40).sort((a, b) => (a.type[0] === 'd') - (b.type[0] === 'd') || Math.abs(a.x - G.p.x) - Math.abs(b.x - G.p.x))[0]; // 버린 탄창은 맨 나중이다
+const nearItem = () => G.items.filter(t => ITEM[t.type] && !t.open && !t.junk && !autoTake(t) && useful(t) && Math.abs(t.x - G.p.x) < 24 && Math.abs(t.y - G.p.y) < 40).sort((a, b) => (a.type[0] === 'd') - (b.type[0] === 'd') || Math.abs(a.x - G.p.x) - Math.abs(b.x - G.p.x))[0]; // 버린 탄창은 맨 나중이다
 // F로 주울 물건. 총에 탄창이 없으면 줍기보다 꺼내기, 바꾸기가 먼저다
 function target() { const g = cur(), it = nearItem(); return it && !(!g.isTube && !g.mag && g.inv.mags.some(n => n)) ? it : null; }
 function releaseQ() { if (game.mode === 'play' && keys.KeyQ && G.qT < HOLD) { if (G.p.sprint) say('달리는 중에는 손을 쓸 수 없다'); else cur().do('rack'); } }
@@ -455,7 +460,8 @@ function items(dt) {
   for (const t of [...G.items]) {
     t.age = (t.age ?? 9) + dt; t.vy = Math.min(300, (t.vy || 0) + 600 * dt); t.x += (t.vx || 0) * dt; const ny = t.y + t.vy * dt; if (tile(t.x, ny + 6) && t.vy > 0) { if (t.vy > 60 && t.age < 5) { if (/^dmag/.test(t.type)) Snd.drop(t.type === 'dmag5' || t.type === 'dmag7' || t.type === 'dmag4' || t.type === 'dmagb' ? 'rifle' : 'pistol', t.x); else if (RNDS[t.type]) Snd.tink(RNDS[t.type], t.x); } t.y = Math.floor((ny + 6) / TS) * TS - 6; t.vy = 0; t.vx = 0; } else t.y = ny;
     if (t.y > G.H + 40) { G.items.splice(G.items.indexOf(t), 1); continue; }
-    if (t.age > .8 && RNDS[t.type] && Math.abs(t.x - G.p.x) < 14 && Math.abs(t.y - G.p.y) < 20 && ammoFor(RNDS[t.type])) { ammoFor(RNDS[t.type]).inv.loose++; G.items.splice(G.items.indexOf(t), 1); Snd.slot(); }
+    if (t.age > 14 && RNDS[t.type] && t.type !== 'rs') { G.items.splice(G.items.indexOf(t), 1); continue; } // 약실에서 뽑은 탄은 줍지 않고, 탄피처럼 잠시 뒤 사라진다
+    if (t.age > .8 && t.type === 'rs' && Math.abs(t.x - G.p.x) < 14 && Math.abs(t.y - G.p.y) < 20 && ammoFor(RNDS[t.type])) { ammoFor(RNDS[t.type]).inv.loose++; G.items.splice(G.items.indexOf(t), 1); Snd.slot(); }
     if (t.age > .35 && autoTake(t) && Math.abs(t.x - G.p.x) < 15 && Math.abs(t.y - G.p.y) < 24) take(t);
   }
 }
@@ -487,7 +493,7 @@ function drawItem(c, t, x, y) {
   const bx = (a, b, w, h) => { R(c, '#08070b', x - w / 2 - .5, y + 5.5 - h, w + 1, h + 1); R(c, a, x - w / 2, y + 6 - h, w, h); R(c, b, x - w / 2, y + 6 - h, w, 1.5); R(c, 'rgba(255,255,255,.35)', x - w / 2, y + 6 - h, w, .5); R(c, 'rgba(0,0,0,.35)', x - w / 2, y + 5, w, 1); R(c, 'rgba(0,0,0,.3)', x + w / 2 - .5, y + 6 - h, .5, h); if (w > 8 && w < 13) { R(c, 'rgba(255,245,215,.75)', x - w / 2 + 1.5, y + 8.5 - h, w - 3, 2); R(c, 'rgba(40,24,10,.7)', x - w / 2 + 2, y + 9 - h, w - 6, .5); } };
   if (GUNS[t.type]) { c.save(); c.translate(Math.round(x), Math.round(y + 3)); bodyGun(c, t.type, 0, true, 0, t.gun ? t.gun.mods : G.st.arena ? {} : { laser: 'light' }); c.restore(); return; }
   switch (t.type) {
-    case 'ammo9': bx('#b07f2a', '#f0c765', 10, 6); break; case 'shells': bx('#9c2424', '#e8665a', 11, 7); break; case 'ammo5': bx('#5f6d3a', '#a5b86c', 12, 7); break;
+    case 'shells': bx('#9c2424', '#e8665a', 11, 7); break; case 'magbox': bx(t.open ? '#3c4230' : '#56633f', t.open ? '#4d5540' : '#8a9a66', 24, 13); R(c, '#0d0b10', x - 8, y - 4, 16, 5); if (!t.open) for (let i = 0; i < 4; i++) { R(c, '#2c2f36', x - 7.5 + i * 4, y - 6, 3, 7); R(c, '#8d939f', x - 7.5 + i * 4, y - 6, 3, .5); } break;
     case 'mag9': case 'dmag9': case 'mag5': case 'dmag5': case 'dmag7': case 'dmag4': case 'dmagb': case 'dmagk': { const f = t.type === 'dmagb' ? 'm249' : t.type === 'dmag7' ? 'mk14' : t.type === 'dmag4' ? 'ak74' : t.type === 'dmagk' ? 'mp5' : t.type.endsWith('9') ? 'pistol' : 'rifle', q = magGun(f), ty = q ? q.type : f, kd = q && q.mods.mag; c.save(); c.translate(hq(x), hq(y + (f !== 'pistol' && kd === 'ext' ? 2 : 4.3))); c.rotate((f === 'm249' ? 0 : f === 'pistol' ? 1.1 : 1.72) + (t.spin && t.vy ? t.age * 11 - 3 : 0)); /* spin: 쳐낸 탄창은 돌며 날아간다 */ c.scale(.9, .9); if (f === 'pistol') c.translate(kd === 'ext' ? 2 : .8, kd === 'ext' ? -5 : -3); else if (f === 'm249') c.translate(-7.5, -8.5); else c.translate(f === 'mp5' ? -6 : f === 'ak74' ? -8 : -4.2, -3); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; blit(c, magSprite(ty, kd, t.type[0] === 'd' ? t.n : 30, q && q.mods.ammo), -10, -6); c.restore(); break; } // 바닥에 누운 탄창
     case 'crate': bx(t.open ? '#4a4232' : '#7a6538', t.open ? '#5d533e' : '#c2a35c', 26, 15); R(c, t.open ? '#0d0b10' : '#f0dc9a', x - 5, y - 3, 10, 5); break; 
     default: R(c, t.type === 'rs' ? '#d9433a' : '#f0c765', x - 2, y + 4, 4, 2);
@@ -527,7 +533,7 @@ function drawWorld() {
   { const v = meVic(); if (v && v.eye) R(c, 'rgba(255,226,120,.85)', v.x + v.face * v.eye[0] - .5, v.y + v.eye[1], 1, .5); }
   for (const s of G.b.signs) if (vis(s.x) && s.w) { c.globalAlpha = .55; T(c, s.s, s.x + 6, s.y, s.col, 11, 'left', null); c.globalAlpha = 1; }
   if (Sim.on) { c.restore(); return; } if (G.def) drawDefWorldUi(c); else if (G.st.id !== 'range' && !G.b.heli && !G.raid) { const x = G.b.exit, y = (G.b.goal || 208) - 58; R(c, '#7cf0a0', x, y, 2, 58); if (th === 'apt') T(c, '목표 ▶', x - 5, y + 14, '#7cf0a0', 9, 'right'); else T(c, '출구 ▶', x + 4, y - 4, '#7cf0a0'); } if (game.mode === 'play' && p.near) { const n = p.near; T(c, [n.up && 'W 위층', n.dn && 'S 아래층'].filter(Boolean).join('   '), p.x, p.y - 48, '#fff3c4', 9, 'center'); } const od = G.raid && game.mode === 'play' && !p.near && Raid.shuttable(); if (od && !Raid.jammed(od)) T(c, 'V 문 닫기', p.x, p.y - 48, '#fff3c4', 9, 'center'); const nd = game.mode === 'play' && !p.near && !od && G.b.doors.find(d => !d.open && d.y === p.y && Math.abs(d.x * TS + 8 - p.x) < 34); if (nd) T(c, G.raid ? Raid.doorTip(nd) : 'V 문 밀기', p.x, p.y - 48, '#fff3c4', 9, 'center');
-  const it = game.mode === 'play' && !Grab.on() && target(); if (it) { const s = it.type === 'crate' ? 'F 재보급' : `F ${ITEM[it.type][0]} 줍기`; T(c, s, it.x, Math.min(it.y - 16, G.p.y - 46), '#fff3c4', 11, 'center'); } if (game.mode === 'play') Grab.mark(c); if (G.raid) { Ride.glow(c); if (Intro.on) Intro.marks(c); else if (!ride) Raid.marks(c); } c.restore();
+  const it = game.mode === 'play' && !Grab.on() && target(); if (it) { const s = it.type === 'crate' ? 'F 재보급' : it.type === 'magbox' ? `F 탄창 챙기기 (${Object.values(it.stock).reduce((a, b) => a + b, 0)})` : `F ${ITEM[it.type][0]} 줍기`; T(c, s, it.x, Math.min(it.y - 16, G.p.y - 46), '#fff3c4', 11, 'center'); } if (game.mode === 'play') Grab.mark(c); if (G.raid) { Ride.glow(c); if (Intro.on) Intro.marks(c); else if (!ride) Raid.marks(c); } c.restore();
 }
 function heli(c, x, y) {
   const X = Math.round(x), Y = Math.round(y); P(c, '#0d1014', [[X - 40, Y - 34], [X - 16, Y - 48], [X + 26, Y - 48], [X + 40, Y - 36], [X + 104, Y - 40], [X + 104, Y - 33], [X + 40, Y - 22], [X + 26, Y - 10], [X - 28, Y - 10], [X - 44, Y - 22]]); P(c, '#4d6350', [[X - 38, Y - 33], [X - 15, Y - 46], [X + 25, Y - 46], [X + 39, Y - 35], [X + 102, Y - 38], [X + 102, Y - 35], [X + 39, Y - 24], [X + 25, Y - 12], [X - 27, Y - 12], [X - 41, Y - 22]]); P(c, '#a9dbe6', [[X - 37, Y - 31], [X - 15, Y - 44], [X - 8, Y - 44], [X - 8, Y - 27], [X - 38, Y - 24]]); R(c, '#1a221c', X + 2, Y - 40, 18, 27); R(c, '#e8f0d8', X + 26, Y - 34, 8, 2); R(c, '#e8f0d8', X + 29, Y - 37, 2, 8);
@@ -567,7 +573,7 @@ function drawHud() {
   if (g.d.rev) for (let i = 0; i < Math.min(36, v.loose); i++) { const x = 500 + i % 12 * 10, y = PY + 24 + (i / 12 | 0) * 13; R(c, '#b98a4a', x + .5, y, 4, 4); R(c, '#f0c765', x, y + 4, 5, 6); R(c, '#fff0b0', x + 1, y + 4, 1, 6); } // 리볼버의 낱탄
   else if (!g.isTube) v.mags.slice(0, 7).forEach((n, i) => { const x = 500 + (i + 1) * gap, f = n / g.d.cap, on = i === v.sel; if (on) { R(c, '#ffcf6b', x - 2, PY + 23, 17, 38); R(c, '#ffcf6b', x + 4, PY + 63, 5, 2); } R(c, '#0b0d12', x, PY + 25, 13, 34); R(c, '#4a5162', x + 1, PY + 26, 11, 32); R(c, '#0b0d12', x + 3, PY + 28, 7, 27); if (n) R(c, f === 1 ? '#f0c765' : '#a8762f', x + 3, PY + 55 - Math.max(4, Math.round(f * 3) * 9), 7, Math.max(4, Math.round(f * 3) * 9)); if (n && g.mods.ammo) R(c, g.mods.ammo === 'ap' ? '#15161a' : '#ffe0c8', x + 3, PY + 55 - Math.max(4, Math.round(f * 3) * 9), 7, 2); R(c, '#2a2e3a', x - 1, PY + 57, 15, 3); });
   else for (let i = 0; i < Math.min(24, v.loose); i++) { const x = 500 + i % 12 * 10, y = PY + 25 + (i / 12 | 0) * 18; R(c, '#c23a34', x, y, 6, 10); R(c, '#e8665a', x + 1, y, 1, 10); R(c, '#e2b04a', x, y + 10, 6, 4); } c.restore();
-  T(c, `${g.isTube ? '산탄' : AMMONAME[g.mods.ammo] || '낱탄'} ${v.loose}발${v.hand && v.loose && v.hand.n < g.d.cap ? '  G 채우기' : ''}`, 510, PY + 17, '#e8edf2'); T(c, g.d.rev ? g.view ? 'R 놓으면 닫기' : g.locked ? 'R 한 발 넣기  Q 닫기' : 'R 실린더 열기' : g.peek ? g.d.belt ? '남은 탄띠 확인' : 'R 놓으면 끼우기' : g.isTube ? (g.alt ? 'R 두 발씩 넣기' : g.canPort ? 'R 약실에 넣기' : 'R 한 발 넣기') : v.hand ? `${g.mag ? 'R 교환' : 'R 끼우기'}  F ${v.sel < v.mags.length ? '바꾸기' : '넣기'}` : v.mags.length ? '휠 고르기  F 꺼내기' : g.d.belt ? '탄통 없음' : '탄창 없음', 510, PY + 64, '#8790a3');
+  T(c, g.boxed ? `${AMMONAME[g.mods.ammo] ? AMMONAME[g.mods.ammo] + ' ' : ''}${g.d.belt ? '탄통' : '탄창'} ${v.mags.length}개` : `${g.isTube ? '산탄' : '낱탄'} ${v.loose}발`, 510, PY + 17, '#e8edf2'); T(c, g.d.rev ? g.view ? 'R 놓으면 닫기' : g.locked ? 'R 한 발 넣기  Q 닫기' : 'R 실린더 열기' : g.peek ? g.d.belt ? '남은 탄띠 확인' : 'R 놓으면 끼우기' : g.isTube ? (g.alt ? 'R 두 발씩 넣기' : g.canPort ? 'R 약실에 넣기' : 'R 한 발 넣기') : v.hand ? `${g.mag ? 'R 교환' : 'R 끼우기'}  F ${v.sel < v.mags.length ? '바꾸기' : '넣기'}` : v.mags.length ? '휠 고르기  F 꺼내기' : g.d.belt ? '탄통 없음' : '탄창 없음', 510, PY + 64, '#8790a3');
 }
 function drawOverlay() {
   const c = cx, p = G.p, cam = G.cam;
@@ -604,7 +610,7 @@ function buttons() { if (game.mode === 'ride') return [];
   if (game.mode === 'clear') return col([G.i > 0 && STAGES[G.i + 1] && !STAGES[G.i + 1].arena && { t: '다음 스테이지', fn: () => startStage(G.i + 1) }, { t: '메인 화면으로', fn: () => go('title') }], 225, 268);
   return [];
 }
-const KEYS = [['A D / S / W', '이동 / 앉기 / 계단: W 위로, S 아래로'], ['Shift', '달리기'], ['우클릭 누르기', '조준: 가슴, 올리면 머리, 내리면 다리'], ['좌클릭', '조준 중 발사. 연달아 쏘면 명중률 하락'], ['Caps Lock', '대기 자세: 로우 레디 / 하이 레디'], ['R', '탄창 빼기, 끼우기 / 산탄 / M10 실린더 열기'], ['F 다음 R', '전술 재장전: 총과 왼손의 탄창 교환'], ['R 길게', '잔탄 확인, 놓으면 자동으로 끼우기'], ['R 빠르게 두 번', '긴급: 탄창을 바로 버리기'], ['Q 짧게', '장전, 펌프질, M10 닫기 / MP5 두 번: 고정'], ['Q 길게', '약실 확인'], ['휠', '파우치에서 탄창 고르기'], ['F1 / F2 / F3', '명령할 동료: 전체 / 레드팀 / 블루팀'], ['휠 클릭', '동료에게 명령: 휠이나 커서로 고르고 클릭'], ['F', '탄창 꺼내기 / 줍기 / 동료에게서 탄창 받기'], ['C', '탄창 쳐서 고장 해결, 예방'], ['E', '노리쇠 전진: 고장 예방 / M10 길게: 코킹'], ['G', '손에 든 탄창, 열린 실린더에 낱탄 채우기'], ['B', '안전 / 단발 / 연발, M10 더블 / 싱글액션'], ['Space', '자세 바꾸기: 조준 자세 / 장전 자세'], ['L', '총에 단 조명, 레이저 켜고 끄기'], ['V', '밀어내기, 붙잡은 좀비 떼어 내기, 문, 제압'], ['T / Z / V 두 번', '살피기, 대피 / 포박, 풀기 / 멈추라고 명령'], ['1 2 / 3', '권총, 장총 / 특수 장비(수색 섬멸)'], ['H / M / F11 / Esc', '도움말 / 소리 / 전체 화면 / 멈춤, 설정']];
+const KEYS = [['A D / S / W', '이동 / 앉기 / 계단: W 위로, S 아래로'], ['Shift', '달리기'], ['우클릭 누르기', '조준: 가슴, 올리면 머리, 내리면 다리'], ['좌클릭', '조준 중 발사. 연달아 쏘면 명중률 하락'], ['Caps Lock', '대기 자세: 로우 레디 / 하이 레디'], ['R', '탄창 빼기, 끼우기 / 산탄 / M10 실린더 열기'], ['F 다음 R', '전술 재장전: 총과 왼손의 탄창 교환'], ['R 길게', '잔탄 확인, 놓으면 자동으로 끼우기'], ['R 빠르게 두 번', '긴급: 탄창을 바로 버리기'], ['Q 짧게', '장전, 펌프질, M10 닫기 / MP5 두 번: 고정'], ['Q 길게', '약실 확인'], ['휠', '파우치에서 탄창 고르기'], ['F1 / F2 / F3', '명령할 동료: 전체 / 레드팀 / 블루팀'], ['휠 클릭', '동료에게 명령: 휠이나 커서로 고르고 클릭'], ['F', '탄창 꺼내기 / 줍기 / 동료에게서 탄창 받기'], ['C', '탄창 쳐서 고장 해결, 예방'], ['E', '노리쇠 전진: 고장 예방 / M10 길게: 코킹'], ['G', 'M10: 열린 실린더에 낱탄 넣기 (R과 같다)'], ['B', '안전 / 단발 / 연발, M10 더블 / 싱글액션'], ['Space', '자세 바꾸기: 조준 자세 / 장전 자세'], ['L', '총에 단 조명, 레이저 켜고 끄기'], ['V', '밀어내기, 붙잡은 좀비 떼어 내기, 문, 제압'], ['T / Z / V 두 번', '살피기, 대피 / 포박, 풀기 / 멈추라고 명령'], ['1 2 / 3', '권총, 장총 / 특수 장비(수색 섬멸)'], ['H / M / F11 / Esc', '도움말 / 소리 / 전체 화면 / 멈춤, 설정']];
 const deadTitle = c => T(c, G.def && G.def.lost ? '격리 거점이 무너졌다' : meVic() && meVic().ill ? '감염으로 사망' : '사망', 320, G.def ? 56 : 66, '#ff8b7a', 24, 'center'); // 쓰러지는 순간부터 뜨고, 단추는 연출 뒤에 나온다
 function drawMenu() {
   const c = cx, m = game.mode;

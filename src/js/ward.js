@@ -171,7 +171,7 @@ const Ward = (() => {
     const b = new Builder(150, 32).fill(0, 0, 150, 6, 1); b.floor = F[2]; b.goal = F[0]; b.fs = F; b.exit = 2320; for (const y of [F[1], F[2]]) b.fill(0, y / TS, 150, 1, 1);
     for (const [x, f, n, o] of DOORS) { const y = F[f - 1] / TS; b.fill(x, y - 7, 1, 3, 1).fill(x, y - 4, 1, 4, 3); b.doors.push({ x, f, n, y: F[f - 1], a: 0, v: 0, to: 0, sh: 0, dir: 1, ...o }); }
     for (const [x0, y, f] of [[XE, F[2], [F[1], F[2]]], [XW, F[1], [F[0], F[1]]]]) { b.stairs.push({ x0, x1: x0 + RUN, x2: x0 + RUN + REST, f }); b.fill(Math.floor((x0 - 6) / TS), y / TS, 13, 1, 2); }
-    return b.item('ammo9', 34).item('crate', 80).item('mag9', 143).item('ammo9', 60, 21).item('mag9', 5, 21).item('ammo9', 60, 29);
+    return b.item('mag9', 34).item('crate', 80).item('mag9', 143).item('mag9', 60, 21).item('mag9', 5, 21).item('mag9', 60, 29);
   }
 
   // ---------- 매 프레임 ----------

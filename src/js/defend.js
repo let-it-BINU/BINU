@@ -13,7 +13,7 @@ const ALLYGUN = { dmg: 34, pen: [2, .5], gap: .7, range: 340, spread: .045 }; //
 
 STAGES.push({
   id: 'defend', arena: true, name: '격리거점 방어', sub: '끝없이 몰려오는 좀비로부터 거점을 지켜라', theme: 'gate', look: Outer, ambient: [116, 108, 126],
-  guns: () => Camp.on ? Camp.nightGuns() : [LOAD.pistol([15, 15, 15], 30)],
+  guns: () => Camp.on ? Camp.nightGuns() : [LOAD.pistol([15, 15, 15, 15, 15])],
   build() {
     const b = new Builder(140), W3 = [255, 230, 180], FI = [255, 120, 50];
     b.lamp(3.6, 11.5, [255, 236, 200], 110).lamp(6.5, 6.4, [232, 240, 255], 130).lamp(11, 9, [255, 226, 176], 110); for (const k of Outer.POST) if (k % 3) b.lamp(k - .1, 3.4, W3, 130); for (const l of b.lights) l.street = true; // 거점의 조명과 가로등(몇은 꺼졌다)
@@ -63,11 +63,11 @@ function spawnZ() {
 }
 const PAY = { walker: 10, strider: 13, runner: 15 };
 function defKill(z, head) { if (G.def.day) return; /* 캠페인의 코인은 구조한 생존자로만 번다 */ const d = G.def, n = PAY[z.kind] + (head ? 4 : 0); d.coins += n; d.earned += n; d.pops.push({ x: z.x, y: z.y - 40, t: 1.1, s: '+' + n }); }
-function refill() { // 쉬는 동안 동료가 낱탄으로 탄창과 튜브를 채워 둔다
-  cur().stow(); for (const g of owned()) { const v = g.inv, fill = n => { const k = Math.min(g.d.cap - n, v.loose); v.loose -= k; return n + k; }; if (g.isTube) g.tube = fill(g.tube); else { if (g.mag) g.mag.n = fill(g.mag.n); v.mags = v.mags.map(fill); g.best(); } }
+function refill() { // 쉬는 동안 동료가 산탄총의 튜브를 채워 둔다
+  cur().stow(); for (const g of owned()) if (g.isTube) { const v = g.inv, k = Math.min(g.d.cap - g.tube, v.loose); v.loose -= k; g.tube += k; }
 }
 const letGo = () => { for (const k in keys) keys[k] = false; mouse.l = mouse.r = mouse.lp = false; };
-function openShop() { const d = G.def; letGo(); { const g = inSlot(0) || gunOf('pistol'); g.inv.loose += g.d.rev ? 18 : 30; } refill(); d.phase = 'shop'; go('shop'); game.sel = 99; defSave(); Snd.pick('crate'); }
+function openShop() { const d = G.def; letGo(); { const g = inSlot(0) || gunOf('pistol'); if (g.d.rev) g.inv.loose += 18; else g.supply(2); } /* 단계마다 권총 탄창 두 개(리볼버는 18발)를 거저 준다 */ refill(); d.phase = 'shop'; go('shop'); game.sel = 99; defSave(); Snd.pick('crate'); }
 function nextWave() { const d = G.def; refill(); d.wave++; Day.wave(d.wave); prep(PREP); }
 function backShop() { if (G.def.day) return say('물건은 방어 준비 화면에서 산다'); if (G.def.phase !== 'prep') return say('상점은 준비 시간에만 열 수 있다'); letGo(); refill(); go('shop'); game.sel = 99; defSave(); Snd.pick('crate'); } // 준비 시간에 Tab으로 다시 연 상점
 function leaveShop() { letGo(); refill(); game.mode = 'play'; }

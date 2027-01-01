@@ -94,9 +94,9 @@ function modFit(type, mods) { // 파츠를 모두 반영한 총의 제원 d와 �
   const d = { ...GUNS[type] }, fx = { ...MODFX }; for (const s of MSLOT) { const q = mods[s] && (s !== 'laser' || RAIL.on) && modOf(type, s, mods[s]); if (q) for (const k in q.fx) if (k === 'cap' || k === 'maxMags' || k === 'pen' || k === 'keep') d[k] = q.fx[k]; else if (MODFX[k]) fx[k] *= q.fx[k]; else fx[k] = Math.max(fx[k], q.fx[k]); }
   d.dmg *= fx.dmg; d.feed *= fx.jam; d.dbl *= fx.jam; d.skip *= fx.jam; if (fx.quiet) d.stove *= 1.2; d.seat *= type === 'shotgun' ? 1 : fx.seat; return { d, fx };
 }
-function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값). 새 탄창에 들어가지 않는 탄은 낱탄으로 돌린다
-  if (id) g.mods[slot] = id; else delete g.mods[slot]; g.fit(); const v = g.inv, cut = n => { const k = Math.min(n, g.d.cap); v.loose += n - k; return k; };
-  if (g.isTube) g.tube = cut(g.tube); else { if (g.mag) g.mag.n = cut(g.mag.n); v.mags = v.mags.map(cut); while (v.mags.length > g.d.maxMags) v.loose += v.mags.pop(); g.best(); }
+function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값). 새 탄창에 들어가지 않는 탄은 다른 탄창으로 옮겨 담는다
+  if (id) g.mods[slot] = id; else delete g.mods[slot]; g.fit(); const v = g.inv; let over = 0; const cut = n => { const k = Math.min(n, g.d.cap); over += n - k; return k; };
+  if (g.isTube) { g.tube = cut(g.tube); v.loose += over; } else { if (g.mag) g.mag.n = cut(g.mag.n); v.mags = v.mags.map(cut); while (v.mags.length > g.d.maxMags) over += v.mags.pop(); g.absorb(over); g.best(); }
 }
 function modText(q) { // 상점에 적는 효과
   const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.lamp) o.push('시야, 조준 거리 증가');

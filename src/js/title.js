@@ -34,9 +34,9 @@ const Title = (() => {
   const Z = 1.4, W = VW / Z, H = 360 / Z, FL = 236, DOORX = 86, MASTX = DOORX + 22, HIGH = 104; // Z: 장면을 키우는 배율, FL: 옥상 바닥, DOORX: 줄이 내려오는 자리, HIGH: 헬기 바퀴의 높이
   const GUN = { laser: 'light', sight: 'dot', fore: 'vert' }, HOLD = 52; // HOLD: 플레이어가 줄에서 멈추는 높이(발과 바닥 사이)
   const WAIT = [[16, 5.6, 0, 'pray', 1], [36, 9.3, 1, 'hug', 1, 'arm'], [58, 8.6, 1, 'hug', -1], [112, 2.2, 0, 'hurt', 1, 'leg'], [130, 7.9, 1, 'hug', -1], [150, 6.7, 0, 'hug', -1], [170, 5.2, 1, 'hug', -1, 'neck']]; // 구조를 기다리는 생존자마다의 [자리, 생김새의 씨앗, 섰으면 1, 앉은 자세, 보는 쪽, 물린 곳]
-  const HERD = { most: 8, gap: [1.5, 2.3], v: [11, 15], line: [250, 345], safe: 215, looks: [2, 14, 25, 0, 8, 37, 5, 24, 10, 33] }; // 몰려오는 좀비: most 한꺼번에 서 있는 수, gap 새로 나타나는 간격(초), v 걷는 빠르기, line 도어 거너가 쏘기 시작하는 자리(좀비마다 이 사이에서 다르다), safe 이보다 왼쪽(생존자 쪽)으로는 오지 못하고 반드시 맞는다, looks 옷차림(ZLOOK의 번호)
+  const HERD = { most: 8, gap: [1, 1.7], line: [255, 350], safe: 215 }; // 몰려오는 좀비: most 한꺼번에 서 있는 수, gap 새로 나타나는 간격(초), line 도어 거너가 쏘기 시작하는 자리(좀비마다 이 사이에서 다르다), safe 여기에 가까워지면 쉬지 않고 겨눈 대로 쏜다
   const SHOTS = 10, TOP = FL - 62, TALL = 70; // SHOTS: 생존자를 그려 두는 장수(앞뒤로 오가며 보여 준다), TOP과 TALL: 그 그림이 차지하는 높이
-  let stage = null, sign = null, crowd = [], sky0 = null, me = null, t0 = 0, last = -9; if (document.fonts) document.fonts.load('12px G11', '1').then(() => stage = null); // 건물의 동 번호는 글꼴이 오기 전에 그렸으면 다시 그린다
+  let stage = null, clean = null, sign = null, crowd = [], sky0 = null, me = null, t0 = 0, last = -9; if (document.fonts) document.fonts.load('12px G11', '1').then(() => stage = null); // 건물의 동 번호는 글꼴이 오기 전에 그렸으면 다시 그린다
   function rooftop() { // 하늘과 시내, 옥상
     let n = 7331; const r = () => (n = (n * 16807) % 2147483647) / 2147483647, sky = Apt.dusk(700, Day.LOOK.dusk);
     for (let i = 0; i < 30; i++) { const k = i / 30; blob(sky, `rgba(${40 + k * 30 | 0},${28 + k * 20 | 0},${52 + k * 22 | 0},${(.3 * (1 - k)).toFixed(3)})`, 402 + k * k * 46 + (r() - .5) * 8, 176 - k * 128, 4 + k * 20, 3 + k * 9, r); } // 멀리서 오르는 연기
@@ -52,18 +52,20 @@ const Title = (() => {
     const w = l.canvas.width, h = l.canvas.height, spot = (x, y, r, col, a) => { l.globalAlpha = a; l.drawImage(glowOf(col), (x - r) / 2, (y - r) / 2, r, r); l.globalAlpha = 1; }, q = l.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#c9bcd0'); q.addColorStop(.6, '#dccad2'); q.addColorStop(.86, '#a08c9c'); q.addColorStop(1, '#4a4252'); l.fillStyle = q; l.fillRect(0, 0, w, h); l.globalCompositeOperation = 'lighter'; spot(DOORX, FL - 20, 120, [200, 210, 236], .6); spot(300, FL - 26, 150, [255, 160, 110], .32); spot(250, FL - 24, 110, [220, 226, 240], .5);
     return l.canvas;
   }
-  const dim = c => { c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(lamp, 0, 0, W, H); c.imageSmoothingEnabled = false; c.globalCompositeOperation = 'source-over'; };
-  function compose() { // 바탕: 하늘, 시내, 옥상
+  const UP = 4, GROUND = FL + UP, CUT = 130; // CUT: 이 위는 하늘뿐이라 빛을 미리 곱해 두고, 아래만 매번 곱한다
+  // UP: 좀비의 세계는 바닥이 타일의 줄(16의 배수)에 오도록 장면보다 4 내려가 있다
+  function compose() { // 바탕: 하늘과 시내는 화면의 크기로 미리 키워 두고, 옥상은 피가 묻을 수 있게 게임의 배경처럼 따로 둔다
     const c = mk(W, H), { sky, deck } = rooftop(); lamp ??= light(); blit(c, sky, -34, 0);
     for (const [x, col] of [[20, [255, 40, 40]], [332, [60, 110, 255]]]) { c.globalAlpha = .4; c.drawImage(glowOf(col), x, 164, 84, 66); c.globalAlpha = 1; } // 멀리 선 경찰차의 빛
-    blit(c, deck, -2, 0); Infil.art.coil(c, DOORX, FL, 2); dim(c); const k = cv.width / VW, o = document.createElement('canvas'), g = o.getContext('2d'); o.width = cv.width; o.height = Math.round(GH * k); g.scale(k * Z, k * Z); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c.canvas, 0, 0, W, H); return o; // 화면의 크기로 미리 키워 둔다
+    clean = mk(W + 8, H + 8); blit(clean, deck, -2, UP); Infil.art.coil(clean, DOORX, GROUND, 2); S = null;
+    const k = cv.width / VW, o = document.createElement('canvas'), g = o.getContext('2d'); o.width = cv.width; o.height = Math.round(GH * k); g.scale(k * Z, k * Z); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c.canvas, 0, 0, W, H); g.beginPath(); g.rect(0, 0, W, CUT); g.clip(); g.globalCompositeOperation = 'multiply'; g.drawImage(lamp, 0, 0, W, H); return o;
   }
-  function people(k) { // 생존자의 k번째 장. 투명한 바탕에 그린 뒤 빛을 곱한다
+  function people(k) { // 생존자의 k번째 장. 투명한 바탕에 그린다
     const c = mk(W, TALL), keep = game.time, t = k * .17; c.translate(0, -TOP); game.time = 40 + t;
     try {
       for (const [x, seed, up, pose, face, bit] of WAIT) { const f = Raid.waiter(seed, up, pose, face); if (bit) Object.assign(f, { bit: true, known: true, mark: bit, act: up && bit === 'arm' ? 'clutch' : '' }); stamp(c, bake(null, q => Raid.drawMan(q, f)), x, FL - 3, face, 0); }
     } finally { game.time = keep; }
-    const m = mk(W, TALL); blit(m, c.canvas, 0, 0); c.save(); dim(c); c.restore(); c.globalCompositeOperation = 'destination-in'; c.translate(0, TOP); blit(c, m.canvas, 0, 0); return c.canvas;
+return c.canvas;
   }
   // ---------- 헬기와 줄, 레펠하는 플레이어 ----------
   const mixT = (a, b, k) => a + (b - a) * k, ez = k => (k = Math.max(0, Math.min(1, k))) * k * (3 - 2 * k), SLIDE = [.5, 1.5]; // SLIDE: 메인 화면을 열고 나서 내려오기 시작하는 때와 멈추는 때
@@ -72,43 +74,48 @@ const Title = (() => {
   const figure = () => { const c = mk(112, 88); Infil.art.put(c, 56, 64, 1, Infil.art.HANG({}, { type: 'rifle', mods: GUN, at: [-4, -17], r: 1.32, back: 1 }, 0)); c.save(); shade1(c); c.restore(); return c.canvas; }; // 플레이어: 총은 등에 메고 두 손과 두 발로 줄을 잡는다
   const halo = (c, x, y, r, col, a) => { c.globalAlpha = a; c.drawImage(glowOf(col), x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; };
   // ---------- 몰려오는 좀비와 도어 거너의 사격 ----------
-  const GUNX = 24, GUNY = -39, BARREL = 25, STEPS = 14, RPS = 12; // GUNX, GUNY: 로터 축과 바퀴에서 잰 총 받침의 자리, BARREL: 받침에서 총구까지, STEPS: 걸음 한 바퀴를 그려 두는 장수, RPS: 1초에 쏘는 발수(M240의 분당 약 700발)
-  let S = null, gaits = {}; const any = (a, b) => a + Math.random() * (b - a), drift = t => [Math.sin(t * 1.1) * 1.8 + Math.sin(t * .47) * 1.4, Math.sin(t * 1.7) * 1.7]; // drift: 떠 있는 헬기의 흔들림
-  const body = (look, phase, dead) => ({ kind: 'walker', look, seed: 1.7 + look * 1.31, face: -1, phase, hurt: {}, cut: {}, wounds: dead ? [0, 1, 2].map(i => ({ part: 'body', at: -9, h: look + i, s: 1, run: 3, o: 0, u: .2 + i * .28, v: .15 + i * .22 })) : [], headGone: 0, mv: look % MOVES.walker.length, gait: null, moving: !dead, dt: dead ? .5 : undefined, w: 10, h: 34, wa: dead ? 0 : look % 3 ? 0 : 4, jolt: 0, vest: '', helm: ZLOOK[look].gear === 'police' ? 'cap' : '', kit: null });
-  function walkPic(look, k) { // 걸음의 k번째 장. k가 -1이면 맞아 쓰러지는 모습. 옥상의 빛을 곱해 둔다
-    return gaits[look + '/' + k] ??= (() => { const p = k / STEPS * Math.PI * 2, z = body(look, p, k < 0), s = bake(null, q => drawZombie(q, z, (p - z.seed) / 1.7)), c = mk(112, 88); blit(c, s.canvas, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#cdbcc2'; c.fillRect(0, 0, 112, 88); c.globalCompositeOperation = 'destination-in'; blit(c, s.canvas, 0, 0); return c.canvas; })();
+  // 메인 화면만의 작은 세계(S.G)를 두고, 움직이고 그리는 동안 게임의 G와 바꿔 끼운다. 그래서 걷기, 상처, 떨어져 나가는 살점, 쓰러지는 몸, 핏자국이 모두 게임의 함수(zombie, damage, effects, drawLiving, drawCorpse) 그대로다
+  const GUNX = 24, GUNY = -39, BARREL = 25, MG = { dmg: 70, pen: [4, .85], keep: .72, rpm: 650, spread: .02 }, WASH = [1, .1]; // GUNX, GUNY: 로터 축과 바퀴에서 잰 총 받침의 자리, BARREL: 받침에서 총구까지, MG: 격리거점 방어의 M240B와 같은 값, WASH: 몇 초마다 얼마씩 핏자국과 시체를 지우는지. 켜 둔 채로 오래 두어도 쌓이지 않는다
+  let S = null; const any = (a, b) => a + Math.random() * (b - a), drift = t => [Math.sin(t * 1.1) * 1.8 + Math.sin(t * .47) * 1.4, Math.sin(t * 1.7) * 1.7]; // drift: 떠 있는 헬기의 흔들림
+  function within(fn) { const g = G, v = Snd.gate; G = S.G; Snd.gate = 0; try { return fn(); } finally { G = g; Snd.gate = v; } } // 소리는 내지 않는다
+  const comer = x => { const z = addZ('walker', x, GROUND); z.awake = true; z.ground = true; z.line = any(...HERD.line); };
+  function reset() {
+    const w = 32, rows = 16, t = new Array(w * rows).fill(0), img = mk(W + 8, H + 8); t.fill(1, 15 * w); blit(img, clean.canvas, 0, 0);
+    S = { aim: .7, tgt: null, left: 0, wait: 1.2, next: 0, kick: 0, spawn: 1, wash: WASH[0], spot: [320, FL - 18], G: { st: { id: 'title', theme: 'apt' }, b: { w, rows, t, floor: GROUND, boards: [], barrels: [], targets: [], lights: [], doors: [], cps: [], signs: [], props: [], events: [] }, W: w * TS, H: rows * TS, cam: 0, camY: 0, shake: 0, img: img.canvas, z: [], folk: [], vics: [], corpses: [], items: [], parts: [], cases: [], tracers: [], flashes: [], gibs: [], pools: [], drips: [], guns: [], stash: [], t: 0, stat: { shots: 0, hits: 0, heads: 0, kills: 0 }, p: { x: 120, y: GROUND, face: 1, crouch: 0, w: 10, h: 32, hp: 100, vx: 0, vy: 0, ground: true } } };
+    within(() => { for (let i = 0; i < HERD.most - 1; i++) comer(300 + i * 24 + any(-5, 5)); });
   }
-  const comer = x => { const live = S.z.map(z => z.look), l = HERD.looks.filter(k => !live.includes(k)), look = l[Math.random() * l.length | 0] ?? HERD.looks[0]; return { look, x, v: any(...HERD.v), p: any(0, 6), hp: 3 + (Math.random() * 3 | 0), back: (Math.random() * 3 | 0) * 2, line: any(...HERD.line), amp: gaitOf(body(look, 0)).amp, jolt: 0, dt: -1, dir: 1 }; };
-  function reset() { S = { z: [], aim: .7, tgt: null, left: 0, wait: 1.2, next: 0, kick: 0, spawn: 1, lines: [], bits: [], marks: [] }; for (let i = 0; i < HERD.most - 1; i++) S.z.push(comer(300 + i * 24 + any(-5, 5))); }
-  function spray(x, y, n, col, v, up) { for (let i = 0; i < n; i++) S.bits.push({ x, y, vx: any(-.3, 1) * v, vy: -any(.1, 1) * up, t: any(.3, .7), col: col[i % col.length], s: any(.7, 1.8) }); }
-  function tick(dt, t) {
-    const [ox, oy] = drift(t), gx = MASTX + GUNX + ox, gy = FL - HIGH + GUNY + oy, live = S.z.filter(z => z.dt < 0);
-    if ((S.spawn -= dt) <= 0) { S.spawn = any(...HERD.gap); if (live.length < HERD.most) S.z.push(comer(W + 14)); }
-    for (const z of S.z) { if (z.dt >= 0) { z.dt += dt; if (z.dt < .45) z.x += z.dir * 20 * dt; continue; } z.jolt = Math.max(0, z.jolt - dt * 6); const d = z.v * dt * (1 - z.jolt * .8); z.x -= d; z.p += d * 1.57 / z.amp; } // 디딘 발이 미끄러지지 않게 보폭만큼 걸음을 넘긴다
-    S.z = S.z.filter(z => z.dt < 9);
-    const first = live.sort((a, b) => a.x - b.x)[0]; if (S.tgt && S.tgt.dt >= 0) { S.tgt = null; S.left = Math.min(S.left, 2); } if (first && (!S.tgt || first.x < HERD.safe + 25)) S.tgt = first; // 가장 앞선 좀비를 노린다
-    const g = S.tgt, [tx, ty] = g ? [g.x + 2, FL - g.back - 20] : S.spot || [320, FL - 18]; S.spot = [tx, ty]; const want = Math.atan2(ty - gy, tx - gx); S.aim += (want - S.aim) * Math.min(1, dt * 8); S.kick -= dt; S.wait -= dt; S.next -= dt;
-    const near = g && g.x < HERD.safe + 20; if (g && S.left <= 0 && S.wait <= 0 && g.x < g.line && Math.abs(want - S.aim) < .06 || near && S.left <= 0) S.left = 5 + (Math.random() * 5 | 0);
-    if (S.left > 0 && S.next <= 0) { // 한 발
-      S.next = 1 / RPS; S.left--; S.kick = .045; if (S.left <= 0) S.wait = any(.35, .9); const a = S.aim, mx = gx + Math.cos(a) * BARREL, my = gy + Math.sin(a) * BARREL, hit = g && (near || Math.random() < .62); let hx, hy;
-      if (hit) { hx = g.x + any(-3, 4); hy = FL - g.back - any(13, 31); g.jolt = 1; spray(hx, hy, 7, ['#8c1219', '#5e0a10', '#b3222a'], 42, 34); if (--g.hp <= 0 || near) { g.dt = 0; g.dir = Math.random() < .75 ? 1 : -1; } } else { hx = tx + any(-16, 20); hy = FL - any(0, 4); spray(hx, hy, 5, ['#b9b2b4', '#8a8588', '#ffd98a'], 30, 60); S.bits.push({ x: hx, y: hy - 2, vx: 5, vy: -9, t: .6, puff: 1 }); S.marks.push([hx, hy]); if (S.marks.length > 26) S.marks.shift(); }
-      S.lines.push({ a: [mx, my], b: [hx, hy], t: .06 }); S.bits.push({ x: gx + 2, y: gy + 1, vx: any(-14, 4), vy: any(-22, -6), t: 1.6, col: '#e0b050', s: 1.3, brass: 1 });
+  function shot(x0, y0, a) { // 한 발. 살을 뚫고 뒤의 좀비까지 간다(defend.js의 shootRay와 같은 셈). 7.62mm라 상처는 Mk.14와 같다
+    const ca = Math.cos(a), sa = Math.sin(a), seen = new Set(); let x = x0, y = y0, dmg = MG.dmg, n = 0;
+    for (let i = 0; i < 520; i += 2) {
+      x = x0 + ca * i; y = y0 + sa * i; if (x > G.W - 20) break; if (tile(x, y) === 1) { for (let k = 0; k < 3; k++) part(x, GROUND - 1, rand(-60, 60), rand(-90, 10), .3, '#ffd98c', 1, 300); for (let k = 0; k < 4; k++) part(x + rand(-2, 2), GROUND - 1, rand(-14, 14), rand(-34, -8), rand(.3, .8), 'rgba(196,188,192,.35)', rand(1, 2.5), 10); stain('rgba(14,12,16,.7)', x - .5, GROUND, 1.5, 1); break; }
+      const z = G.z.find(q => !seen.has(q) && zone(q, x, y)); if (!z) continue; seen.add(z); const zn = zone(z, x, y), pt = hitPart(z, zn, y), head = zn === 'head';
+      wound(z, pt, y, 'mk14', 1); bleed(z, x, y, ca, 'mk14'); splash(x + ca * 12, y, 1, .9, Math.random() < .5 ? 'streak' : ''); damage(z, dmg * (head ? 3 : 1), ca, head, { [pt]: dmg }, 'mk14'); if (++n >= MG.pen[0] || Math.random() > MG.pen[1]) break; dmg *= MG.keep;
     }
-    for (const l of S.lines) l.t -= dt; S.lines = S.lines.filter(l => l.t > 0); for (const b of S.bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.puff) continue; b.vy += 320 * dt; if (b.y > FL - 1) { b.y = FL - 1; b.vy *= b.brass ? -.3 : 0; b.vx *= .4; } } S.bits = S.bits.filter(b => b.t > 0);
+    return [x, y];
   }
-  function horde(c) { // 좀비와 시체, 탄흔
-    c.fillStyle = 'rgba(14,12,16,.6)'; for (const [x, y] of S.marks) c.fillRect(x, y, 1.6, .8);
-    for (const z of [...S.z].sort((a, b) => (b.dt >= 0) - (a.dt >= 0) || b.back - a.back || b.x - a.x)) {
-      const y = FL - z.back, k = ((Math.floor(z.p / 6.2832 * STEPS) % STEPS) + STEPS) % STEPS; c.save();
-      if (z.dt >= 0) { const f = Math.min(1, z.dt / .42), u = f * f, pool = Math.min(1, Math.max(0, z.dt - .4) / 1.5), a = Math.min(1, (9 - z.dt) / 1.5); c.globalAlpha = a; c.fillStyle = 'rgba(84,10,16,.8)'; c.beginPath(); c.ellipse(z.x + z.dir * 20, y - 1, 13 * pool, 1.8 * pool, 0, 0, 7); c.fill(); c.translate(z.x, y - 4 * u); c.rotate(z.dir * u * 1.5); }
-      else { c.translate(z.x, y); c.rotate(z.jolt * .09); }
-      c.scale(-1, 1); c.drawImage(walkPic(z.look, z.dt >= 0 ? -1 : k), -56, -64, 112, 88); c.restore();
+  const tick = (dt, t) => S && within(() => {
+    const [ox, oy] = drift(t), gx = MASTX + GUNX + ox, gy = FL - HIGH + GUNY + oy + UP; G.t += dt;
+    if ((S.spawn -= dt) <= 0) { S.spawn = any(...HERD.gap); if (G.z.length < HERD.most) comer(W + 18); }
+    for (const z of [...G.z]) zombie(z, dt);
+    const first = [...G.z].sort((a, b) => a.x - b.x)[0]; if (S.tgt && S.tgt.hp <= 0) { S.tgt = null; S.left = Math.min(S.left, 2); } if (first && (!S.tgt || first.x < HERD.safe + 30)) { if (S.tgt !== first) S.high = Math.random() < .25 ? 30 : any(15, 24); S.tgt = first; } // 가장 앞선 좀비를 노린다
+    const g = S.tgt, near = g && g.x < HERD.safe + 30; if (g) S.spot = [g.x - 1, GROUND - (g.crawl ? 7 : S.high)]; const want = Math.atan2(S.spot[1] - gy, S.spot[0] - gx); S.aim += (want - S.aim) * Math.min(1, dt * 9); S.kick -= dt; S.wait -= dt; S.next -= dt;
+    if (g && S.left <= 0 && (near || S.wait <= 0 && g.x < g.line && Math.abs(want - S.aim) < .05)) S.left = 4 + (Math.random() * 5 | 0);
+    if (S.left > 0 && S.next <= 0) {
+      S.next = 60 / MG.rpm; S.left--; S.kick = .045; if (S.left <= 0) S.wait = any(.3, .8); const a = S.aim, mx = gx + Math.cos(a) * BARREL, my = gy + Math.sin(a) * BARREL, [x1, y1] = shot(mx, my, a + (Math.random() + Math.random() - 1) * MG.spread * (near ? .3 : 1));
+      G.flashes.push({ x: mx, y: my, a, t: .05, big: any(.9, 1.25), mg: any(.6, 1.2) }); G.tracers.push({ x0: mx, y0: my, x1, y1, t: .05 }); G.cases.push({ x: gx + 2, y: gy + 2, vx: rand(-45, 5), vy: rand(10, 60), r: rand(0, 3), t: 5, type: 'rifle', cal: '7.62' }); part(gx + 4, gy, rand(15, 70), rand(-70, -10), .7, pickOf(['#7c828d', '#c9ced8']), 1, 420);
     }
+    effects(dt); if (G.cases.length > 60) G.cases.shift();
+    if ((S.wash -= dt) <= 0) { S.wash = WASH[0]; const c = G.img.getContext('2d'); c.globalAlpha = WASH[1]; blit(c, clean.canvas, 0, 0); c.globalAlpha = 1; }
+  });
+  function horde(c) { // 좀비, 시체, 살점, 탄피, 피. 게임의 drawWorld와 같은 차례
+    drySoon(); Pace.turn(); for (const z of G.corpses) drawCorpse(c, z); for (const z of G.z) drawLiving(c, z);
+    for (const q of G.gibs) { c.save(); c.translate(hq(q.x), hq(q.y)); c.rotate(q.r); blit(c, q.img, -20, -20); c.restore(); }
+    for (const q of G.cases) { c.save(); c.translate(q.x, q.y); if (!q.rest) c.rotate(q.r); R(c, '#f0c765', -1, -.5, 2.5, 1); c.restore(); } for (const q of G.parts) R(c, q.col, q.x, q.y, q.s, q.s);
   }
-  function fire(c) { // 예광탄, 총구 화염, 피와 먼지와 탄피
-    for (const b of S.bits) if (b.puff) { c.globalAlpha = .3 * b.t / .6; c.fillStyle = '#cfc6c6'; c.beginPath(); c.arc(b.x, b.y, 7 - b.t * 8, 0, 7); c.fill(); } else { c.globalAlpha = Math.min(1, b.t * 4); c.fillStyle = b.col; c.fillRect(b.x, b.y, b.s, b.brass ? .8 : b.s); } c.globalAlpha = 1;
-    for (const { a, b, t } of S.lines) { c.globalAlpha = Math.min(1, t / .06); c.lineCap = 'round'; for (const [col, w] of [['rgba(255,170,70,.45)', 2.4], ['#fff0c0', .9]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } c.globalAlpha = 1; }
-    if (S.kick > 0) { const [x, y] = S.lines.length ? S.lines[S.lines.length - 1].a : [0, 0]; if (!x) return; halo(c, x, y, 26, [255, 190, 90], .6); c.save(); c.translate(x, y); c.rotate(S.aim); const n = any(8, 13); for (const [col, k] of [['#ff9a3a', 1], ['#fff2c4', .6]]) { c.fillStyle = col; c.beginPath(); c.moveTo(-1, 0); c.lineTo(n * .3 * k, -3.6 * k); c.lineTo(n * k, 0); c.lineTo(n * .3 * k, 3.6 * k); c.closePath(); c.fill(); } c.restore(); }
+  function fire(c) { // 스스로 빛나는 것: 예광탄, 총구 화염, 좀비의 눈
+    for (const q of G.tracers) { c.globalAlpha = .7; L(c, '#ffe9a8', q.x0, q.y0, q.x1, q.y1, 1); c.globalAlpha = 1; }
+    for (const f of G.flashes) { halo(c, f.x, f.y, 26, [255, 190, 90], .6); c.save(); c.translate(f.x, f.y); c.rotate(f.a); const s = f.big * .8, k = f.mg * s; P(c, '#ffb03a', [[0, -4 * s], [16 * s, -1], [16 * s, 1], [0, 4 * s]]); P(c, '#fff6cf', [[0, -2 * s], [10 * s, 0], [0, 2 * s]]); for (const v of [-1, 1]) { P(c, '#ff9a2e', [[-2, 0], [2, 0], [5 * k, v * 6 * k]]); P(c, '#fff0b8', [[-1, 0], [1, 0], [3 * k, v * 3.5 * k]]); } P(c, '#ffd36b', [[4, -1.5], [22 * k, 0], [4, 1.5]]); c.restore(); }
+    for (const z of G.z) if (z.eye && !(z.fall > 0)) R(c, 'rgba(255,226,120,.85)', z.x + z.face * z.eye[0] - .5, z.y + z.eye[1], 1, .5);
   }
   function crew(g, hx, hy, dx, t) { // 헬기 승무원 둘: 문가에 앉아 줄을 내려다보는 사람과, 사수 창에서 기관총으로 좀비를 쏘는 도어 거너
     const A = Infil.art, nod = Math.sin(t * .8) * .05, box = (x, y, w, h, fn) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); fn(); g.restore(); };
@@ -136,12 +143,14 @@ const Title = (() => {
   function dust(c, t) { c.fillStyle = '#d8c0b0'; for (let i = 0; i < 26; i++) { const u = (t * .85 + i * .137) % 1, d = i % 2 ? 1 : -1; c.globalAlpha = .19 * (1 - u) * Math.min(1, u * 6); c.beginPath(); c.arc(DOORX + d * (8 + u * (100 + hash(i) * 80)), FL - 2 - u * (5 + hash(i + 9) * 15), 3 + u * 11, 0, 7); c.fill(); } c.globalAlpha = 1; } // 하강풍에 쓸리는 먼지
 
   function draw(c) {
-    const t = game.time; if (!S || t - last > .5 || t < last) { t0 = last = t; reset(); } tick(Math.min(.05, t - last), t); last = t; stage ??= compose(); if (crowd.length < SHOTS) crowd.push(people(crowd.length)); const n0 = Math.floor(t / .1) % (SHOTS * 2 - 2), k0 = Math.min(crowd.length - 1, n0 < SHOTS ? n0 : SHOTS * 2 - 2 - n0);
-    R(c, '#0b0908', 0, 0, VW, GH); c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; c.drawImage(stage, 0, 0, VW, GH); c.scale(Z, Z); fly(c, t, t - t0); horde(c); c.drawImage(crowd[k0], 0, TOP, W, TALL); fire(c); dust(c, t); c.restore();
+    const t = game.time; stage ??= compose(); if (!S || t - last > .5 || t < last) { t0 = last = t; reset(); } tick(Math.min(.05, t - last), t); last = t; if (crowd.length < SHOTS) crowd.push(people(crowd.length)); const n0 = Math.floor(t / .1) % (SHOTS * 2 - 2), k0 = Math.min(crowd.length - 1, n0 < SHOTS ? n0 : SHOTS * 2 - 2 - n0);
+    R(c, '#0b0908', 0, 0, VW, GH); c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; c.drawImage(stage, 0, 0, VW, GH); c.scale(Z, Z); c.save(); c.beginPath(); c.rect(0, CUT, W, H - CUT); c.clip(); { const y = (CUT + UP) * HD, h = S.G.img.height - y; c.drawImage(S.G.img, 0, y, S.G.img.width, h, 0, CUT, W + 8, h / HD); }
+    c.save(); c.translate(0, -UP); within(() => horde(c)); c.restore(); c.imageSmoothingEnabled = true; c.drawImage(crowd[k0], 0, TOP, W, TALL); c.globalCompositeOperation = 'multiply'; c.drawImage(lamp, 0, 0, W, H); c.globalCompositeOperation = 'source-over'; c.restore(); // 빛은 한꺼번에 곱한다
+    fly(c, t, t - t0); c.save(); c.translate(0, -UP); within(() => fire(c)); c.restore(); dust(c, t); c.restore();
     // 로고와 메뉴가 놓이는 오른쪽 하늘을 어둡게. 아래의 좀비는 가리지 않는다
     for (let i = 0; i < 3; i++) { const y = [0, 215, 285][i], b = [215, 285, 285][i]; if (b <= y) continue; const g = c.createLinearGradient(400, 0, VW, 0); g.addColorStop(0, 'rgba(8,6,14,0)'); g.addColorStop(.4, 'rgba(8,6,14,.5)'); g.addColorStop(1, 'rgba(8,6,14,.68)'); c.fillStyle = g; if (!i) c.fillRect(400, 0, VW - 400, b); else for (let k = 0; k < 14; k++) { c.globalAlpha = 1 - (k + .5) / 14; c.fillRect(400, y + k * 5, VW - 400, 5); } c.globalAlpha = 1; }
     if (!sign) { const k = cv.width / VW; sign = document.createElement('canvas'); sign.width = Math.round(VW * k); sign.height = Math.round(110 * k); const g = sign.getContext('2d'); g.scale(k, k); logo(g, 16); } c.drawImage(sign, 0, 0, VW, 110); T(c, "You can't save everyone", X0, 100, '#e4ded8', 9);
     const n = store.get('raids', { n: 0, saved: 0 }); if (n.n) T(c, `지금까지 작전 ${n.n}번, 구조 ${n.saved || 0}명`, 10, 353, '#e8e6f4', 11);
   }  const logoAt = (c, x, y, k) => { c.save(); c.translate(x, y); c.scale(k, k); c.translate(-X0 - LW / 2, -36); logo(c, 0); c.restore(); }; // 로고만 그린다. x, y: 가운데, k: 배율(인트로의 끝)
-  return { draw, logoAt, tick, get horde() { return S; }, X0, Y0, STEP, ROWH };
+  return { draw, logoAt, tick, get horde() { return S && S.G; }, X0, Y0, STEP, ROWH };
 })();

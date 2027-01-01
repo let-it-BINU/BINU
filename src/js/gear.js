@@ -5,7 +5,7 @@ const Gear = (() => {
     bar: { name: '쇠지렛대', use: '막은 판자를 한 번에 모두 뜯는다', T: .56, hit: .24, cost: 11, dmg: 66, reach: 38, stun: .75, push: 170, max: 2, price: 120, len: 20 },
     sledge: { name: '슬레지해머', use: '가구로 막히거나 잠긴 문을 한 번에 연다', T: .98, hit: .46, cost: 21, dmg: 175, reach: 41, stun: 1.2, push: 270, max: 3, price: 160, len: 21 },
     ammo: { name: '탄약 가방', use: '내려놓으면 모든 탄약을 다시 채운다', bag: 1, uses: 4, price: 20, len: 20 }, // uses: 가방 하나로 채워 줄 수 있는 사람 수
-    med: { name: '의료 가방', use: '내려놓으면 체력을 모두 회복한다', bag: 1, uses: 4, price: 20, len: 20 }
+    med: { name: '의료 가방', use: '체력을 모두 회복하고 감염을 치료한다', bag: 1, uses: 4, price: 20, len: 20 }
   };
   const KEYS = ['bar', 'sledge', 'ammo', 'med'], PLACE = 1.1; // PLACE: 가방을 내려놓느라 좌클릭을 누르고 있는 초
   const isBag = k => !!(KIND[k] && KIND[k].bag);

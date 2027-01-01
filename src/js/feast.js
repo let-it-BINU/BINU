@@ -115,7 +115,7 @@ function feast(dt) { // 플레이어가 쓰러진 뒤의 세상. 살아 있는 �
   if (G.raid) Raid.squad(dt);
   const v = meVic(), p = G.p; p.hurt = Math.max(0, p.hurt - dt * .9); G.msgT -= dt; G.hintT = 0; if (!v) return;
   for (const l of [G.z, G.corpses, G.items, G.gibs]) for (const q of l) q.vis = Math.min(1, (q.vis || 0) + dt * 2);
-  if (DEMO.fast && v.dt > 2.4) { DEMO.fast = false; v.dt = TURN - 1.5; v.eat = Math.max(v.eat, 9); v.cut.armF = 'low'; openBelly(v); } if (v.tu === undefined && v.dt >= TURN && v.eat > 2 && (v.will ??= !!DEMO.rise || Math.random() < TURNP)) turned(v);
+  if (DEMO.fast && v.dt > 2.4) { DEMO.fast = false; v.dt = TURN - 1.5; v.eat = Math.max(v.eat, 9); v.cut.armF = 'low'; openBelly(v); } if (v.tu === undefined && v.dt >= (v.ill ? 3.5 : TURN) && (v.eat > 2 || v.ill) && (v.will ??= !!DEMO.rise || Math.random() < TURNP)) turned(v);
   for (const z of [...G.z]) {
     if (v.tu !== undefined) { z.stun -= dt; z.pushed -= dt; z.flash -= dt; z.wa = (z.wa || 0) * .9; z.jolt = (z.jolt || 0) * .9; if (z.up > 0) { z.up -= dt; z.vx = 0; z.moving = false; move(z, dt); continue; } if (z.away && z.wt <= dt) { z.away = 0; z.wd = Math.sign(z.x - v.x) || 1; z.wt = rand(2, 5); } wander(z, dt, z.crawl ? 9 : z.kind === 'runner' ? 26 : 17, gaitOf(z).rate * (z.crawl ? 1.15 : 1)); z.lv = (z.lv ?? 2) + (leanOf(z) - (z.lv ?? 2)) * Math.min(1, dt * 6); if ((z.groan -= dt) < 0) { z.groan = rand(3, 8); Snd.voice(z, 'idle'); } if (G.def) defBlock(z); continue; } // 다 먹고 흩어진다
     if (!z.fd && Math.abs(z.y - v.floor) < 24 && Math.abs(z.x - v.x) < 520) claim(z, v, true); if (z.fd && z.fd.v === v && z.fd.m) v.feast = true;
@@ -124,7 +124,7 @@ function feast(dt) { // 플레이어가 쓰러진 뒤의 세상. 살아 있는 �
   }
   G.cam += (clamp(v.x - VIEW / 2, 0, G.W - VIEW) - G.cam) * Math.min(1, dt * 3);
 }
-const fallShow = () => { const v = meVic(); return v && v.feast ? FALLSHOW : FALLWAIT; }, menuUp = () => game.mode !== 'dead' || game.dt > fallShow(); // menuUp: 결과 화면을 띄울 때가 되었는지
+const fallShow = () => { const v = meVic(); return v && (v.feast || v.ill) ? FALLSHOW : FALLWAIT; }, menuUp = () => game.mode !== 'dead' || game.dt > fallShow(); // menuUp: 결과 화면을 띄울 때가 되었는지
 const deadK = () => G && game.mode === 'dead' ? clamp(game.dt / 1.2, 0, 1) : 0; // 시야의 그림자를 걷어 내는 정도
 function deathCam() { const v = game.mode === 'dead' && meVic(); if (!v) return [0, 0, VIEW, VH]; const s = 1 + (.65 - .35 * ease(turnK())) * ease(clamp((game.dt - .5) / 2, 0, 1)), w = VIEW / s, h = VH / s; return [clamp(v.x - G.cam - w / 2, 0, VIEW - w), clamp(v.floor - G.camY - h * .84, 0, VH - h), w, h]; } // 쓰러진 몸으로 천천히 다가간다
 

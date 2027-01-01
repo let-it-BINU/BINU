@@ -6,7 +6,7 @@ const magFull = t => { const g = gunOf(t); return g.inv.mags.length >= g.d.maxMa
 const sideRev = () => { const g = inSlot(0); return g && g.d.rev ? g : null; }; // 1번에 리볼버를 넣었으면 9mm 탄약 칸이 .38로 바뀐다
 const WARES = [
   [ { name: '응급 붕대 키트', desc: '내 체력 +50', price: 50, was: 1290, sold: '9.8만', star: 4.8, no: () => G.p.hp >= 100 && '체력 가득', buy() { G.p.hp = Math.min(100, G.p.hp + 50); }, pic: c => medPic(c, '#d23a3a') },
-    { name: '종합 치료 세트', desc: '내 체력을 전부 회복', price: 85, was: 3990, sold: '2.1만', star: 4.9, no: () => G.p.hp >= 100 && '체력 가득', buy() { G.p.hp = 100; }, pic: c => medPic(c, '#2f9e5b') },
+    { name: '종합 치료 세트', desc: '체력 전부 회복, 감염 치료', price: 85, was: 3990, sold: '2.1만', star: 4.9, no: () => G.p.hp >= 100 && !Grab.sick() && '체력 가득', buy() { G.p.hp = 100; Grab.cure(); }, pic: c => medPic(c, '#2f9e5b') },
     { name: '동료 치료', desc: () => G.def.ally.down ? '새 동료가 자리를 이어받는다' : '동료 체력 전부 회복', price: () => G.def.ally.down ? 140 : 70, was: 8800, sold: '4,021', star: 5, no: () => G.def.ally.hp >= G.def.ally.max && '동료 건강함', buy() { const a = G.def.ally; a.hp = a.max; a.down = false; a.armed = undefined; G.vics = G.vics.filter(v => v.who !== 'ally'); }, pic: c => outlined(c, -4, 21, 1, 0, t => drawAlly(t, { aim: 0, kick: 0, time: 0, mg: false, load: 0 })) } ],
   null,
   null,

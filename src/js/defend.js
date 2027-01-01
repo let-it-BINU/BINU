@@ -64,7 +64,7 @@ function spawnZ() {
 const PAY = { walker: 10, strider: 13, runner: 15 };
 function defKill(z, head) { if (G.def.day) return; /* 캠페인의 코인은 구조한 생존자로만 번다 */ const d = G.def, n = PAY[z.kind] + (head ? 4 : 0); d.coins += n; d.earned += n; d.pops.push({ x: z.x, y: z.y - 40, t: 1.1, s: '+' + n }); }
 function refill() { // 쉬는 동안 동료가 산탄총의 튜브를 채워 둔다
-  cur().stow(); for (const g of owned()) if (g.isTube) { const v = g.inv, k = Math.min(g.d.cap - g.tube, v.loose); v.loose -= k; g.tube += k; }
+  Nade.fill(); cur().stow(); for (const g of owned()) if (g.isTube) { const v = g.inv, k = Math.min(g.d.cap - g.tube, v.loose); v.loose -= k; g.tube += k; }
 }
 const letGo = () => { for (const k in keys) keys[k] = false; mouse.l = mouse.r = mouse.lp = false; };
 function openShop() { const d = G.def; letGo(); { const g = inSlot(0) || gunOf('pistol'); if (g.d.rev) g.inv.loose += 18; else g.supply(2); } /* 단계마다 권총 탄창 두 개(리볼버는 18발)를 거저 준다 */ refill(); d.phase = 'shop'; go('shop'); game.sel = 99; defSave(); Snd.pick('crate'); }

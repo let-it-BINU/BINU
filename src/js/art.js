@@ -449,6 +449,7 @@ function copHead(c, hx, y, see, K = {}) { // 구조대원의 머리. K가 없으
   P(c, mask ? ['#7d848f', '#575d67', '#3a3f47'] : SK, [[hx - 3.5, y + 2], [hx + 3.5, y + 2], [hx + 4.5, y + 4.5], [hx + 4, y + 7], [hx + 2, y + 8.5], [hx - 3, y + 7.5]]); if (mask) L(c, '#444a53', hx + .5, y + 6.5, hx + 3.5, y + 5.5, .5); else { R(c, SK[2], hx + 2.5, y + 6, 1.5, .5); R(c, SK[1], hx + 4, y + 4, .5, 1); if (K.beard) P(c, hair, [[hx - .5, y + 5.5], [hx + 1.5, y + 6.8], [hx + 4, y + 6.8], [hx + 3.6, y + 7.6], [hx + 2, y + 8.5], [hx - .8, y + 7.6]]); } // 복면 또는 맨얼굴
   P(c, SK, [[hx + .5, y + 2], [hx + 4, y + 2], [hx + 4.5, y + 4], [hx + .5, y + 4]]); R(c, '#fff', hx + 2, y + 2.5, 1.5, 1); if (see > .5) { R(c, SK[1], hx + 2, y + 2.5, 1.5, .5); R(c, '#2a1a1a', hx + 2.5, y + 3, 1, .5); } else R(c, '#2a1a1a', hx + 3, y + 2.5, .5, 1); if (mask) R(c, SK[2], hx + .5, y + 3.5, 1.5, .5); // 눈가
   copHat(c, hx, y, K, mask, hat, hair, hl);
+  if (K.nv !== undefined) Nvg.small(c, hx, y, K.nv); // 헬멧에 단 야시경(nvg.js)
   if (K.plain) { P(c, [SK[0], SK[1]], [[hx - 1.8, y + 2.6], [hx - .3, y + 2.4], [hx - .2, y + 4.4], [hx - 1.3, y + 4.8]]); R(c, SK[2], hx - 1.2, y + 3.2, .5, 1); return; } // 평범한 사람: 귀만 보인다
   copEar(c, hx, y, hat);
 }
@@ -491,7 +492,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   if (hip) { const q = HIPPOS[fam2]; hx0 += (sx + q[0] + push * 9 - kb * 1.5 + Math.sin(o.phase + .5) * .5 * sway - hx0) * hip; hy0 += (sy + q[1] - kb * .3 + Math.sin(o.phase * 2 + .7) * .6 * sway - hy0) * hip; } // 지향사격: 견착하지 않고 총을 허리 옆에 붙인다. 반동은 어깨가 아니라 팔로 받아 총이 더 크게 밀린다
   if (o.act === 'seal' && long) hy0 += Math.min(1, o.actK / .15, (1 - o.actK) / .15) * 1.5; hx0 += ca * sk * 1.6; hy0 += sa * sk * 1.6 - (model === 'shotgun' ? sk * .8 : 0); // sk: 폐쇄를 확인하느라 친 충격. 총이 앞으로 밀린다
   const gs = GUNS[model].size, gx = hx0 + (sx + 4.5 - hx0) * load, gy = hy0 + (sy + 11 - hy0) * load, rc = Math.cos(th), at = (x, y) => { y = (load > .02 ? -2 + (y + 2) * rc : y * rc) * gs; x *= gs; return [gx + ca * x - sa * y, gy + sa * x + ca * y]; };
-  const L0 = leftHand(o, at, sx, sy, hy), m = o.mem || {}; if (m.x === undefined || L0.quick || (L0.two && (o.one || 0) < .05)) { m.x = L0.p[0]; m.y = L0.p[1]; } else { m.x += (L0.p[0] - m.x) * .5; m.y += (L0.p[1] - m.y) * .5; }
+  const L0 = o.nvr !== undefined && !o.act && !o.mag ? { p: [1 + lean * 1.4 + 9 - Math.sin(o.nvr * 3.14) * .5, ty - 7.5 + ease(o.nvr) * 3], two: false } : leftHand(o, at, sx, sy, hy), m = o.mem || {}; /* nvr: 왼손으로 야시경을 잡고 내리거나 올리는 정도 */ if (m.x === undefined || L0.quick || (L0.two && (o.one || 0) < .05)) { m.x = L0.p[0]; m.y = L0.p[1]; } else { m.x += (L0.p[0] - m.x) * .5; m.y += (L0.p[1] - m.y) * .5; }
   // 중심축은 왼 팔꿈치를 가슴 앞 아래에 두고 팔뚝을 세워 총을 밑에서 받친다. 액티브 에이밍은 팔꿈치를 더 내린다
   const lx = m.x, ly = m.y, turn = L0.two && !long ? alt : 0, e0 = (sx + lx) / 2 + (L0.two ? 1 : -1), e1 = (sy + ly) / 2 + (L0.two ? 3 - fine * 2 + wd * 1.5 - Math.max(0, push) * 1.5 + (long ? alt * 2 : 0) : L0.mag || o.look ? Math.max(3.5, 9 - (ly - sy) / 2) : 4), front = !L0.two; let ex = e0 + (sx + 5 + fine * 2.5 - e0) * turn, ey = e1 + (sy + 6 - fine - e1) * turn; if (o.peek) { ex += (sx + 2 - ex) * pk; ey += (sy + 8 - ey) * pk; }
   if (L0.dual) { ex = (sx + lx) / 2 + 3.5; ey = (sy + ly) / 2 + 1; } // 두 발 넣기: 팔꿈치를 앞으로 내밀고 팔뚝을 위에서 내린다

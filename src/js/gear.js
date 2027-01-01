@@ -12,11 +12,12 @@ const Gear = (() => {
   // ---------- 고른 것: 플레이어의 특수 장비, 동료 둘의 총과 특수 장비 ----------
   const FIRST = { me: 'bar', mates: [{ gun: 'rifle', gear: 'sledge' }, { gun: 'mcx', gear: 'bar' }] }, owned1 = k => !k || !Camp.on || (isBag(k) ? Camp.bagCount(k) > 0 : (Camp.s.tools || []).includes(k));
   function kit() { const o = raw(), n = {}; if (Camp.on) [-1, 0, 1].slice(0, Camp.s.mates + 1).forEach(i => { const k = i < 0 ? o.me : o.mates[i].gear; if (isBag(k) && (n[k] = (n[k] || 0) + 1) > Camp.bagCount(k)) { if (i < 0) o.me = ''; else o.mates[i].gear = ''; } }); return o; } /* 캠페인의 가방은 가진 개수만큼만 멜 수 있다. 플레이어부터 차례로 나눈다 */
-  function raw() { const o = (Camp.on ? Camp.s.kit : store.get('raidkit', null)) || {}, ok = k => k === '' || KIND[k] && owned1(k), f = (k, d) => ok(k) && k !== undefined ? k : owned1(d) ? d : ''; return { me: f(o.me, FIRST.me), mates: FIRST.mates.map((d, i) => { const m = (o.mates || [])[i] || {}; return { gun: GUNS[m.gun] && GUNS[m.gun].slot === 'long' ? m.gun : d.gun, gear: f(m.gear, d.gear) }; }) }; }
+  function raw() { const o = (Camp.on ? Camp.s.kit : store.get('raidkit', null)) || {}, ok = k => k === '' || KIND[k] && owned1(k), f = (k, d) => ok(k) && k !== undefined ? k : owned1(d) ? d : ''; return { me: f(o.me, FIRST.me), mates: FIRST.mates.map((d, i) => { const m = (o.mates || [])[i] || {}; return { gun: GUNS[m.gun] && GUNS[m.gun].slot === 'long' ? m.gun : d.gun, gear: f(m.gear, d.gear) }; }), nv: Nvg.KIND[o.nv] && owned1(o.nv) ? o.nv : '' }; }
   function keep(o) { if (Camp.on) Camp.keepKit(o); else store.set('raidkit', o); }
   function choose(who, k) { // who: -1 플레이어, 0과 1 동료. 캠페인에서 처음 고르면 산다
     if (Camp.on && isBag(k)) { if (!owned(k, who) && !Camp.buyBag(k, KIND[k].price)) return false; } else if (!owned1(k) && !Camp.buyTool(k, KIND[k].price)) return false; const o = kit(); if (who < 0) o.me = k; else o.mates[who].gear = k; keep(o); return true;
   }
+  const wear = k => { if (k && !owned1(k) && !Camp.buyTool(k, Nvg.KIND[k].price)) return false; const o = kit(); o.nv = k; keep(o); return true; }; // 야시경(nvg.js). 캠페인에서 처음 고르면 산다
   const arm = (i, gun) => { const o = kit(); o.mates[i].gun = gun; keep(o); };
   const owned = (k, who = -1) => { if (!Camp.on || !isBag(k)) return owned1(k); const o = kit(), used = [o.me, ...o.mates.slice(0, Camp.s.mates).map(q => q.gear)].filter((v, i) => v === k && i !== who + 1).length; return Camp.bagCount(k) > used; }; // who가 이 장비를 값 없이 고를 수 있는지
   // ---------- 가방 그림. (x, y): 한가운데 ----------
@@ -125,5 +126,5 @@ const Gear = (() => {
   function hud(c) { // 하단 가운데와 오른쪽: 들고 있는 장비
     const q = G.gear, K = KIND[q.k]; if (!K) return; const b = q.t > 0 ? (swingAt(q.k, q.t)[0] - swingAt(q.k, 0)[0]) * .12 : 0; c.save(); c.beginPath(); c.rect(226, PY + 6, 198, 59); c.clip(); draw(c, q.k, 258 - b * 20, PY + 38 + b * 10, -.06 + b, q.k === 'bar' ? 6.4 : 4.7); c.restore(); R(c, '#1b1e27', 430, PY + 5, 204, 60); T(c, K.name, 440, PY + 22, '#ffcf6b'); T(c, K.use, 440, PY + 38, '#e8edf2', 9); T(c, K.bag ? '좌클릭 꾹 내려놓기 (다시 못 든다)' : '좌클릭이나 V 휘두르기, 3 다시 메기', 440, PY + 55, '#8790a3', 9);
   }
-  return { KIND, KEYS, isBag, pic, placing, kit, choose, arm, owned, draw, onBack, straps, swingAt, man, give, out, has, pose, slung, toggle, away, swing, tick, breach, fitsDoor, card, hud };
+  return { wear, KIND, KEYS, isBag, pic, placing, kit, choose, arm, owned, draw, onBack, straps, swingAt, man, give, out, has, pose, slung, toggle, away, swing, tick, breach, fitsDoor, card, hud };
 })();

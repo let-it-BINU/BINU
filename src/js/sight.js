@@ -12,9 +12,10 @@ function toggleLamp() { // L: 총에 달린 조명과 레이저를 함께 켜고
 function look(dt) { // 눈에서 커서 쪽으로 광선을 쏘아 벽까지의 거리를 잰다
   const p = G.p, lamp = lampOn(), mx = mouse.x / ZOOM + G.cam, my = mouse.y / ZOOM + G.camY, ex = p.x + p.face * 2, ey = p.y - 30 + p.crouch * 8, e = 1 - Math.exp(-dt * 14), aim = aiming() && p.tgt;
   const tx = aim ? p.ax : mx, ty = aim ? p.ay : my, ahead = (tx - p.x) * p.face > 0, up = p.sprint || !ahead ? p.sprint ? Math.sin(p.phase) * .05 : 0 : clamp(Math.atan2(ty - ey, Math.max(30, Math.abs(tx - ex))), -1.15, 1); // 달릴 때는 앞만 본다
-  p.lk = (p.lk || 0) + (up - (p.lk || 0)) * e; const [far, wide] = Day.sight(lamp); EYES.half += (wide - EYES.half) * e; EYES.range += (far - EYES.range) * e;
+  p.lk = (p.lk || 0) + (up - (p.lk || 0)) * e; const [far, wide] = Day.sight(lamp); EYES.half += (wide - EYES.half) * e; EYES.near = (EYES.near || far) + (far - (EYES.near || far)) * e; EYES.range = Nvg.far(EYES.near); // near: 맨눈이나 조명으로 보이는 거리. 야시경은 시선의 가운데만 더 멀리 본다
+ 
   EYES.x = ex; EYES.y = ey; EYES.a = p.face > 0 ? p.lk : Math.PI - p.lk; const w = EYES.half + .12, n = EYES.n, inside = solid(ex, ey);
-  for (let i = 0; i <= n; i++) { const a = EYES.a - w + w * 2 * i / n, ca = Math.cos(a) * 5, sa = Math.sin(a) * 5; let d = 0, x = ex, y = ey, free = !inside; for (; d < EYES.range; d += 5) { x += ca; y += sa; const s = solid(x, y); if (!s) free = true; else if (free || d > 40) break; } EYES.d[i] = Math.min(d + 5, EYES.range); }
+  for (let i = 0; i <= n; i++) { const a = EYES.a - w + w * 2 * i / n, ca = Math.cos(a) * 5, sa = Math.sin(a) * 5, lim = Nvg.lim(a - EYES.a, EYES.near); let d = 0, x = ex, y = ey, free = !inside; for (; d < lim; d += 5) { x += ca; y += sa; const s = solid(x, y); if (!s) free = true; else if (free || d > 40) break; } EYES.d[i] = Math.min(d + 5, lim); }
 }
 function seenAt(x, y) { // 이 점이 보이는지
   const dx = x - EYES.x, dy = y - EYES.y, r = Math.hypot(dx, dy); if (r < SIGHT.near && Math.abs(dy) < 34) return true; if (r > EYES.range) return false;

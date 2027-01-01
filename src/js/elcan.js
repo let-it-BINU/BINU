@@ -1,12 +1,12 @@
 // ELCAN Specter DR 1x/4x. 사용자가 준 오른쪽 면 사진의 점을 그대로 옮겼다(고무 덮개는 뺐다). 몸통의 색은 갈색 사진을 따랐다.
-// 몸통 밑의 레버를 젖혀(X) 1배와 4배를 오간다. 1배는 도트 조준경처럼 빠르고, 4배는 멀리까지 겨누지만 조준이 조금 느리다
+// 몸통 밑의 레버를 젖혀1배와 4배를 오간다. 1배는 도트 조준경처럼 빠르고, 4배는 멀리까지 겨누지만 조준이 조금 느리다
 const ELCAN = { id: 'elcan', name: 'ELCAN Specter DR 1x/4x', price: 420, fx: { fall: .36, hip: 1.2, long: 90 }, fxs: { 1: { fall: .66, hip: 1.03 } } }; // fx: 4배, fxs: 그 밖의 배율마다의 효과, long: 4배에서 더 멀리 겨누는 거리(22가 1m)
 const ELK = 56 / 1140, elPt = (x, y) => [-12 + (x - 110) * ELK, (y - 772) * ELK], elPts = a => a.map(p => elPt(...p));
 const ELB = ['#8b7f78', '#746963', '#625853', '#524a46', '#433c39', '#342f2d'], ELH = '#b3a69d', ELD = '#15120f', ELK2 = ['#5c5f66', '#3b3d43', '#24262a', '#17181b'];
 let elLev = 0; // 큰 그림을 그리는 동안의 레버 자리. 0은 뒤(4배), 1은 앞(1배)
 const THROW = { reach: .22, swing: .3, dur: .7 }; // 영상에서 쟀다: 왼손이 조준경 위로 넘어와 엄지와 손가락으로 레버를 누르고, 0.3초쯤에 반대쪽으로 민다
-const POWERS = { elcan: [4, 1], razor: [1, 2, 4, 6] }; // 배율을 바꾸는 조준경. Alt를 누를 때마다 차례로 바뀌고, 맨 앞이 처음 배율이다. 새로 더하면 파츠의 fxs에 배율마다의 효과를 적는다
-const powerOf = g => { const s = g && g.mods && POWERS[g.mods.sight]; return !s ? 0 : s.includes(g.pow) ? g.pow : s[0]; }, powerNext = g => { const s = POWERS[g.mods.sight]; return s[(s.indexOf(powerOf(g)) + 1) % s.length]; }; // 지금 배율(배율을 바꾸는 조준경이 아니면 0)과 다음 배율
+const POWERS = { elcan: [4, 1], razor: [1, 2, 4, 6] }; // 배율을 바꾸는 조준경. Alt를 누른 채 휠을 올리면 한 단계씩 높아지고 내리면 낮아진다. 맨 앞이 처음 배율이다. 새로 더하면 파츠의 fxs에 배율마다의 효과를 적는다
+const powerOf = g => { const s = g && g.mods && POWERS[g.mods.sight]; return !s ? 0 : s.includes(g.pow) ? g.pow : s[0]; }, powerStep = (g, v, dir) => { const s = [...POWERS[g.mods.sight]].sort((a, b) => a - b); return s[clamp(s.indexOf(v) + dir, 0, s.length - 1)]; }; // 지금 배율(배율을 바꾸는 조준경이 아니면 0)과, v에서 dir(1 높게, -1 낮게)로 한 단계 간 배율. 끝에서는 멈춘다
 const leverOf = g => { const s = POWERS[g.mods.sight], at = v => g.mods.sight === 'elcan' ? v === 1 ? 1 : 0 : s.indexOf(v) / (s.length - 1), a = g.act, v = at(powerOf(g)); if (!a || a.name !== 'zoom') return v; const k = clamp01((a.t - THROW.reach) / THROW.swing); return Math.round((at(a.from) + (at(a.to) - at(a.from)) * k) * 12) / 12; }; // 레버나 배율 고리의 자리(0~1)
 
 function elcanBig(c) { // 원점은 조준경의 붙는 점(뒤쪽, 레일 윗면)
@@ -39,7 +39,7 @@ function elcanSmall(c) { // 손에 든 그림: 갈색 몸통, 네모난 집, 둥
 addPart('sight', ELCAN, elcanBig, elcanSmall);
 
 const hasZoom = g => powerOf(g) > 0;
-function zoomLever(g) { // Alt: 왼손으로 레버나 배율 고리를 돌려 배율을 바꾼다. 가운데를 넘는 순간에 바뀐다
-  if (!hasZoom(g)) return false; if (G.p.sprint) say('달리는 중에는 손을 쓸 수 없다'); else if (g.busy || g.inv.hand || G.p.sw > 0) say('손이 바쁘다');
-  else { let hit = false; g.act = { name: 'zoom', t: 0, dur: THROW.dur, from: powerOf(g), to: powerNext(g), label: '배율 바꾸기', tick: a => { if (hit || a.t < THROW.reach + THROW.swing * .7) return; hit = true; g.pow = a.to; g.fit(); Snd.mode(g.type); say(g.pow === 1 ? '1배: 빠르게 겨눈다' : `${g.pow}배: 멀리까지 겨눈다`); }, done() {} }; } return true;
+function zoomLever(g, dir) { // Alt+휠: 왼손으로 레버나 배율 고리를 돌려 배율을 바꾼다. 가운데를 넘는 순간에 바뀐다. 돌리는 중에 휠을 더 굴리면 손을 떼지 않고 이어서 돌린다(a.want)
+  if (!hasZoom(g)) return false; const on = g.act && g.act.name === 'zoom' ? g.act : null; if (on) { on.want = powerStep(g, on.want, dir); return true; } const to = powerStep(g, powerOf(g), dir); if (to === powerOf(g)) return say(dir > 0 ? `${to}배가 가장 높다` : `${to}배가 가장 낮다`), true; if (G.p.sprint) say('달리는 중에는 손을 쓸 수 없다'); else if (g.busy || g.inv.hand || G.p.sw > 0) say('손이 바쁘다');
+  else { let hit = false; g.act = { name: 'zoom', t: 0, dur: THROW.dur, from: powerOf(g), to, want: to, label: '배율 바꾸기', tick: a => { if (hit && a.want !== a.to && a.t >= THROW.reach + THROW.swing) { a.from = a.to; a.to = powerStep(g, a.to, Math.sign(a.want - a.to)); a.t = THROW.reach; hit = false; } if (hit || a.t < THROW.reach + THROW.swing * .7) return; hit = true; g.pow = a.to; g.fit(); Snd.mode(g.type); say(g.pow === 1 ? '1배: 빠르게 겨눈다' : `${g.pow}배: 멀리까지 겨눈다`); }, done() {} }; } return true;
 }

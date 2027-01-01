@@ -140,7 +140,7 @@ function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값)
 }
 function modText(q) { // 상점에 적는 효과
   const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : q.id === 'acog' || q.id === 'elcan' ? ['겨누면 화면을 1.4배로 당김'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가'); if (f.long) o.push(`조준 거리 +${Math.round(f.long / 22)}m`);
-  if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); const s = POWERS[q.id]; return (s ? `${s[0]}배: ` : '') + o.join(', ') + (s ? ` / Alt로 ${s.slice(1).join(', ')}배 전환` : '');
+  if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); const s = POWERS[q.id]; return (s ? `${s[0]}배: ` : '') + o.join(', ') + (s ? ` / Alt+휠로 ${s.slice(1).join(', ')}배 전환` : '');
 }
 
 // ---------- 손에 든 크기의 파츠. 원점은 손잡이 ----------

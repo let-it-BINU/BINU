@@ -1,11 +1,12 @@
-// 야시경: AN/PVS-14(단안, 초록 형광)와 AN/PVS-31(쌍안, 백린), GPNVG-18(네 눈, 초록 형광, 헬멧 뒤에 배터리팩). 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
+// 야시경: AN/PVS-14(단안, 초록 형광)와 AN/PVS-31(쌍안, 백린), GPNVG-18(네 눈, 초록 형광, 헬멧 뒤에 배터리팩), AN/PSQ-20 ENVG(단안, 초록 형광에 열화상을 겹친다). 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
 // 야시경으로 보이는 것은 반경 5m의 동그라미 안뿐이고(PVS-14는 한가운데가 바라보는 쪽으로 3m 나가 있고, PVS-31은 플레이어 둘레와 바라보는 쪽에 겹친 동그라미가 하나 더, GPNVG-18은 둘이 더 있다), 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
 const Nvg = (() => {
   const KIND = {
     pvs14: { name: 'AN/PVS-14', price: 300, r: 5, at: [.6], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 곳', '앞 8m, 뒤 2m'], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['화면', '초록 형광']] },
     pvs31: { name: 'AN/PVS-31', price: 700, r: 5, at: [0, 1.1], flip: .5, tint: '#b6cedc', haze: [150, 164, 172], glow: [214, 232, 244], info: [['보이는 곳', '둘레 5m, 앞 10.5m'], ['배율', '1배, 두 눈'], ['길이', '119mm'], ['화면', '백린']] },
-    gpnvg: { name: 'GPNVG-18', price: 1500, r: 5, at: [0, 1.1, 2.2], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 곳', '둘레 5m, 앞 16m'], ['배율', '1배, 관 네 개'], ['길이와 폭', '143 × 216mm'], ['화면', '초록 형광']] }
-  }; // r: 동그라미의 반경(m), at: 동그라미들의 자리(반경의 배, 앞이 +, 이웃끼리 2보다 가까워야 겹친다. 하나는 -1과 1 사이라 플레이어를 담아야 한다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색
+    gpnvg: { name: 'GPNVG-18', price: 1500, r: 5, at: [0, 1.1, 2.2], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 곳', '둘레 5m, 앞 16m'], ['배율', '1배, 관 네 개'], ['길이와 폭', '143 × 216mm'], ['화면', '초록 형광']] },
+    envg: { name: 'AN/PSQ-20 ENVG', price: 1000, r: 5, at: [.6], heat: '#ff6a3a', flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 곳', '앞 8m, 뒤 2m'], ['배율', '1배, 한쪽 눈'], ['길이와 높이', '111 × 86mm'], ['화면', '초록 형광, 열화상']] }
+  }; // r: 동그라미의 반경(m), at: 동그라미들의 자리(반경의 배, 앞이 +, 이웃끼리 2보다 가까워야 겹친다. 하나는 -1과 1 사이라 플레이어를 담아야 한다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색, heat: 열화상의 색(있으면 사람의 체온을 겹쳐 보인다)
   const KEYS = Object.keys(KIND), STOW = -2.2; // STOW: 헬멧 위로 올렸을 때 돌아간 각도(사진)
   const N = () => G && G.nv, kind = () => { const q = N(); if (!q) return ''; return G.def && !Camp.on ? G.def.nv || '' : q.k; }, has = () => !Sim.on && !!KIND[kind()];
   const rangeNv = () => { const k = store.get('rangenv', ''); return KIND[k] ? k : KEYS[0]; }, rangeNext = () => { store.set('rangenv', KEYS[(KEYS.indexOf(rangeNv()) + 1) % KEYS.length]); give(); }; // 사격장에서 써 볼 야시경. 무기 구성에서 바꾼다
@@ -32,8 +33,8 @@ const Nvg = (() => {
 
   // ---------- 그림 ----------
   // 옆모습 사진의 점(왼쪽을 본 사진을 뒤집는다). (x, y): 눈 대는 쪽의 한가운데, k: 사진의 한 점이 몇 칸인가, mount: 헬멧에 거는 팔까지
-  const LONG = { pvs14: [1060, 520, 78], pvs31: [1091, 790, -195], gpnvg: [1311, 781, -150] }; // 거치대를 뺀 그림의 폭, 높이, 눈 대는 쪽 한가운데에서 그림 가운데까지의 높이
-  function pic(c, x, y, k, mount = true, kd = 'pvs14') { ({ pvs31: pic31, gpnvg: picGp }[kd] || pic14)(c, x, y, k, mount); }
+  const LONG = { pvs14: [1060, 520, 78], pvs31: [1091, 790, -195], gpnvg: [1311, 781, -150], envg: [1032, 837, -112] }; // 거치대를 뺀 그림의 폭, 높이, 눈 대는 쪽 한가운데에서 그림 가운데까지의 높이
+  function pic(c, x, y, k, mount = true, kd = 'pvs14') { ({ pvs31: pic31, gpnvg: picGp, envg: picEn }[kd] || pic14)(c, x, y, k, mount); }
   function arm(c, p, l, b, O, M, D, fine, hook = true) { // 헬멧 받침과 접는 팔, 앞뒤로 미는 받침(Wilcox L4)
     p(O, [[1055, 105], [1145, 185], [965, 480], [860, 450], [850, 500], [745, 492], [738, 385], [712, 320], [740, 255], [800, 232], [925, 195], [985, 240]]); p(D, [[1062, 130], [1128, 188], [958, 462], [880, 432]]); p(M, [[795, 245], [928, 208], [985, 255], [905, 400], [848, 410], [840, 482], [755, 478], [750, 385]]); if (fine) { l('#8b919c', 1060, 142, 1118, 188); l(O, 1000, 250, 900, 430); p(O, [[1055, 140], [1100, 175], [1045, 245], [1012, 190]]); for (let i = 0; i < 3; i++) l('#8b919c', 885 + i * 18, 420 + i * 10, 905 + i * 18, 385 + i * 10); }
     const r = 68; p(O, Array.from({ length: 12 }, (_, i) => [790 + Math.cos(i * .524) * (r + 10), 318 + Math.sin(i * .524) * (r + 10)])); p(M, Array.from({ length: 12 }, (_, i) => [790 + Math.cos(i * .524) * r, 318 + Math.sin(i * .524) * r])); p(O, Array.from({ length: 10 }, (_, i) => [790 + Math.cos(i * .628) * 34, 312 + Math.sin(i * .628) * 34])); // 헬멧 받침과 접는 축
@@ -74,6 +75,22 @@ const Nvg = (() => {
     b(TO, 935, 922, 1110, 1290); b(TAND, 945, 932, 1100, 1280); for (let i = 0; i < (fine ? 6 : 3); i++) { const v = 942 + i * (fine ? 57 : 115); b(['#cdb58f', '#96805f'], 948, v, 1014, v + (fine ? 34 : 60)); b(['#cdb58f', '#96805f'], 1026, v, 1096, v + (fine ? 34 : 60)); } // 초점 고리
     p(TO, [[1085, 960], [1120, 922], [1190, 930], [1245, 955], [1262, 1100], [1245, 1265], [1180, 1295], [1120, 1290], [1085, 1250]]); p(['#dcc6a0', '#c2a983', '#a58d69', '#7a684d'], [[1096, 965], [1125, 933], [1185, 941], [1236, 963], [1250, 1100], [1236, 1256], [1176, 1283], [1125, 1278], [1096, 1245]]); disc(TO, 1186, 1110, 138, 48); disc(['#7fb2ec', '#2c5fae', '#16264a'], 1188, 1110, 118, 34); if (fine) { l('#d6ebff', 1180, 1030, 1172, 1100); } // 대물렌즈
   }
+  const EN = ['#c6c4aa', '#aaa88f', '#8b8973', '#6c6a59', '#4e4c40'], END = ['#a6a48c', '#868470', '#666455', '#48463b'], EO = '#14140f'; // ENVG의 회녹색 도는 모래색, 그늘, 윤곽
+  function picEn(c, x, y, k, mount) { // 점은 mm다(길이 111, 높이 86). 자리와 비율은 헬멧에 단 사진 두 장에서 옮겼다. 위의 작은 렌즈가 열화상, 아래의 큰 렌즈가 영상 증폭관이다
+    const K = k * 9.3, Y0 = y - 55 * K, { p, l, b, disc } = dots(c, u => hq(x + u * K), v => hq(y + (v - 52) * K)), fine = k > .06;
+    if (mount) { const X = u => hq(x + (1108 - u) * k), Y = v => hq(Y0 + (v - 660) * k), q = dots(c, X, Y), qb = (a, u, v, s, e) => { const x1 = X(s), y1 = Y(v); (Array.isArray(a) ? V : R)(c, a, x1, y1, Math.max(.5, X(u) - x1), Math.max(.5, Y(e) - y1)); };
+      b(EO, 80, -33, 107, -19); b(EN, 81, -32, 106, -20); if (fine) for (let i = 0; i < 6; i++) b('#4e4c40', 84 + i * 3.4, -32, 85 + i * 3.4, -20); p(EO, [[104, -35], [110, -35], [113, -32], [113, -20], [110, -17], [104, -17]]); p(EN, [[105, -34], [109.5, -34], [112, -31.5], [112, -20.5], [109.5, -18], [105, -18]]); // 기울기를 고정하는 긴 손잡이
+      arm(c, q.p, q.l, qb, EO, EN, ['#7c818b', '#5c6069', '#43464e', '#2e3036'], fine, false); }
+    p(EO, [[44, -7], [84, -7], [92, 0], [92, 7], [44, 7]]); p(['#8b919c', '#656a74', '#484b53'], [[45, -6], [83, -6], [91, 1], [91, 6], [45, 6]]); disc(EO, 88, 1, 4.5); disc(EN, 88, 1, 3.5); disc(EO, 88, 1, 1.6); // 거치대에 무는 회색 받침과 조임 나사
+    p(EO, [[0, 36], [6, 33], [15, 35], [15, 71], [6, 73], [0, 69]]); p(['#4a4d55', '#2a2c32', '#16171b'], [[1, 37], [6, 34.5], [14, 36], [14, 70], [6, 71.5], [1, 68]]); if (fine) { l('#5d616a', 5, 37, 5, 69); l('#0b0c0e', 9, 36, 9, 70); } // 고무 눈받침
+    b(EO, 13, 31, 24, 76); b(END, 14, 32, 23, 75); if (fine) for (let i = 0; i < 6; i++) b('#c6c4aa', 15, 35 + i * 6.5, 21, 37 + i * 6.5); // 디옵터 고리
+    p(EO, [[22, 27], [32, 22], [80, 22], [84, 30], [84, 76], [70, 85], [30, 85], [22, 78]]); p(['#d4d2b8', '#b4b298', '#9c9a82', '#86846e', '#6c6a59', '#504e42'], [[23, 28], [32, 23], [79, 23], [83, 30.5], [83, 75], [69.5, 84], [30.5, 84], [23, 77.5]]); // 몸통
+    l('#d4d2b8', 24, 32, 56, 32); l('#5c5a4b', 45, 34, 45, 82); l('#c6c4aa', 46, 34, 46, 82); l('#5c5a4b', 24, 54, 44, 54); b('#2c2e33', 25, 36, 41, 45); if (fine) { l('#a9adb6', 27, 39, 39, 39); l('#a9adb6', 27, 42, 36, 42); disc(EO, 34, 67, 4.5); disc(END, 34, 67, 3.5); l(EO, 34, 64, 34, 70); disc('#6c6a59', 62, 74, 2); disc('#6c6a59', 69, 76, 2); disc(EO, 27, 80, 1); disc(EO, 52, 81, 1.4); } // 조인 자리와 이름표, 나사
+    p(EO, [[30, 5], [34, 2], [70, 2], [74, 6], [74, 27], [30, 27]]); p(EN, [[31, 5.5], [34.5, 3], [69.5, 3], [73, 6.5], [73, 26], [31, 26]]); for (const u of [35, 52]) { b('#6c6a59', u, 8, u + 14, 21); b('#9c9a82', u + 1, 9.5, u + 14, 21); } l('#e0dec6', 35, 4, 69, 4); // 열화상부의 상자
+    b(EO, 72, 4, 96, 29); b(END, 73, 5, 95, 28); for (let i = 0; i < (fine ? 5 : 3); i++) { const v = 6 + i * (fine ? 4.5 : 8); b(['#cfcdb3', '#9c9a82'], 77, v, 94, v + (fine ? 2.5 : 4)); } p(EO, [[95, 6], [99, 8], [101, 12], [101, 21], [99, 25], [95, 27]]); b(['#8db4f0', '#3552a8', '#182044'], 97, 10, 100, 23); // 열화상 렌즈
+    b(EO, 80, 31, 105, 75); b(END, 81, 32, 104, 74); for (let i = 0; i < (fine ? 6 : 3); i++) { const v = 34 + i * (fine ? 6.7 : 13); b(['#d4d2b8', '#8b8973'], 86, v, 103, v + (fine ? 4 : 7)); } l(EO, 84, 32, 84, 74); p(EO, [[104, 33], [108, 36], [111, 42], [111, 64], [108, 70], [104, 73]]); p(['#7fb0ee', '#2f5cb4', '#16244c'], [[106, 39], [109, 43], [109, 63], [106, 67]]); if (fine) l('#d9ecff', 107, 43, 107, 49); // 영상 증폭관의 초점 고리와 렌즈
+    disc(EO, 60, 37, 7.5); disc(END, 60, 37, 6.5); disc('#c6c4aa', 60, 36, 4); if (fine) { l(EO, 57, 36, 63, 36); l('#5c5a4b', 63, 42, 62, 49, 1); } disc(EO, 51, 45, 4.5); disc('#2c2e33', 51, 45, 3.5); for (const v of [27, 74]) { b(EO, 94, v, 107, v + 8); b(EN, 95, v + 1, 106, v + 7); if (fine) { l('#6c6a59', 98, v + 1, 98, v + 7); l('#6c6a59', 101, v + 1, 101, v + 7); } } // 전원과 밝기 손잡이, 전지 뚜껑의 끈
+  }
   function pack(c, x, y, k) { // 헬멧 뒤의 배터리팩. 사진(네 배로 키운 것)의 점, (x, y)는 상자의 왼쪽 위. 전선은 아래쪽 단자에서 나온다
     const K = k * 1.395, { p, l, b, disc } = dots(c, u => hq(x + (u - 65) * K), v => hq(y + (v - 805) * K)), fine = k > .05;
     p(TO, [[5, 905], [45, 848], [75, 850], [75, 875], [45, 885], [30, 925], [75, 985], [75, 1010], [25, 965]]); l('#a37e5c', 20, 900, 50, 862); // 뚜껑 끈
@@ -110,6 +127,9 @@ const Nvg = (() => {
     if (gp) { // 거는 집, 눈받침, 몸통, 초점 고리, 파란 대물렌즈
       R(c, TO, 1.5, -3.5, 2.5, 3); V(c, ['#dcc6a0', '#96805f'], 2, -3, 1.5, 2); R(c, TO, -.5, -1, 6, 3); R(c, '#2a2d33', 0, -.5, .5, 2); V(c, ['#a37e5c', '#70543b'], .5, -.5, 1, 2); V(c, ['#dcc6a0', '#b39a75', '#7a684d'], 1.5, -.5, 2, 2); V(c, ['#96805f', '#5d4f3b'], 3.5, -.5, .5, 2); V(c, ['#c9b18c', '#7a684d'], 4, -.5, 1, 2); R(c, '#5f9fe6', 5, 0, .5, 1); c.restore(); return;
     }
+    if (kd === 'envg') { // 거는 집, 눈받침, 몸통, 열화상부의 상자와 작은 렌즈, 큰 초점 고리와 렌즈
+      R(c, '#4b4f58', 2, -3.5, 1, 1.5); R(c, EO, .5, -2.5, 4, 2); R(c, EO, -.5, -1, 5, 2.5); V(c, ['#c6c4aa', '#8b8973'], 1, -2, 2, 1.5); V(c, END, 3, -2, .5, 1); R(c, '#6a8ee0', 3.5, -2, .5, 1); R(c, '#2a2c32', 0, -.5, .5, 1.5); V(c, END, .5, -.5, .5, 1.5); V(c, ['#b4b298', '#8b8973', '#5c5a4b'], 1, -.5, 2, 1.5); R(c, '#2c2e33', 1, 0, .5, .5); V(c, ['#d4d2b8', '#6c6a59'], 3, -.5, 1, 1.5); R(c, '#5f9fe6', 4, 0, .5, 1); c.restore(); return;
+    }
     if (two) { // 가운데 집과 건전지 통, 뒤쪽 관, 앞쪽 관
       R(c, '#08090b', 1, -3.5, 3, 2.5); V(c, ['#6a6f79', '#2c3037'], 1.5, -3, 1.5, 1.5); R(c, '#4b4f58', 3, -2.5, 1, .5); R(c, '#08090b', .5, -2, 4.5, 2); R(c, '#3a3e46', 1, -1.5, 3, .5); R(c, '#8fbfd8', 4.5, -1.5, .5, .5);
       R(c, '#08090b', -.5, -.5, 5, 2.5); R(c, '#3a3e46', 0, 0, .5, 1.5); V(c, ['#5a5f69', '#24272d'], .5, 0, 1, 1.5); V(c, ['#8b909b', '#4b4f58', '#24272d'], 1.5, 0, 1.5, 1.5); V(c, ['#5a5f69', '#1d1f24'], 3, 0, 1, 1.5); R(c, '#c4e6f6', 4, 0, .5, 1); c.restore(); return;
@@ -120,8 +140,8 @@ const Nvg = (() => {
   function page(c, kd) { // 작전 준비에서 야시경을 고를 때의 큰 그림과 설명. kd: 지금 가리키는 야시경
     const K = KIND[kd] || KIND.pvs14, two = kd === 'pvs31', gp = kd === 'gpnvg'; R(c, '#1b1e27', 322, 148, 298, 164); V(c, ['#465064', '#333b4b', '#252b38'], 323, 149, 138, 162); if (gp) { // 배터리팩에서 거치대까지 이은 전선, 아래에는 앞모습
       const g = [pack(c, 332, 166, .078), [365, 208], [368, 190], [361, 176], [364, 163], [380, 158], [393, 166], [401, 184], [406, 192]]; pic(c, 366, 243, .068, true, kd); front(c, 392, 296, .29); c.lineJoin = c.lineCap = 'round'; for (const [a, w] of [['#08090b', 2.5], ['#4b4f58', .7]]) { c.strokeStyle = a; c.lineWidth = w; c.beginPath(); c.moveTo(g[0][0], g[0][1]); for (let i = 1; i < g.length - 1; i++) c.quadraticCurveTo(g[i][0], g[i][1], (g[i][0] + g[i + 1][0]) / 2, (g[i][1] + g[i + 1][1]) / 2); c.lineTo(...g[g.length - 1]); c.stroke(); }
-    } else pic(c, 332, two ? 283 : 260, two ? .115 : .117, true, kd); T(c, K.name, 612, 166, '#ffcf6b', 11, 'right'); K.info.forEach((q, i) => { T(c, q[0], 468, 187 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 187 + i * 15, '#e8edf2', 9, 'right'); });
-    ['N으로 내리고 올린다', gp ? '바라보는 쪽이 가장 멀리 보인다' : two ? '바라보는 쪽이 더 넓게 보인다' : '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
+    } else pic(c, 332, two ? 283 : K.heat ? 274 : 260, two ? .115 : K.heat ? .114 : .117, true, kd); T(c, K.name, 612, 166, '#ffcf6b', 11, 'right'); K.info.forEach((q, i) => { T(c, q[0], 468, 187 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 187 + i * 15, '#e8edf2', 9, 'right'); });
+    ['N으로 내리고 올린다', gp ? '바라보는 쪽이 가장 멀리 보인다' : two ? '바라보는 쪽이 더 넓게 보인다' : K.heat ? '물린 사람은 흐리게 보인다' : '둥근 시야 밖은 맨눈 그대로', K.heat ? '좀비는 열이 없다' : '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
   }
 
   // ---------- 화면 ----------
@@ -131,17 +151,37 @@ const Nvg = (() => {
     const key = r + '/' + D, lo = Math.min(...D), hi = Math.max(...D); if (rim && key === rimKey) return rim; rimKey = key; const m = r + 28, W = Math.ceil(m * 2 + hi - lo), H = Math.ceil(m * 2); if (!rim || rim.width !== W || rim.height !== H) { rim = document.createElement('canvas'); rim.width = W; rim.height = H; } const c = rim.getContext('2d'), xs = D.map(v => v + m - lo), y = m; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
     const fill = (x, R1, l) => { const g = c.createRadialGradient(x, y, 0, x, y, R1); for (const [v, o] of l) g.addColorStop(v / R1, `rgba(3,4,5,${o})`); c.fillStyle = g; c.fillRect(x - R1, y - R1, R1 * 2, R1 * 2); }; for (const x of xs) fill(x, r + 26, [[0, 1], [r + 9, 1], [r + 17, .5], [r + 26, 0]]); c.globalCompositeOperation = 'destination-out'; for (const x of xs) fill(x, r, [[0, 1], [r * .72, 1], [r * .9, .78], [r - 3, .3], [r, 0]]); return rim;
   }
-  function screen(c, cam, cy) { // 영상 증폭관의 화면: 빛 번짐, 형광의 색, 어두울수록 심한 잡티, 둥글고 두꺼운 검은 테두리(사진). 동그라미 밖은 건드리지 않는다
+  const HEAT = [], pool = []; let hm = null, he = null; // HEAT: 이번 프레임에 그린 사람들의 그림과 자리
+  const thermal = () => has() && !!KIND[kind()].heat && fx() > 0;
+  function warm(cv, x, y, face, cold, a = 1, rot = 0) { // 사람을 그린 자리에서 부른다. 좀비는 부르지 않아 열이 없다. cold: 물린 사람. cv: 그 사람의 그림(원점 56, 64)
+    if (!cv || !thermal() || a < .05) return; if (cv === tmpN.canvas || cv === tmpW.canvas) { const i = HEAT.length, w = cv.width / HD; if (!pool[i] || pool[i].canvas.width !== cv.width) pool[i] = mk(w, 88); pool[i].globalCompositeOperation = 'copy'; blit(pool[i], cv, 0, 0); cv = pool[i].canvas; } HEAT.push({ cv, x, y, face, cold, a, rot });
+  }
+  function heat(c, k) { // 열화상(사진의 윤곽 방식): 따뜻한 사람은 윤곽과 옷의 선이 밝게 빛나고, 물린 사람은 식어서 흐린 윤곽만 남는다. 점을 되읽지 않고 겹치기로만 만든다
+    if (!HEAT.length) return; const [x0, y0] = mid(), col = KIND[kind()].heat; if (!hm) { hm = mk(180, 88); he = mk(180, 88); } c.save(); c.beginPath(); ring.forEach((d, i) => { const a = i / RAYS * TAUN; c.lineTo(x0 + Math.cos(a) * (d + 9), y0 + Math.sin(a) * (d + 9)); }); c.clip(); c.imageSmoothingEnabled = false;
+    for (const h of HEAT) { if (!offs().some(d => Math.hypot(h.x - x0 - d, h.y - 20 - y0) < rad() + 40)) continue; c.save(); c.translate(hq(h.x), hq(h.y)); if (h.rot) c.rotate(h.rot); c.scale(h.face, 1); const put = (q, a) => { c.globalAlpha = a * h.a * k; blit(c, q.canvas, -56, -64); };
+      hm.globalCompositeOperation = 'copy'; blit(hm, h.cv, 0, 0); hm.globalCompositeOperation = 'source-in'; hm.fillStyle = '#2c0c06'; hm.fillRect(0, 0, 180, 88); if (!h.cold) put(hm, .62); hm.fillStyle = h.cold ? '#a04a3c' : col; hm.fillRect(0, 0, 180, 88);
+      if (!h.cold) { he.globalCompositeOperation = 'copy'; blit(he, h.cv, 0, 0); he.globalCompositeOperation = 'difference'; blit(he, h.cv, .5, .5); he.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) blit(he, he.canvas, 0, 0); he.globalCompositeOperation = 'multiply'; he.fillStyle = col; he.fillRect(0, 0, 180, 88); he.globalCompositeOperation = 'destination-in'; blit(he, h.cv, 0, 0); c.globalCompositeOperation = 'lighter'; put(he, .9); c.globalCompositeOperation = 'source-over'; }
+      he.globalCompositeOperation = 'copy'; blit(he, hm.canvas, .5, 0); he.globalCompositeOperation = 'source-over'; for (const [a, b] of [[-.5, 0], [0, .5], [0, -.5]]) blit(he, hm.canvas, a, b); he.globalCompositeOperation = 'destination-out'; blit(he, h.cv, 0, 0); put(he, h.cold ? .6 : 1); c.restore(); }
+    c.restore();
+  }
+  function hud(c, x, y, r, k) { // 사진의 파란 표시: 위에 나침반(오른쪽이 동쪽), 오른쪽에 전지와 총구의 높낮이
+    const q = N(), p = G.p, B = '#7fd0ff'; c.save(); c.globalAlpha = .8 * k; x = Math.round(x); y = Math.round(y); const ty = y - Math.round(r * .66), head = q.dir * 90; R(c, B, x - 30, ty, 60, .5); P(c, B, [[x - 1.5, ty - 4], [x + 1.5, ty - 4], [x, ty - 1.5]]);
+    for (let a = -180; a <= 180; a += 22.5) { const u = (a - head) / 2.6; if (Math.abs(u) > 29) continue; const big = a % 90 === 0; R(c, B, x + u, ty, .5, big ? 3 : 1.5); if (big && Math.abs(u) < 27) T(c, { '-180': 'S', '-90': 'W', 0: 'N', 90: 'E', 180: 'S' }[a], x + u, ty + 12, B, 9, 'center', null); }
+    const bx = x + Math.round(r * .5), by = y - Math.round(r * .5); R(c, B, bx, by, 9, .5); R(c, B, bx, by + 4, 9, .5); R(c, B, bx, by, .5, 4.5); R(c, B, bx + 9, by, .5, 4.5); R(c, B, bx + 9.5, by + 1.5, 1, 1.5); for (let i = 0; i < 3; i++) R(c, B, bx + 1.5 + i * 2.5, by + 1, 1.5, 2.5);
+    const ex = x + Math.round(r * .74), el = clamp(-Math.asin(Math.sin(p.aim)) * 180 / Math.PI, -60, 60); R(c, B, ex, y - 15, .5, 30); for (let i = -3; i <= 3; i++) R(c, B, ex - (i % 3 ? 1 : 2), y + i * 5, i % 3 ? 2.5 : 4.5, .5); P(c, B, [[ex + 2, y - el / 4], [ex + 5, y - el / 4 - 1.5], [ex + 5, y - el / 4 + 1.5]]); T(c, `${Math.round(el)}°`, ex - 3, y + 4, B, 9, 'right', null); c.restore();
+  }
+  function screen(c, cam, cy) { paint(c, cam, cy); HEAT.length = 0; }
+  function paint(c, cam, cy) { // 영상 증폭관의 화면: 빛 번짐, 형광의 색, 어두울수록 심한 잡티, 둥글고 두꺼운 검은 테두리(사진). 동그라미 밖은 건드리지 않는다
     const q = N(), k = fx(); if (!has() || !q.on || q.t <= .8 || game.mode === 'dead') return; const K = KIND[kind()], [x, y] = mid(), r = rad(), D = offs().map(Math.round), lo = Math.min(...D), x0 = x - r + lo, W = r * 2 + Math.max(...D) - lo, lit = Day.on ? Day.here : .5, box = () => c.fillRect(x0, y - r, W, r * 2); c.save(); c.save(); rings(c, x, y, r, D); c.clip();
     if (q.lit < 1) { c.fillStyle = `rgba(0,4,1,${.75 * (1 - q.lit)})`; box(); }
     if (k) {
       c.globalCompositeOperation = 'lighter'; for (const l of G.b.lights) if (!l.sun && !l.sky && l.fl < 2 && l.r > 55 && l.x > x0 - 24 && l.x < x0 + W + 24 && Math.abs(l.y - y) < r + 24) { c.globalAlpha = .42 * k; c.drawImage(glowOf(K.haze), l.x - 24, l.y - 24, 48, 48); } for (const f of G.flashes) { c.globalAlpha = .9 * k; c.drawImage(glowOf(K.glow), f.x - 60, f.y - 60, 120, 120); } c.globalAlpha = k; c.fillStyle = `rgba(${K.haze},${.05 + .26 * lit * (Day.on ? 1 : .3)})`; box();
-      c.globalCompositeOperation = 'color'; c.fillStyle = K.tint; box(); c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false; c.globalAlpha = k * (.2 - .1 * lit); const n = noise(), ox = Math.random() * 30 | 0, oy = Math.random() * 30 | 0; for (let u = -ox; u < W; u += 256) c.drawImage(n, x0 + u, y - r - oy, 256, 256); c.globalCompositeOperation = 'color'; c.globalAlpha = k; box();
+      c.globalCompositeOperation = 'color'; c.fillStyle = K.tint; box(); c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false; c.globalAlpha = k * (.2 - .1 * lit); const n = noise(), ox = Math.random() * 30 | 0, oy = Math.random() * 30 | 0; for (let u = -ox; u < W; u += 256) c.drawImage(n, x0 + u, y - r - oy, 256, 256); c.globalCompositeOperation = 'color'; c.globalAlpha = k; box(); if (K.heat) { c.globalCompositeOperation = 'source-over'; heat(c, k); hud(c, x + D[0], y, r, k); }
     }
     c.restore(); c.globalAlpha = ease(clamp((q.t - .8) / .2, 0, 1)); c.imageSmoothingEnabled = true; c.drawImage(rimOf(r, D), x - r - 28 + lo, y - r - 28); c.restore();
   }
   function badge(c) { // 수류탄 표시의 왼쪽: 켜짐과 꺼짐
     if (!has() || Intro.on || game.mode !== 'play' && game.mode !== 'pause') return; const on = N().on, x = VW - 122; R(c, 'rgba(10,12,18,.62)', x, PY - 21, 66, 17); T(c, 'N', x + 5, PY - 8, '#ffcf6b'); card(c, x + 14, PY - 21, 28, 17); T(c, on ? '켬' : '끔', x + 61, PY - 9, on ? '#8fe0a0' : '#8790a3', 9, 'right');
   }
-  return { KIND, KEYS, rangeNv, rangeNext, give, toggle, tick, locks, fx, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, badge, get has() { return has(); } };
+  return { KIND, KEYS, rangeNv, rangeNext, give, toggle, tick, locks, fx, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, warm, badge, get heats() { return HEAT; }, get has() { return has(); } };
 })();

@@ -21,7 +21,7 @@ let G = null; // 진행 중인 스테이지
 
 // ---------- 스테이지 시작 / 저장 ----------
 const gunFrom = o => { const g = makeGun(o.type, { cyl: o.cyl, rot: o.rot, mags: [...(o.mags || [])], loose: o.loose, tube: o.tube || 0, mag: o.mag ? { ...o.mag } : null, mode: o.mode, chamber: o.chamber || null, alt: o.alt, mods: o.mods, own: o.own }); g.slot = o.slot; g.cocked = !!o.cocked; g.locked = !!o.locked; g.slide = g.locked ? 1 : 0; g.cycled = g.locked; if (g.d.belt) { g.ready(g.locked); if (g.locked && o.mode) g.mode = o.mode; } g.on = (e, d) => gunEvent(g, e, d); return g; };
-const gunSave = g => ({ type: g.type, slot: g.slot, mags: [...(g.swapOld === null ? [] : [g.swapOld]), ...(g.inv.hand ? [g.inv.hand.n] : []), ...g.inv.mags], loose: g.inv.loose, tube: g.tube, ...(g.d.rev ? { cyl: [...g.cyl], rot: g.rot } : {}), mag: g.d.rev ? { n: g.mag.n, seated: true } : g.mag || (g.peek && { n: g.peek.n, seated: true }), mode: g.mode, chamber: g.jam ? null : g.chamber, cocked: g.cocked, locked: g.locked, alt: g.alt, mods: { ...g.mods }, own: [...g.own] });
+const gunSave = g => ({ type: g.type, slot: g.slot, mags: [...(g.swapOld === null ? [] : [g.swapOld]), ...(g.inv.hand ? [g.inv.hand.n] : []), ...g.inv.mags], loose: g.inv.loose, tube: g.tube, ...(g.d.rev ? { cyl: [...g.cyl], rot: g.rot } : {}), mag: g.d.rev ? { n: g.mag.n, seated: true } : g.mag || (g.peek && { n: g.peek.n, seated: true }), mode: g.mode, chamber: g.jam ? null : g.chamber, cocked: g.cocked, locked: g.locked, alt: g.alt && !g.nvAlt, mods: { ...g.mods }, own: [...g.own] });
 
 function startStage(i, save, ds) { // ds: 격리거점 방어의 저장
   Intro.stage(); Day.off(); const st = STAGES[i], b = st.build(), list = (save || ds ? (save || ds).guns : Intro.on ? Intro.guns() : st.guns()).map(q => Intro.on ? gunFrom(q) : lampUp(gunFrom(q), st)), { guns, stash } = dealGuns(list);
@@ -368,6 +368,7 @@ function releaseR() { const g = G && cur(); if (game.mode === 'play' && keys.Key
 const aiming = () => mouse.r && !handsFull() && !Grab.on();
 function stance() { // Space: 총을 쥐는 자세 바꾸기
   const g = cur(), p = G.p; if (p.sprint) return say('달리는 중에는 손을 쓸 수 없다'); if (g.busy || p.sw > 0) return say('손이 바쁘다');
+  if (Nvg.locks(g)) return say('야시경을 쓴 동안에는 액티브 에이밍만 할 수 있다');
   g.alt = !g.alt; p.sw = SWITCH; G.stanced = true; Snd.ads(g.type); Snd.cloth(); say(g.stance.full);
 }
 const SWITCH = .3; // 자세를 바꾸는 데 걸리는 초

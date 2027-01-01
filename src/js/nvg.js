@@ -7,9 +7,11 @@ const Nvg = (() => {
   function give() { const id = G.st.id; G.nv = { k: Intro.on ? '' : id === 'range' ? 'pvs14' : id === 'raid' || Camp.on ? Gear.kit().nv : '', on: false, t: 0, lit: 0 }; } // 사격장에서는 늘 써 볼 수 있다. 격리거점 방어는 상점에서 사고 G.def.nv에 남는다
   function toggle() {
     const q = N(), p = G.p, g = cur(); if (!has()) return say(G.def && !Camp.on ? '야시경이 없다. 상점의 탄약, 장비에서 판다' : '야시경을 가져오지 않았다. 작전 준비의 장비 칸에서 고른다'); if (p.sprint) return say('달리는 중에는 손을 쓸 수 없다'); if (Grab.on() || g.busy || p.sw > 0) return say('손이 바쁘다');
-    q.on = !q.on; Snd.cloth(); if (!q.on) Snd.slot(); say(q.on ? `${KIND[kind()].name} 내림` : `${KIND[kind()].name} 올림`);
+    q.on = !q.on; Snd.cloth(); if (!q.on) Snd.slot(); say(q.on ? `${KIND[kind()].name} 내림${leans(g) ? ' / 액티브 에이밍만 가능' : ''}` : `${KIND[kind()].name} 올림`);
   }
-  function tick(dt) { const q = N(); if (!q || !has()) return; const K = KIND[kind()], old = q.t; q.t = clamp(q.t + (q.on ? dt : -dt) / K.flip, 0, 1); if (old < 1 && q.t === 1) Snd.slot(); q.lit = clamp(q.lit + (q.on && q.t === 1 ? dt / .35 : -dt / .08), 0, 1); }
+  const leans = g => STANCE[g.kin][1].name === '액티브 에이밍', locks = g => !!(G.nv && G.nv.on) && has() && leans(g); // 눈앞의 야시경이 조준경을 가려서, 소총처럼 어깨에 대는 총은 액티브 에이밍만 할 수 있다
+  function hold() { const g0 = cur(); for (const g of owned()) { if (locks(g)) { if (!g.alt) { g.alt = g.nvAlt = true; if (g === g0) G.p.sw = Math.max(G.p.sw, SWITCH); } } else if (g.nvAlt) { g.alt = g.nvAlt = false; if (g === g0) G.p.sw = Math.max(G.p.sw, SWITCH); } } } // nvAlt: 야시경 때문에 바꾼 자세. 올리면 원래 자세로 돌아간다
+  function tick(dt) { hold(); const q = N(); if (!q || !has()) return; const K = KIND[kind()], old = q.t; q.t = clamp(q.t + (q.on ? dt : -dt) / K.flip, 0, 1); if (old < 1 && q.t === 1) Snd.slot(); q.lit = clamp(q.lit + (q.on && q.t === 1 ? dt / .35 : -dt / .08), 0, 1); }
   const fx = () => { const q = N(); return q && has() && game.mode !== 'dead' && game.mode !== 'ride' ? ease(q.lit) : 0; }; // 화면과 시야에 드는 효과(0~1)
   const pose = () => has() ? N().t : undefined, reach = () => { const q = N(); return has() && (q.on ? q.t < 1 : q.t > 0) ? q.t : undefined; }; // reach: 왼손이 야시경을 잡고 있는 동안
   const TAUN = Math.PI * 2, RAYS = 90, ring = []; // 둘레로 쏜 광선이 벽에 닿는 거리. 벽 너머는 동그라미 안이라도 밝히지 않는다
@@ -46,7 +48,7 @@ const Nvg = (() => {
   }
   const card = (c, x, y, w, h) => { const k = Math.min((w - 4) / 1060, (h - 6) / 520); pic(c, x + (w - 1060 * k) / 2, y + h / 2 - 78 * k, k, false); };
   function page(c) { // 작전 준비에서 야시경을 고를 때의 큰 그림과 설명
-    R(c, '#1b1e27', 322, 146, 298, 166); V(c, ['#465064', '#333b4b', '#252b38'], 323, 147, 138, 164); pic(c, 332, 259, .118); const l = [['보이는 반경', `${KIND.pvs14.r}m`], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['들킴', '늘지 않음']]; T(c, 'AN/PVS-14', 612, 164, '#ffcf6b', 11, 'right'); l.forEach((q, i) => { T(c, q[0], 480, 186 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 186 + i * 15, '#e8edf2', 9, 'right'); }); ['N으로 내리고 올린다', '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다'].forEach((s, i) => T(c, s, 612, 260 + i * 14, '#a9b0c0', 9, 'right'));
+    R(c, '#1b1e27', 322, 146, 298, 166); V(c, ['#465064', '#333b4b', '#252b38'], 323, 147, 138, 164); pic(c, 332, 259, .118); const l = [['보이는 반경', `${KIND.pvs14.r}m`], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['들킴', '늘지 않음']]; T(c, 'AN/PVS-14', 612, 164, '#ffcf6b', 11, 'right'); l.forEach((q, i) => { T(c, q[0], 480, 186 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 186 + i * 15, '#e8edf2', 9, 'right'); }); ['N으로 내리고 올린다', '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 260 + i * 14, '#a9b0c0', 9, 'right'));
   }
 
   // ---------- 화면 ----------
@@ -64,5 +66,5 @@ const Nvg = (() => {
   function badge(c) { // 수류탄 표시의 왼쪽: 켜짐과 꺼짐
     if (!has() || Intro.on || game.mode !== 'play' && game.mode !== 'pause') return; const on = N().on, x = VW - 122; R(c, 'rgba(10,12,18,.62)', x, PY - 21, 66, 17); T(c, 'N', x + 5, PY - 8, '#ffcf6b'); card(c, x + 14, PY - 21, 28, 17); T(c, on ? '켬' : '끔', x + 61, PY - 9, on ? '#8fe0a0' : '#8790a3', 9, 'right');
   }
-  return { KIND, KEYS, give, toggle, tick, fx, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, badge, get has() { return has(); } };
+  return { KIND, KEYS, give, toggle, tick, locks, fx, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, badge, get has() { return has(); } };
 })();

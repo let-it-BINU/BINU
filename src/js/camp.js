@@ -49,7 +49,7 @@ const Camp = (() => {
   // ---------- 거점 방어: 준비 화면(raid.js의 eve)에서 장비를 다시 고르고 한 웨이브를 막는다 ----------
   const defTime = () => s.def || TURNED[timeOf()], turn = () => ['day', 'dusk', 'night', 'dawn'].indexOf(defTime()) + 1; // turn: day.js의 wave에 넘기는 때
   const night = () => startStage(STAGES.findIndex(q => q.arena));
-  const nightGuns = () => Raid.guns().map(g => ({ ...g, ...(GUNS[g.type].pellets > 1 || GUNS[g.type].rev ? { loose: (g.loose || 0) + GUNS[g.type].cap * 6 } : {}) })), boxOf = t => GUNS[t].pellets > 1 || GUNS[t].rev ? 0 : GUNS[t].belt ? 1 : 6; // 탄약은 거점에서 다시 채워 준다. 탄창을 쓰는 총은 거점 앞의 탄창 상자에서 가져간다(boxOf: 총마다 들어 있는 탄창 수)
+  const nightGuns = () => Raid.guns().map(g => ({ ...g, ...(tubed(g.type) || GUNS[g.type].rev ? { loose: (g.loose || 0) + GUNS[g.type].cap * 6 } : {}) })), boxOf = t => tubed(t) || GUNS[t].rev ? 0 : GUNS[t].belt ? 1 : 6; // 탄약은 거점에서 다시 채워 준다. 탄창을 쓰는 총은 거점 앞의 탄창 상자에서 가져간다(boxOf: 총마다 들어 있는 탄창 수)
   function dusk(d) { // defStart가 부른다
     const q = nightOf(s.day); Object.assign(d, { day: s.day, wave: q.wave, hard: q.hard, left: q.count, stock: { ...s.stock }, bars: s.bars.map(defBar), mines: s.mines.map(x => ({ x, t: 9 })) }); d.camp.hp = s.camp; G.items.push({ type: 'magbox', x: CAMPX + 36, y: GROUND - 6, stock: Object.fromEntries(owned().filter(g => boxOf(g.type)).map(g => [g.type, boxOf(g.type)])) });
     const k = gunner(); if (k) { mountMg(k); d.mg.belt = Math.min(MGS[k].belt, s.mgs[k]); d.mg.res = s.mgs[k] - d.mg.belt; } flareUp(); // 기관총은 산 것만, 탄도 산 만큼만 쓴다. 조명탄을 쏘고 5초 뒤에 몰려온다

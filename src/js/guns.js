@@ -20,6 +20,10 @@ GUNS.mk14 = { cls: 'dmr', name: 'Mk.14 EBR', short: 'Mk.14', size: .67, slot: 'l
   dmg: GUNS.rifle.dmg * 2, pellets: 1, pen: [5, .95], spread: .01, kick: GUNS.rifle.kick * 2, noise: 440, feed: .007, stove: .004, dbl: .003, skip: 0, dud: .003, seat: .4 };
 GUNS.ak74 = { cls: 'ar', name: 'AK-74M', short: 'AK-74M', size: .67, slot: 'long', ammo: '5.45', cap: 30, maxMags: 6, back: .15, fwd: .055, modes: ['safe', 'auto', 'semi'], auto: true, ak: true, noLock: true, // 5.45x39mm. 5.56mm보다 조금 약하지만 반동이 작고 고장이 드물다. 조정간은 실물처럼 안전 다음이 연발이다. noLock: 다 쏴도 노리쇠가 뒤에 걸리지 않는다. ak: 새 탄창을 왼손에 들고 R을 빠르게 두 번 누르면 쳐내기 재장전(KNOCK)을 한다
   dmg: 43, pellets: 1, pen: [4, .88], spread: .0135, kick: .045, noise: 385, feed: .0035, stove: .002, dbl: .0015, skip: 0, dud: .004, seat: .42 };
+GUNS.ks12 = { cls: 'sg', name: 'KS-12T', short: 'KS-12', fam: 'shotgun', clip: true, size: .67, slot: 'long', ammo: '12ga', cap: 5, maxMags: 6, back: .15, fwd: .06, modes: ['safe', 'semi'], auto: true, gas: [.05, .07], ak: true, noLock: true, // AK의 작동부를 쓰는 탄창식 산탄총. clip: 탄도와 산탄은 산탄총(fam)이지만, 탄창과 드는 자세와 손동작은 소총처럼 다룬다. 물렁한 산탄 껍데기를 큰 탄창에서 올리느라 관형 탄창보다 고장이 잦다
+  dmg: 38, pellets: 9, pen: [2, .25], spread: .0425, kick: .3, noise: 420, feed: .02, stove: .009, dbl: .006, skip: 0, dud: .006, seat: .44 };
+const tubed = t => GUNS[t].pellets > 1 && !GUNS[t].clip; // 관형 탄창 산탄총인가. 산탄을 한 발씩 넣는 총이다
+const MAGITEM = { pistol: 'dmag9', rifle: 'dmag5', mp5: 'dmagk', mk14: 'dmag7', ak74: 'dmag4', m249: 'dmagb', ks12: 'dmags' }; // 탄창의 갈래(kin)마다 바닥에 떨어진 탄창의 이름
 GUNS.mp5.noLock = true;
 // 경기관총. belt: 오픈볼트에 탄띠로 쏘는 총(아래의 Belt). 노리쇠가 뒤에 걸려 있다가 방아쇠를 당기면 전진하며 탄을 물고 들어가 바로 쏜다. mag는 탄통, cap은 탄띠의 발수. back과 fwd: 손으로 당기는 초, 쏠 때의 왕복은 gas
 GUNS.m249 = { cls: 'lmg', name: 'M249 경기관총', short: 'M249', size: .67, slot: 'long', ammo: '5.56', cap: 200, maxMags: 2, back: .3, fwd: .06, modes: ['safe', 'auto'], auto: true, belt: true, gas: [.03, .045],
@@ -36,7 +40,7 @@ const STANCE = {
   rifle: [{ name: '견착', full: '일반 견착 자세', spread: 0, burst: 1, cost: 1, walk: 62 }, { name: '액티브 에이밍', full: '액티브 에이밍 자세', spread: .022, burst: .45, cost: .5, walk: 80 }]
 };
 STANCE.mp5 = STANCE.rifle.map(s => ({ ...s, spread: s.spread * .68 })); // SMG는 액티브 에이밍에서도 소총보다 덜 퍼진다
-STANCE.revolver = STANCE.pistol; STANCE.mk14 = STANCE.ak74 = STANCE.rifle; STANCE.m249 = STANCE.rifle.map((s, i) => ({ ...s, walk: i ? 62 : 46 })); // 경기관총은 무거워 조준하고 걷는 것이 느리다
+STANCE.revolver = STANCE.pistol; STANCE.mk14 = STANCE.ak74 = STANCE.ks12 = STANCE.rifle; STANCE.m249 = STANCE.rifle.map((s, i) => ({ ...s, walk: i ? 62 : 46 })); // 경기관총은 무거워 조준하고 걷는 것이 느리다
 // 리볼버의 시간(초). pull: 더블액션에서 방아쇠를 끝까지 당기는 시간(이만큼 누르고 있어야 나간다), cock: 엄지로 공이치기를 젖히는 시간, rest: 싱글액션에서 쏘고 나서 다시 젖히기 시작할 때까지, open, dump, shut: 실린더 열기, 탄피 털기, 닫기, one: 낱탄 한 발 넣기, down: 공이치기를 살살 내리기
 const REV = { pull: .2, cock: .42, rest: .1, open: .26, dump: .34, shut: .18, one: .38, down: .26 };
 const SLAP = { dur: .46, up: .38, top: .46, hit: .6 }; // HK 슬랩. 손을 머리 높이로 들어(up) 잠깐 멈췄다가(top) 내려친다(hit)
@@ -44,7 +48,7 @@ const SLAP = { dur: .46, up: .38, top: .46, hit: .6 }; // HK 슬랩. 손을 머�
 const SEALED = .3, SEAL = {
   pistol: { dur: .44, hits: [.5], hold: .08, label: '슬라이드 치기' }, rifle: { dur: .64, hits: [.38, .66], hold: .06, label: '전진기 치기' }, mcx: { dur: .58, hits: [.42], hold: .26, label: '전진기 누르기' },
   shotgun: { dur: .64, hits: [.4, .68], hold: .06, label: '튜브 치기' }, m1014: { dur: .48, hits: [.5], hold: .09, label: '노리쇠 치기' },
-  mp5: { dur: .56, hits: [.45], hold: .2, label: '노리쇠 밀기' }, mk14: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ak74: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }
+  mp5: { dur: .56, hits: [.45], hold: .2, label: '노리쇠 밀기' }, mk14: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ks12: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }, ak74: { dur: .5, hits: [.5], hold: .1, label: '장전 손잡이 치기' }
 };
 
 class Gun {
@@ -65,10 +69,11 @@ class Gun {
   }
   fit() { const { d, fx } = modFit(this.type, this.mods); this.d = d; this.fx = fx; }
   get fam() { return GUNS[this.type].fam || this.type; } // 총의 갈래. 산탄총 두 가지는 탄도, 자세, 산탄을 함께 쓴다
-  get isTube() { return this.fam === 'shotgun'; }
+  get kin() { return GUNS[this.type].clip ? this.type : this.fam; } // 탄창의 갈래. 같은 갈래끼리 탄창을 나누어 쓴다
+  get isTube() { return this.kin === 'shotgun'; }
   get boxed() { return !this.isTube && !this.d.rev; } // 탄창이나 탄통으로만 탄을 받는 총
   get semi() { return this.isTube && this.d.auto; } // 반자동 산탄총
-  get stance() { return STANCE[this.fam][this.alt ? 1 : 0]; }
+  get stance() { return STANCE[this.kin][this.alt ? 1 : 0]; }
   // 견착 자세의 산탄총은 약실이 비었거나, 튜브까지 다 쏘고 빈 탄피만 남았으면 약실에 바로 넣는다
   get canPort() { return this.isTube && !this.alt && (!this.chamber || (this.chamber === 'spent' && !this.tube)); }
   cancel() { this.act = null; this.queue = []; }

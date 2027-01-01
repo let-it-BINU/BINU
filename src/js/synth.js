@@ -59,6 +59,7 @@ function synthMake() { // 함수 전체를 글자로 옮겨 백그라운드 일�
     m10: { len: .72, T: .001, snap: 1.45, body: .037, f: [8800, 600, .042], boom: [246, 102, .041, .82], siz: [4700, .36, .064], bark: [840, 1.02, .034], drive: 5.4 }, // .38 스페셜: 글록보다 둥글고 묵직하다. 노리쇠가 없어 폭음만 남는다
     shotgun: { len: 1.05, T: .0017, snap: 1.4, body: .06, f: [7800, 420, .065], boom: [200, 68, .07, .95], siz: [3900, .36, .1], bark: [620, 1.1, .055], drive: 6.5 },
     m1014: { len: 1.05, T: .0016, snap: 1.4, body: .057, f: [8000, 430, .062], boom: [204, 70, .068, .93], siz: [4000, .36, .1], bark: [650, 1.1, .053], drive: 6.5 },
+    ks12: { len: 1.04, T: .0016, snap: 1.5, body: .056, f: [8300, 440, .06], boom: [208, 70, .066, .94], siz: [4200, .38, .1], bark: [680, 1.1, .052], drive: 6.6 }, // 12게이지. 가스를 뿜는 짧은 마개라 고역이 조금 거칠다
     mk14: { len: .98, T: .0011, snap: 2, body: .05, f: [11400, 620, .056], boom: [212, 72, .062, 1.12], siz: [5400, .45, .1], bark: [920, 1.22, .042], drive: 7.4, crack: true }, // 7.62x51mm: 5.56mm보다 굵고 길게 때린다
     ak74: { len: .76, T: .0008, snap: 2, body: .039, f: [12100, 800, .047], boom: [242, 94, .044, .78], siz: [6900, .47, .074], bark: [1180, 1.08, .032], drive: 6.8, crack: true }, // 5.45x39mm: 제퇴기가 옆으로 뿜어 고역이 거칠다
     m249: { len: .74, T: .0008, snap: 2, body: .038, f: [12000, 800, .046], boom: [240, 92, .045, .82], siz: [6100, .4, .07], bark: [1220, 1.06, .031], drive: 6.7, crack: true }, // 5.56mm 경기관총. 무거운 노리쇠의 소리가 크게 섞인다
@@ -73,7 +74,7 @@ function synthMake() { // 함수 전체를 글자로 옮겨 백그라운드 일�
     const k = nz(s.len * .5, t => ex(t, s.bark[2]) * Math.min(1, t / .001)); bq(k, 'bp', s.bark[0] * v, 1.1); mix(o, k, s.bark[1] * 2.4);
     thud(o, .0005, s.boom[3], s.boom[0] * v, s.boom[1], s.boom[2]); sat(o, s.drive); for (let i = 0; i < o.length; i++) o[i] *= 1 / (1 + i / SR * 2);
     const z = nz(s.len, t => Math.min(1, t / .025) * ex(Math.max(0, t - .02), s.siz[2])); bq(z, 'bp', s.siz[0], .7); mix(o, z, s.siz[1] * 1.5, .012); // 빈 공간으로 퍼지는 가스와 고역 잔향
-    bq(o, 'pk', 480, .8, -2.5); bq(o, 'hp', type === 'shotgun' || type === 'm1014' ? 42 : 62); // 가운데를 조금 비워 저음과 파열음이 또렷하게 들린다. 들리지 않는 초저음은 버린다
+    bq(o, 'pk', 480, .8, -2.5); bq(o, 'hp', type === 'shotgun' || type === 'm1014' || type === 'ks12' ? 42 : 62); // 가운데를 조금 비워 저음과 파열음이 또렷하게 들린다. 들리지 않는 초저음은 버린다
     if (type === 'pistol') { clank(o, .034, .34, 'slide', { hard: 4200 }); clank(o, .076, .3, 'slide', { hard: 5200 }); tick(o, .082, .1, 7800, 1); } // 슬라이드 후퇴와 전진
     else if (type === 'mp5') { clank(o, .031, .3, 'ar', { hard: 4300 }); clank(o, .071, .36, 'ar', { hard: 5600 }); tick(o, .077, .11, 7600, 1); } // 롤러가 풀리고 가벼운 노리쇠가 오간다
     else if (type === 'm2') { clank(o, .05, .42, 'ar', { hard: 3400 }); clank(o, .1, .46, 'ar', { hard: 4000 }); tick(o, .106, .14, 6200, 1); } // 무거운 노리쇠
@@ -83,6 +84,7 @@ function synthMake() { // 함수 전체를 글자로 옮겨 백그라운드 일�
     else if (type === 'ak74') { clank(o, .036, .36, 'ar', { hard: 3500 }); ring(o, .036, .05, MODE.frame, 2); clank(o, .08, .42, 'ar', { hard: 4300 }); tick(o, .086, .13, 6600, 1); } // 무거운 노리쇠 뭉치와 얇은 강판 총몸의 울림
     else if (type === 'mcx') { clank(o, .034, .32, 'ar', { hard: 3900 }); clank(o, .072, .36, 'ar', { hard: 4700 }); tick(o, .078, .12, 7200, 1); } // 짧은 행정의 피스톤. 완충관이 없어 스프링이 떨지 않는다
     else if (type === 'm1014') { clank(o, .052, .34, 'ar', { hard: 3500 }); clank(o, .122, .38, 'ar', { hard: 4300 }); tick(o, .128, .12, 6400, 1); } // 가스로 오가는 노리쇠
+    else if (type === 'ks12') { clank(o, .05, .42, 'ar', { hard: 3100 }); ring(o, .05, .06, MODE.frame, 2); clank(o, .12, .46, 'ar', { hard: 3900 }); tick(o, .126, .13, 6200, 1); } // 크고 무거운 노리쇠 뭉치
     else if (type === 'm10') ring(o, .02, .035, MODE.frame, 4); // 움직이는 노리쇠가 없다
     else ring(o, .02, .05, MODE.pumpBack, 5);
     return norm(o, .97);
@@ -98,7 +100,8 @@ function synthMake() { // 함수 전체를 글자로 옮겨 백그라운드 일�
     ak74: { len: .46, thump: [226, 88, .019, .9], puff: [.0098, 6900, 720], hiss: [3900, .17, .036], tube: 1, crack: .75, act: [[.05, .5, 'ar', 3300], [.083, 1, 'ar', 4400]] },
     mp5: { len: .42, thump: [204, 80, .02, .98], puff: [.0085, 5000, 600], hiss: [3200, .1, .03], tube: 1.1, crack: 0, act: [[.036, .5, 'ar', 3800], [.072, 1.1, 'ar', 5200]] },
     shotgun: { len: .7, thump: [168, 58, .042, 1.25], puff: [.024, 4300, 380], hiss: [2700, .24, .07], tube: 1.3, crack: 0, act: [] },
-    m1014: { len: .7, thump: [172, 60, .04, 1.2], puff: [.023, 4500, 390], hiss: [2800, .23, .066], tube: 1.3, crack: 0, act: [[.06, .4, 'ar', 3300], [.124, .75, 'ar', 4300]] }
+    m1014: { len: .7, thump: [172, 60, .04, 1.2], puff: [.023, 4500, 390], hiss: [2800, .23, .066], tube: 1.3, crack: 0, act: [[.06, .4, 'ar', 3300], [.124, .75, 'ar', 4300]] },
+    ks12: { len: .7, thump: [172, 60, .04, 1.2], puff: [.023, 4500, 390], hiss: [2800, .23, .066], tube: 1.3, crack: 0, act: [[.055, .5, 'ar', 3000], [.122, .9, 'ar', 3900]] }
   };
   function hushed(type) {
     const s = QUIET[type], o = A(s.len), v = rr(.95, 1.05), b = nz(s.len, t => Math.min(1, t / .0012) * (ex(t, s.puff[0]) + .045 * ex(t, s.puff[0] * 6))); sweep(b, 'lp', t => s.puff[2] + (s.puff[1] * v - s.puff[2]) * ex(t, .012), .8); mix(o, b, 2.3); const c = nz(.05, t => Math.min(1, t / .0008) * ex(t, s.puff[0] * .8)); bq(c, 'bp', 900 * v, .5); mix(o, c, 1.5);
@@ -332,7 +335,7 @@ function synthMake() { // 함수 전체를 글자로 옮겨 백그라운드 일�
   }
 
   // ---------- 목록 ----------
-  for (const e in GUN) if (GUN[e].shotgun) GUN[e].m1014 = /^(pull|back|fwd|lock|check|click|stuck)$/.test(e) ? GUN[e].rifle : GUN[e].shotgun; // M1014: 노리쇠는 소총처럼, 나머지는 산탄총처럼
+  for (const e in GUN) if (GUN[e].shotgun) GUN[e].m1014 = /^(pull|back|fwd|lock|check|click|stuck)$/.test(e) ? GUN[e].rifle : GUN[e].shotgun; GUN.bump.ks12 = GUN.bump.ak74; // M1014: 노리쇠는 소총처럼, 나머지는 산탄총처럼
   const LIST = {}, put = (name, n, fn, late) => LIST[name] = { n, fn, late };
   for (const t in SHOT) put('shot.' + t, 5, () => shot(t)); for (const t in QUIET) put('quiet.' + t, 5, () => hushed(t)); for (const e in GUN) for (const t in GUN[e]) put(e + '.' + t, /^(pull|back|fwd|draw|shell|fill|ads)$/.test(e) ? 4 : 3, GUN[e][t]);
   for (const f in FLOOR) { for (const k of ['brass9', 'brass5', 'hull']) put(k + '.' + f, 4, () => HIT[k](f), true); for (const k of ['mag9', 'mag5']) put(k + '.' + f, 2, () => HIT[k](f), true); put('step.' + f, 6, () => stepBuf(f, false)); put('run.' + f, 6, () => stepBuf(f, true)); put('dash.' + f, 6, () => dash(f), true); put('flee.' + f, 5, () => flee(f), true); put('bare.' + f, 6, () => bare(f), true); put('plod.' + f, 5, () => plod(f), true); put('drag.' + f, 5, () => drag(f), true); put('crawl.' + f, 3, () => crawl(f), true); put('wall.' + f, 4, () => HIT.wall(f), true); }

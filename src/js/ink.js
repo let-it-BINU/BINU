@@ -13,7 +13,7 @@ const Ink = (() => {
     } r = v[0]; g = v[1]; b = v[2]; al = v[3];
   }
   const pixels = cv => { // 그림의 점들. 처음 쓸 때 한 번만 읽는다
-    let q = INKPIX.get(cv); if (!q) { const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0); INKPIX.set(cv, q = { w: cv.width, h: cv.height, d: x.getImageData(0, 0, cv.width, cv.height).data }); } return q;
+    let q = cv.px || INKPIX.get(cv); if (!q) { const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0); INKPIX.set(cv, q = { w: cv.width, h: cv.height, d: x.getImageData(0, 0, cv.width, cv.height).data }); } return q;
   };
   const half = q => { // 절반으로 줄인 그림. 총처럼 큰 그림을 작게 찍을 때 점이 튀지 않게 한다
     if (q.half) return q.half; const w = Math.max(1, q.w >> 1), h = Math.max(1, q.h >> 1), o = new Uint8ClampedArray(w * h * 4), d = q.d; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let R = 0, G = 0, B = 0, A = 0; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const k = (Math.min(q.h - 1, y * 2 + j) * q.w + Math.min(q.w - 1, x * 2 + i)) * 4, a = d[k + 3]; R += d[k] * a; G += d[k + 1] * a; B += d[k + 2] * a; A += a; } if (A) { const k = (y * w + x) * 4; o[k] = R / A; o[k + 1] = G / A; o[k + 2] = B / A; o[k + 3] = A / 4; } } return q.half = { w, h, d: o };
@@ -84,9 +84,10 @@ const Pace = (() => {
     if (hold > 0) hold--; if (!far) return; if (late > .2 && !hold && lv < 3) { if (ok) wait = Math.min(14400, wait * 2); lv++; size(); hold = 120; late = .1; ok = 0; } else if (lv && late < .02 && !hold) { if (++ok > wait) { lv--; size(); hold = 120; } } // 되돌렸다가 또 밀리면 다음에는 두 배 기다린다
   }
   function size() { const w = lv > 2 ? 1280 : FULL; if (cv.width === w) return; cv.width = w; cv.height = w * 9 / 16; cx.imageSmoothingEnabled = false; cx.scale(w / VW, w / VW); } // 마지막 단계에서는 화면의 점도 줄인다
-  const may = q => !Sim.on || !q.spr || n - (q.inkN || 0) >= gap; // 지금 다시 찍어도 되는가
+  const may = q => !q.spr || n - (q.inkN || 0) >= (Sim.on ? gap : used > 3 ? 4 : 1); // 지금 다시 찍어도 되는가. 시뮬레이션이 아닐 때는 한 프레임에 찍는 시간이 3ms를 넘으면 나머지는 다음 프레임으로 미룬다(늦어도 네 프레임 안에는 찍는다)
+  const turn = () => { n++; used = 0; }; // 시뮬레이션이 아닌 모드에서 프레임마다 부른다
   const spend = fn => { t0 = performance.now(); const v = fn(); used += performance.now() - t0; return v; };
   let cs = 0, cd = 0; const cost = (s, d) => { cs += (s - cs) * .05; cd += (d - cd) * .05; };
   const meter = c => { if (!show) return; if (!Sim.on) { R(c, 'rgba(12,14,20,.84)', 6, PY - 20, 152, 16); T(c, `${fps} FPS   계산 ${cs.toFixed(1)}   그리기 ${cd.toFixed(1)}`, 12, PY - 8, fps >= 58 ? '#8fe0a0' : fps >= 45 ? '#ffcf6b' : '#ff8b7a', 9, 'left', null); return; } const s = `${fps} FPS   화질 ${Math.round((lv > 2 ? .4 : FINE[lv]) * 100)}%   계산 ${cs.toFixed(1)}   그리기 ${cd.toFixed(1)}   ${Gpu.on ? 'WebGL' : '캔버스'}${Gpu.isSoft ? '(그래픽카드 꺼짐)' : ''}`; R(c, 'rgba(12,14,20,.84)', 6, 36, Gpu.isSoft ? 372 : 272, 16); T(c, s, 12, 48, fps >= 58 ? '#8fe0a0' : fps >= 45 ? '#ffcf6b' : '#ff8b7a', 9, 'left', null); }; // 시뮬레이션에서는 F, 다른 모드에서는 F4로 켜고 끈다
-  return { meter, cost, get shown() { return show; }, toggle() { show = !show; }, tick, begin, may, spend, mark: q => { q.inkN = n; }, reset() { FULL = FULL || cv.width; gap = 1; lv = 0; size(); late = hold = ok = 0; wait = 300; }, get left() { return MAX - used; }, get gap() { return gap; }, get late() { return late; }, get fine() { return FINE[lv]; } };
+  return { meter, cost, turn, get shown() { return show; }, toggle() { show = !show; }, tick, begin, may, spend, mark: q => { q.inkN = n; }, reset() { FULL = FULL || cv.width; gap = 1; lv = 0; size(); late = hold = ok = 0; wait = 300; }, get left() { return MAX - used; }, get gap() { return gap; }, get late() { return late; }, get fine() { return FINE[lv]; } };
 })();

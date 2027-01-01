@@ -217,8 +217,9 @@ function magSprite(type, kind, n, am) { // 어두운 테두리를 두른 탄창 
   const lv = n > 0 ? Math.ceil(n / ({ pistol: 15, mk14: 20, g28: 20, ks12: 5, m45: 7 }[type] || 30) * 7) : 0, cap = kind === 'ext' ? { pistol: 33, mp5: 50, mk14: 50, ks12: 10, m45: 10 }[type] || 60 : { pistol: 15, mk14: 20, g28: 20, ks12: 5, m45: 7 }[type] || 30, q = lv ? Math.max(1, Math.round(n / cap * 7)) / 7 * cap : 0, key = ['mag', type, kind || '', q, am].join('/'); if (GUNPIC[key]) return GUNPIC[key];
   const a = mk(30, 24); a.translate(10, 6); magShape(a, type, kind, q, am); const o = mk(30, 24), d = shade(a.canvas, '#0b0c0f'); for (const [x, y] of [[.5, 0], [-.5, 0], [0, .5], [0, -.5]]) blit(o, d, x, y); blit(o, a.canvas, 0, 0); return GUNPIC[key] = o.canvas;
 }
+const inked = (c, grain, edge) => { const o = finish(c, grain, edge).canvas; o.px = { w: o.width, h: o.height, d: c.getImageData(0, 0, o.width, o.height).data }; return o; }; // 점들을 함께 남겨 ink.js가 그래픽카드에서 되읽지 않게 한다
 function gunPic(type, slide, mag, m = {}) { // 원점은 손잡이. 한 번 그려 두고 돌려 쓴다. m: 단 파츠(mods.js)
-  const s = Math.round(slide * 4) / 4, key = type + s + !!mag + modKey(m); if (GUNPIC[key]) return GUNPIC[key]; const c = mk(62, 26, true); c.translate(18, 12); if (/^m249/.test(type)) { sawSmall(c, type, s, mag, m); return GUNPIC[key] = finish(c).canvas; }
+  const s = Math.round(slide * 4) / 4, key = type + s + !!mag + modKey(m); if (GUNPIC[key]) return GUNPIC[key]; const c = mk(62, 26, true); c.translate(18, 12); if (/^m249/.test(type)) { sawSmall(c, type, s, mag, m); return GUNPIC[key] = inked(c); }
   if (type === 'pistol') { // 글록 19 Gen5
     if (mag) magShape(c, 'pistol', m.mag, 0);
     P(c, ['#50545d', '#33363d', '#24262c'], [[-2, -.5], [8.5, -.5], [8.5, 1], [3, 1], [2.5, 2], [.5, 6.5], [-4.5, 6.5], [-2, 2]]); for (let y = 0; y < 8; y++) for (let x = 0; x < 3; x++) if ((x + y) % 2) R(c, '#70757f', -1.5 + x - y * .22, 2 + y * .5, .5, .5);
@@ -305,7 +306,7 @@ function gunPic(type, slide, mag, m = {}) { // 원점은 손잡이. 한 번 그�
     V(c, ['#9aa0ab', '#51565f', '#2a2d34'], 7, -3.5, 17, 1.5); const x = 10 - s * 5; R(c, '#8d939f', 7, -.5, Math.max(0, x - 7), .5); V(c, ['#7d838e', '#2f323a'], 7, -1, 15.5, 1.5); R(c, '#1b1d22', 21, -3.5, 1, 4.5); R(c, '#9aa0ab', 21, -3.5, .5, 4); R(c, '#f3ead0', 23, -4, .5, .5); R(c, '#050506', 23.5, -3, .5, 1);
     P(c, ['#b9703a', '#824420', '#4c260f'], [[x, -1.5], [x + 8.5, -1.5], [x + 9, 0], [x + 8.5, 2], [x + .5, 2], [x, 1]]); for (let i = 0; i < 7; i++) R(c, '#3f1e0b', x + 1 + i, 0, .5, 1.5); R(c, '#dd9a5c', x + .5, -1.5, 8, .5); SMALLMOD.shotgun(c, m, x);
   }
-  return GUNPIC[key] = finish(c, 9, 18).canvas;
+  return GUNPIC[key] = inked(c, 9, 18);
 }
 // 총을 길이축으로 돌려 안쪽으로 눕힌 모습. 옆모습을 두께만큼 여러 겹 쌓아, 윗면은 뒤로 넘어가고 밑면(탄창 바닥, 손잡이, 방아쇠울)이 화면 쪽으로 나온다
 // parts: [x0, y0, x1, y1, 두께의 절반]. th: 돌린 각도, yc: 회전축의 높이, dark: 안쪽 겹에 쓰는 어두운 그림

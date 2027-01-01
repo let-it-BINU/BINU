@@ -1,11 +1,11 @@
 // 야시경: AN/PVS-14(단안, 초록 형광)와 AN/PVS-31(쌍안, 백린), GPNVG-18(네 눈, 초록 형광, 헬멧 뒤에 배터리팩). 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
-// 야시경으로 보이는 것은 플레이어 둘레 5m의 동그라미 안뿐이고(PVS-31은 바라보는 쪽에 겹친 동그라미가 하나 더, GPNVG-18은 둘이 더 있다), 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
+// 야시경으로 보이는 것은 반경 5m의 동그라미 안뿐이고(PVS-14는 한가운데가 바라보는 쪽으로 3m 나가 있고, PVS-31은 플레이어 둘레와 바라보는 쪽에 겹친 동그라미가 하나 더, GPNVG-18은 둘이 더 있다), 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
 const Nvg = (() => {
   const KIND = {
-    pvs14: { name: 'AN/PVS-14', price: 300, r: 5, at: [0], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 반경', '5m'], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['화면', '초록 형광']] },
+    pvs14: { name: 'AN/PVS-14', price: 300, r: 5, at: [.6], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 곳', '앞 8m, 뒤 2m'], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['화면', '초록 형광']] },
     pvs31: { name: 'AN/PVS-31', price: 700, r: 5, at: [0, 1.1], flip: .5, tint: '#b6cedc', haze: [150, 164, 172], glow: [214, 232, 244], info: [['보이는 곳', '둘레 5m, 앞 10.5m'], ['배율', '1배, 두 눈'], ['길이', '119mm'], ['화면', '백린']] },
     gpnvg: { name: 'GPNVG-18', price: 1500, r: 5, at: [0, 1.1, 2.2], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 곳', '둘레 5m, 앞 16m'], ['배율', '1배, 관 네 개'], ['길이와 폭', '143 × 216mm'], ['화면', '초록 형광']] }
-  }; // r: 동그라미의 반경(m), at: 동그라미들의 자리(반경의 배, 앞이 +, 이웃끼리 2보다 가까워야 겹친다. 플레이어의 0이 꼭 있어야 한다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색
+  }; // r: 동그라미의 반경(m), at: 동그라미들의 자리(반경의 배, 앞이 +, 이웃끼리 2보다 가까워야 겹친다. 하나는 -1과 1 사이라 플레이어를 담아야 한다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색
   const KEYS = Object.keys(KIND), STOW = -2.2; // STOW: 헬멧 위로 올렸을 때 돌아간 각도(사진)
   const N = () => G && G.nv, kind = () => { const q = N(); if (!q) return ''; return G.def && !Camp.on ? G.def.nv || '' : q.k; }, has = () => !Sim.on && !!KIND[kind()];
   const rangeNv = () => { const k = store.get('rangenv', ''); return KIND[k] ? k : KEYS[0]; }, rangeNext = () => { store.set('rangenv', KEYS[(KEYS.indexOf(rangeNv()) + 1) % KEYS.length]); give(); }; // 사격장에서 써 볼 야시경. 무기 구성에서 바꾼다
@@ -16,7 +16,7 @@ const Nvg = (() => {
   }
   const leans = g => STANCE[g.kin][1].name === '액티브 에이밍', locks = g => !!(G.nv && G.nv.on) && has() && leans(g); // 눈앞의 야시경이 조준경을 가려서, 소총처럼 어깨에 대는 총은 액티브 에이밍만 할 수 있다
   function hold() { const g0 = cur(); for (const g of owned()) { if (locks(g)) { if (!g.alt) { g.alt = g.nvAlt = true; if (g === g0) G.p.sw = Math.max(G.p.sw, SWITCH); } } else if (g.nvAlt) { g.alt = g.nvAlt = false; if (g === g0) G.p.sw = Math.max(G.p.sw, SWITCH); } } } // nvAlt: 야시경 때문에 바꾼 자세. 올리면 원래 자세로 돌아간다
-  function tick(dt) { hold(); const q = N(); if (!q || !has()) return; const K = KIND[kind()], old = q.t; q.t = clamp(q.t + (q.on ? dt : -dt) / K.flip, 0, 1); if (old < 1 && q.t === 1) Snd.slot(); q.lit = clamp(q.lit + (q.on && q.t === 1 ? dt / .35 : -dt / .08), 0, 1); q.dir += clamp(G.p.face - q.dir, -dt * 9, dt * 9); } // dir: 두 번째 동그라미가 있는 쪽. 돌아서면 빠르게 넘어간다
+  function tick(dt) { hold(); const q = N(); if (!q || !has()) return; const K = KIND[kind()], old = q.t; q.t = clamp(q.t + (q.on ? dt : -dt) / K.flip, 0, 1); if (old < 1 && q.t === 1) Snd.slot(); q.lit = clamp(q.lit + (q.on && q.t === 1 ? dt / .35 : -dt / .08), 0, 1); q.dir += clamp(G.p.face - q.dir, -dt * 9, dt * 9); } // dir: 동그라미가 나가 있는 쪽. 돌아서면 빠르게 넘어간다
   const fx = () => { const q = N(); return q && has() && game.mode !== 'dead' && game.mode !== 'ride' ? ease(q.lit) : 0; }; // 화면과 시야에 드는 효과(0~1)
   const pose = () => has() ? N().t : undefined, reach = () => { const q = N(); return has() && (q.on ? q.t < 1 : q.t > 0) ? q.t : undefined; }; // reach: 왼손이 야시경을 잡고 있는 동안
   const TAUN = Math.PI * 2, RAYS = 180, ring = []; // ring: 둘레로 쏜 광선이 벽에 닿는 거리. 벽 너머는 동그라미 안이라도 밝히지 않는다
@@ -25,7 +25,7 @@ const Nvg = (() => {
   function rings(c, x, y, r, D) { c.beginPath(); for (const d of D) { c.moveTo(x + d + r, y); c.arc(x + d, y, r, 0, TAUN); } } // 동그라미들을 합친 길
   function look() {
     ring.length = 0; if (!fx()) return; const [x0, y0] = mid(), R0 = rad(), D = offs(), inside = solid(x0, y0);
-    for (let i = 0; i < RAYS; i++) { const a = i / RAYS * TAUN, ca = Math.cos(a), sa = Math.sin(a), max = D.reduce((m, u) => { const b = R0 * R0 - u * u * sa * sa; return b > 0 ? Math.max(m, u * ca + Math.sqrt(b)) : m; }, R0); let d = 0, x = x0, y = y0, free = !inside; for (; d < max; d += 5) { x += ca * 5; y += sa * 5; if (!solid(x, y)) free = true; else if (free || d > 40) break; } ring.push(Math.min(d + 5, max)); }
+    for (let i = 0; i < RAYS; i++) { const a = i / RAYS * TAUN, ca = Math.cos(a), sa = Math.sin(a), max = D.reduce((m, u) => { const b = R0 * R0 - u * u * sa * sa; return b > 0 ? Math.max(m, u * ca + Math.sqrt(b)) : m; }, 0); let d = 0, x = x0, y = y0, free = !inside; for (; d < max; d += 5) { x += ca * 5; y += sa * 5; if (!solid(x, y)) free = true; else if (free || d > 40) break; } ring.push(Math.min(d + 5, max)); }
   }
   function sees(x, y) { if (!ring.length || fx() < .5) return false; const [x0, y0] = mid(), dx = x - x0, dy = y - y0; return hit2(dx, dy) && Math.hypot(dx, dy) < ring[(Math.round(Math.atan2(dy, dx) / TAUN * RAYS) + RAYS) % RAYS] + 7; } // 이 점이 야시경으로 보이는지
   function clear(vm, cam, cy, q, col) { if (!ring.length) return; const [x0, y0] = mid(), x = (x0 - cam) / q, y = (y0 - cy) / q; vm.save(); rings(vm, x, y, rad() / q + 2, offs().map(d => d / q)); vm.clip(); vm.fillStyle = col(fx()); vm.beginPath(); ring.forEach((d, i) => { const a = i / RAYS * TAUN; vm.lineTo(x + Math.cos(a) * (d + 9) / q, y + Math.sin(a) * (d + 9) / q); }); vm.fill(); vm.restore(); } // 시야 밖의 그림자(sight.js)를 동그라미 안에서 걷는다

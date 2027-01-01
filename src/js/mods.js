@@ -16,7 +16,7 @@ const MODS = {
     fore: [{ id: 'ang', name: 'Magpul AFG2', price: 130, fx: { up: .88, burst: .82 } }, { id: 'vert', name: 'KAC 수직 손잡이', price: 170, fx: { up: .78 } }],
     laser: [{ id: 'light', name: '슈어파이어 조명', price: 90, fx: { lamp: 1, see: 100 } }, { id: 'beam', name: 'AN/PEQ-15 레이저', price: 220, fx: { beam: 1, active: .5 } }, { id: 'both', name: 'PEQ-15 + 조명', price: 290, fx: { beam: 1, lamp: 1, see: 100, active: .5 } }],
     grip: [{ id: 'ergo', name: 'Magpul K2 그립', price: 80, fx: { up: .92 } }, { id: 'miad', name: 'MIAD 그립', price: 140, fx: { up: .86 } }],
-    stock: [{ id: 'crane', name: 'SOPMOD 개머리판', price: 150, fx: { up: .86 } }, { id: 'prs', name: 'PRS 고정 개머리판', price: 240, fx: { up: .74, walk: .85 } }],
+    stock: [{ id: 'crane', name: 'SOPMOD 개머리판', price: 150, fx: { up: .86 } }, { id: 'prs', name: 'PRS GEN3 개머리판', price: 240, fx: { up: .74, walk: .85 } }],
     mag: [{ id: 'pmag', name: 'PMAG 30발', price: 140, fx: { jam: .4 } }, { id: 'ext', name: '60발 드럼 탄창', price: 260, fx: { cap: 60, maxMags: 3, jam: 2.4, seat: 1.25 } }],
     ammo: [{ id: 'ap', name: 'M995 AP탄 (검은 탄두)', price: 320, fx: { ap: 1, dmg: .9, pen: [7, .97], keep: .88 } }, { id: 'hp', name: 'HP탄 (할로 포인트)', price: 260, fx: { hp: 1, dmg: 1.4, pen: [1, 0] } }]
   },
@@ -245,9 +245,17 @@ const MODBIG = {
       P(c, ['#7b808a', '#565b65', '#3b3f47'], [[1, 12], [54, 11.5], [58, 14.5], [58, 25], [54, 28], [2, 28.5]]); L(c, '#aab0bc', 3, 12, 54, 12, .5); L(c, '#24262c', 3, 24, 57, 23.5, .5); L(c, '#777c87', 3, 24.5, 57, 24, .5); V(c, ['#646973', '#33363d'], 8, 15, 44, 6); R(c, '#17181c', 8, 21, 44, .5); R(c, '#8d939f', 8, 15, 44, .5); micro(c, 'SOPMOD', 22, 16.8, '#cfd5de');
       P(c, ['#4a4d55', '#30333a', '#222429'], [[2, 28], [53, 28], [47, 31], [38, 32.5], [27, 36], [10, 50.5], [2, 50.5]]); hole(c, () => { P(c, '#000', [[7, 32], [25, 32], [21, 36], [9, 45]]); }); L(c, '#777c87', 9, 45.5, 21, 36.5, .5); P(c, ['#666b76', '#33363d'], [[27, 29.5], [51, 28.5], [52, 31], [48, 33.5], [44, 32], [30, 34]]); R(c, '#15161a', 32, 30.5, 13, .5); pin(c, 13, 34, 2); V(c, ['#3a3835', '#1d1c1b'], -1, 11.5, 4, 39); for (let y = 13; y < 50; y += 1.5) R(c, '#575450', -.5, y, 3, .5);
     },
-    'stock.prs'(c) { // 뺨받이와 길이를 조절하는 정밀 사격용 고정 개머리판
-      P(c, POLY, [[4, 12], [58, 13], [60, 16], [60, 27], [44, 30], [36, 36], [31, 46], [25, 52], [4, 52]]); hole(c, () => P(c, '#000', [[20, 31], [36, 30], [31, 36], [26, 43], [20, 43]])); P(c, ['#8d939f', '#565b65', '#33363d'], [[13, 5.5], [17, 3.5], [47, 3.5], [51, 6], [51, 11], [13, 11]]); R(c, '#c5cad3', 17, 3.5, 30, .5); for (const x of [20, 43]) V(c, CHROME, x, 11, 2.5, 3); V(c, ['#aab0bc', '#454a54'], 29, 14, 8, 8); for (let i = 0; i < 5; i++) R(c, '#1d1f24', 30 + i * 1.5, 14, .5, 8); V(c, ['#aab0bc', '#454a54'], 8, 26, 7, 8); for (let i = 0; i < 4; i++) R(c, '#1d1f24', 9 + i * 1.5, 26, .5, 8);
-      V(c, ['#3a3835', '#1d1c1b'], -2, 11, 5, 42); for (let y = 13; y < 52; y += 1.5) R(c, '#575450', -1.5, y, 4, .5); R(c, '#c5cad3', 3, 20, 1.5, 3); R(c, '#c5cad3', 3, 40, 1.5, 3); L(c, '#8d939f', 6, 12.5, 58, 13.5, .5); micro(c, 'PRS', 39, 19, '#cfd5de');
+    'stock.prs'(c) { // Magpul PRS GEN3, 늘리지 않은 상태. 사진(옆모습)을 잰 비율 그대로: 아래 수는 확대한 사진의 점이고 Z가 그림의 자리로 옮긴다
+      const k = .065, X = x => 65 + (x - 1440) * k, Y = y => 13 + (y - 125) * k, Z = l => l.map(([x, y]) => [X(x), Y(y)]), PZ = (col, l) => P(c, col, Z(l)), LZ = (col, x, y, u, v, w = .5) => L(c, col, X(x), Y(y), X(u), Y(v), w), RZ = (col, x, y, w, h) => R(c, col, X(x), Y(y), Math.max(.5, w * k), Math.max(.5, h * k));
+      PZ(POLY, [[245, 128], [1440, 125], [1440, 345], [1030, 345], [940, 480], [905, 640], [260, 702], [245, 690]]); // 총몸: 곧은 윗선, 비스듬한 손아귀, 뒤로 갈수록 깊어지는 아랫면
+      PZ(['#3a3835', '#262523', '#171615'], [[135, 145], [165, 130], [255, 130], [262, 705], [175, 712], [145, 675], [130, 600], [130, 230]]); for (let y = 190; y < 660; y += 22) RZ('#575450', 128, y, 16, 11); LZ('#66625d', 235, 150, 245, 680); LZ('#0c0d10', 300, 135, 358, 697); // 어깨 받침과 잔골
+      PZ(['#7b808a', '#565b65', '#42464f'], [[440, 108], [975, 108], [968, 140], [862, 410], [835, 438], [600, 440], [566, 415], [435, 190]]); LZ('#aab0bc', 445, 112, 970, 112); LZ('#17181b', 435, 190, 570, 420); LZ('#17181b', 570, 424, 835, 442); LZ('#17181b', 835, 442, 975, 120); // 뺨받이
+      LZ('#8d939f', 250, 132, 435, 130); LZ('#8d939f', 978, 128, 1436, 128); LZ('#17181b', 1085, 130, 1085, 190); LZ('#17181b', 1085, 190, 1165, 335); LZ('#777c87', 1030, 340, 1436, 340); LZ('#777c87', 1028, 345, 940, 480); LZ('#1b1c20', 380, 610, 880, 585); // 앞쪽 목의 선
+      PZ('#17181b', [[1195, 270], [1215, 258], [1255, 258], [1275, 270], [1275, 320], [1255, 335], [1215, 335], [1195, 320]]); PZ('#8d939f', [[1208, 275], [1225, 268], [1248, 268], [1262, 280], [1262, 312], [1245, 325], [1222, 325], [1208, 312]]); RZ('#0c0d10', 1220, 282, 30, 30); // 멜빵 고리 구멍
+      RZ('#0c0d10', 430, 300, 72, 178); for (let y = 315; y < 465; y += 30) { RZ('#8d939f', 440, y, 52, 12); RZ('#3a3c42', 440, y + 12, 52, 12); } // 뺨받이 높이를 조절하는 톱니바퀴
+      RZ('#0c0d10', 360, 360, 55, 205); V(c, ['#6a6f79', '#2a2c31'], X(368), Y(370), 38 * k, 180 * k); PZ('#0c0d10', [[345, 330], [362, 305], [402, 305], [420, 330], [420, 365], [402, 385], [362, 385], [345, 365]]); PZ('#aab0bc', [[355, 335], [368, 318], [396, 318], [408, 335], [408, 360], [396, 372], [368, 372], [355, 360]]); RZ('#0c0d10', 370, 335, 25, 25); RZ('#c5cad3', 375, 530, 22, 18); // 뒤쪽 멈치 손잡이
+      LZ('#0c0d10', 420, 462, 660, 462); LZ('#777c87', 420, 525, 660, 525); PZ('#0c0d10', [[655, 465], [675, 452], [830, 452], [850, 465], [850, 515], [830, 525], [675, 525], [655, 515]]); for (let x = 672; x < 840; x += 24) { if (x > 705 && x < 790 || x < 690 || x > 800) { RZ('#aab0bc', x, 470, 12, 42); RZ('#3a3c42', x + 12, 470, 10, 42); } } // 길이를 조절하는 톱니바퀴
+      micro(c, 'PRS', X(650), Y(560), '#b9c1ce');
     }
   },
   pistol: {
@@ -439,6 +447,6 @@ addPart('sight', EXPS, c => holoBig(c, 0, 0), c => holo(c, 0, 0));
 for (const t in MODS) { const S = MODS[t]; S.barrel = S.barrel || []; S.base = S.base || {}; S.none = S.none || {}; S.base.barrel = S.base.barrel || '기본 총열'; if (!S.barrel.length) S.none.barrel = S.none.barrel || '이 총의 총열은 바꾸지 않는다'; } // 총열을 바꾸는 총은 M4A1과 M249이다
 for (const t in MODS) { const S = MODS[t]; S.guard = S.guard || []; S.base.guard = S.base.guard || '기본 핸드가드'; if (!S.guard.length) S.none.guard = S.none.guard || '이 총의 핸드가드는 바꾸지 않는다'; } // 핸드가드를 바꾸는 총은 아직 M4A1뿐이다
 const EBRTINT = 'rgba(8,9,13,.24)'; // Mk.14은 사진처럼 다른 소총보다 검다
-const BIGCACHE = {}, bigDraw = (c, k, fn) => { if (!BIGCACHE[k]) { const q = mk(352, 148, true); q.translate(10, 34); fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } blit(c, BIGCACHE[k], -10, -34); };
+const BIGCACHE = {}, bigDraw = (c, k, fn) => { const x0 = k.endsWith('stockprs') ? 40 : 10; /* x0: 원점 왼쪽의 여백. PRS GEN3는 길어 더 넓게 잡는다 */ if (!BIGCACHE[k]) { const q = mk(342 + x0, 148, true); q.translate(x0, 34); fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } blit(c, BIGCACHE[k], -x0, -34); };
 const bigMod = (c, g, slot) => { const id = g.mods[slot], fn = MODBIG[g.type][slot + (id ? '.' + id : '')]; if (fn) bigDraw(c, g.type + slot + id, fn); };
 const foreDrop = g => g.mods.fore === 'vert' ? 11 : g.mods.fore === 'ang' ? 5 : 0; // 전방 손잡이를 쥐면 왼손이 이만큼 내려간다

@@ -34,7 +34,7 @@ const Title = (() => {
   const Z = 1.4, W = VW / Z, H = 360 / Z, FL = 236, DOORX = 86, MASTX = DOORX + 22, HIGH = 104; // Z: 장면을 키우는 배율, FL: 옥상 바닥, DOORX: 줄이 내려오는 자리, HIGH: 헬기 바퀴의 높이
   const GUN = { laser: 'light', sight: 'dot', fore: 'vert' }, HOLD = 52; // HOLD: 플레이어가 줄에서 멈춰 겨누는 높이(발과 바닥 사이)
   const WAIT = [[16, 5.6, 0, 'pray', 1], [36, 9.3, 1, 'hug', 1, 'arm'], [58, 8.6, 1, 'hug', -1], [112, 2.2, 0, 'hurt', 1, 'leg'], [130, 7.9, 1, 'hug', -1], [150, 6.7, 0, 'hug', -1], [170, 5.2, 1, 'hug', -1, 'neck']]; // 구조를 기다리는 생존자마다의 [자리, 생김새의 씨앗, 섰으면 1, 앉은 자세, 보는 쪽, 물린 곳]
-  const HERD = [[4, [40, 9, 33, 17, 1, 28, 12, 36, 6, 30, 21], 246, 21], [2, [26, 10, 4, 39, 22, 15, 31, 3, 35, 18, 7], 232, 21.5], [0, [2, 14, 25, 0, 8, 37, 5, 24, 11, 27, 38], 214, 23]]; // 몰려오는 좀비의 줄, 뒤에서부터 [뒤로 물러난 정도, 옷차림(ZLOOK의 번호), 맨 앞의 x, 간격]
+  const HERD = [[4, [40, 9, 33, 17, 1, 28, 12], 227, 32], [2, [26, 10, 4, 39, 22, 15, 31], 237, 32], [0, [2, 14, 25, 0, 8, 37, 5, 24], 214, 32]]; // 몰려오는 좀비의 줄, 뒤에서부터 [뒤로 물러난 정도, 옷차림(ZLOOK의 번호), 맨 앞의 x, 간격]
   const SHOTS = 10, TOP = FL - 62, TALL = 70; // SHOTS: 사람과 좀비를 그려 두는 장수(앞뒤로 오가며 보여 준다), TOP과 TALL: 그 그림이 차지하는 높이
   let stage = null, sign = null, crowd = [], sky0 = null, me = null, t0 = 0, last = -9; if (document.fonts) document.fonts.load('12px G11', '1').then(() => stage = null); // 건물의 동 번호는 글꼴이 오기 전에 그렸으면 다시 그린다
   function rooftop() { // 하늘과 시내, 옥상
@@ -78,9 +78,21 @@ const Title = (() => {
   const shade1 = c => { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(44,26,52,.2)'; c.fillRect(-12, 0, W + 24, H); c.globalCompositeOperation = 'source-over'; }; // 해 질 녘의 빛
   const figure = k => { const c = mk(112, 88); Infil.art.put(c, 56, 64, 1, POSE[k]()); c.save(); shade1(c); c.restore(); return c.canvas; };
   const halo = (c, x, y, r, col, a) => { c.globalAlpha = a; c.drawImage(glowOf(col), x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; };
+  function crew(g, hx, hy, dx, t) { // 헬기 승무원 둘: 문가에 앉아 줄을 내려다보는 사람과, 사수 창에서 기관총으로 좀비를 겨누는 도어 거너
+    const A = Infil.art, nod = Math.sin(t * .8) * .05, box = (x, y, w, h, fn) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); fn(); g.restore(); };
+    box(hx - 40, hy - 51, 38, 30.5, () => A.put(g, dx + 15, hy - 21, -1, { hip: [0, -8.5], lean: .5 + nod, feet: [[6, 0], [-5, 0]], hands: [[7, -14], [5, -7]], crew: 1 }));
+    const aim = .3 + Math.sin(t * .6) * .09, px = hx + 24, py = hy - 39, cs = Math.cos(aim), sn = Math.sin(aim), at = (u, v) => [px + cs * u - sn * v, py + sn * u + cs * v], fx = hx + 8.5, fy = hy - 25, w = [hx + 6, hy - 55.5, 17.7, 15.1]; // aim: 총구를 내린 각도. 탐조등과 함께 좌우로 훑는다. (px, py): 창턱의 총 받침
+    const grip = at(-7, 1), hold = at(-1, 2), hand = ([x, y]) => { R(g, '#08090b', x - 2, y - 2, 4.5, 4); R(g, '#8d7150', x - 1.5, y - 1.5, 3.5, 3); R(g, '#b3946c', x - 1.5, y - 1.5, 3.5, .5); };
+    box(...w, () => A.put(g, fx, fy, 1, { hip: [-4, -9], lean: .22, feet: [[3, 0], [-5, 0]], hands: [[grip[0] - fx, grip[1] - fy], [hold[0] - fx, hold[1] - fy]], crew: 1 }));
+    R(g, '#08090b', hx + 5.5, hy - 41, 18.5, 2); R(g, '#6b7078', hx + 6, hy - 40.5, 17.5, .5); R(g, '#08090b', px - 2, py, 5, 5); V(g, ['#6b7078', '#33373d'], px - 1.5, py, 4, 4.5); // 창턱과 총 받침
+    { const [x, y] = at(1, 2.5); R(g, '#08090b', x - .5, y - .5, 7, 7); V(g, ['#7b8160', '#4f553d', '#33382a'], x, y, 6, 6); R(g, '#a2a885', x, y, 6, .5); R(g, '#2a2e22', x + 2, y + 2, 2, 1); } // 탄통
+    g.save(); g.translate(px, py); g.rotate(aim); const bar = (col, x, y, a, b) => { R(g, '#08090b', x - .5, y - .5, a + 1, b + 1); V(g, col, x, y, a, b); }, M = ['#8a9097', '#4d5259', '#25282d'];
+    bar(M, 8, -1.5, 15, 1.5); bar(M, 21.5, -2, 3, 2.5); bar(M, 9, .8, 8, 1); bar(M, -6, -3, 14.5, 4.5); R(g, '#aab0b6', -5, -3, 9, .5); R(g, '#c9a24a', 0, -.5, 4, 1.5); bar(M, 17, -4, 1, 2.5); bar(M, -3, -4.2, 2, 1); bar(['#4b4f55', '#1d2024'], -9, -2.5, 3, 1); bar(['#4b4f55', '#1d2024'], -9, .5, 3, 1); bar(['#4b4f55', '#1d2024'], -9.5, -2.5, 1, 4); g.restore(); // 기관총: 총몸, 총열, 가스관, 탄띠, 뒤의 두 손잡이
+    L(g, '#08090b', hx + 9, hy - 42.5, ...at(-9, .5), 4.5); L(g, '#99a17c', hx + 9, hy - 42.5, ...at(-9, .5), 3.5); L(g, '#6c7458', hx + 9, hy - 41.6, ...at(-9, 1.4), 1.2); hand(at(-9, .5)); // 손잡이를 쥔 팔
+  }
   function fly(c, t, s) { // c는 장면의 좌표. t: 시각, s: 메인 화면을 연 뒤의 시간
     const A = Infil.art, ox = Math.sin(t * 1.1) * 1.8 + Math.sin(t * .47) * 1.4, oy = Math.sin(t * 1.7) * 1.7, roll = Math.sin(t * .9) * .011, hx = MASTX, hy = FL - HIGH, dx = hx - 22, top = hy - 45, sway = Math.sin(t * 1.25) * 2.6 + Math.sin(t * 2.9) * .7;
-    const g = sky0 ??= mk(HW + 12, 152); g.setTransform(HD, 0, 0, HD, 0, 0); g.clearRect(0, 0, HW + 12, 152); g.translate(12, 0); Hawk.draw(g, hx, hy, { face: 1, spin: 1, t, door: 1 }); A.davit(g, dx, top); shade1(g);
+    const g = sky0 ??= mk(HW + 12, 152); g.setTransform(HD, 0, 0, HD, 0, 0); g.clearRect(0, 0, HW + 12, 152); g.translate(12, 0); Hawk.draw(g, hx, hy, { face: 1, spin: 1, t, door: 1, gun: false }); crew(g, hx, hy, dx, t); A.davit(g, dx, top); shade1(g);
     c.save(); c.translate(hx + ox, hy - 40 + oy); c.rotate(roll); c.translate(-hx, 40 - hy); // 기체는 제자리에서 천천히 흔들린다
     const sw = Math.sin(t * .6) * 26; c.fillStyle = 'rgba(226,234,255,.07)'; c.beginPath(); c.moveTo(hx + 44, hy - 12); c.lineTo(hx + 50, hy - 12); c.lineTo(DOORX + 86 + sw, FL - oy); c.lineTo(DOORX - 62 + sw, FL - oy); c.closePath(); c.fill(); // 옥상을 훑는 탐조등
     c.drawImage(g.canvas, -12, 0, HW + 12, 152); halo(c, hx + 96, hy - 24, 15 + Math.sin(t * 3) * .8, [255, 244, 214], .7); if (t * 1.1 % 1 < .14) halo(c, hx - 24 - 46, hy - 24, 13, [255, 70, 60], .5); c.restore();

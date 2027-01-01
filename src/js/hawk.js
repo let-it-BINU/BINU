@@ -1,7 +1,7 @@
 // 블랙호크(UH-60) 옆모습. 사용자가 준 사진의 비례를 실제 제원(동체 15.4m, 로터 지름 16.4m)에 맞춰 옮겼다
 // 자리는 미터로 적는다: a는 기수에서 꼬리 쪽으로, h는 땅에서 위로. 1m가 21.5px이라 장갑차, 사람(38px)과 크기가 맞는다
 // 도장은 검은색이고 글자는 적지 않는다
-// Hawk.draw(c, x, y, { face, spin, t, tilt, door }): x는 주 로터 축, y는 바퀴가 닿는 땅. 오른쪽을 보는 것이 face 1, door는 옆문이 열린 정도(0 닫힘, 1 뒤로 밀어 다 열림)
+// Hawk.draw(c, x, y, { face, spin, t, tilt, door }): x는 주 로터 축, y는 바퀴가 닿는 땅. 오른쪽을 보는 것이 face 1, door는 옆문이 열린 정도(0 닫힘, 1 뒤로 밀어 다 열림), gun이 false면 사수 창의 기관총을 그리지 않는다(메인 화면은 도어 거너와 함께 따로 그린다)
 const Hawk = (() => {
   const S = 21.5, W = 344, H = 100, TAILX = 5, NOSE = TAILX + 15.45 * S, GY = 96, MAST = 4.9, HUB = 3.92, TR = [15.02, 3.44]; // NOSE, GY: 그림 안에서 기수의 x와 땅의 y
   const q = (a, h) => [NOSE - a * S, GY - h * S], poly = l => l.map(([a, h]) => q(a, h));
@@ -22,7 +22,7 @@ const Hawk = (() => {
   function black(cv) { // 올리브색으로 그린 철판을 검은 도장으로 바꾼다. 유리의 푸른빛과 등의 붉은빛은 그대로 둔다
     const g = cv.getContext('2d'), im = g.getImageData(0, 0, cv.width, cv.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const r = d[i], e = d[i + 1], b = d[i + 2]; if (!d[i + 3] || b > r + 6 || r > e + 24) continue; const l = (r * .3 + e * .59 + b * .11) / 255, k = (l < .55 ? l * .46 : .253 + (l - .55) * 1.15) * 255 + 5; d[i] = k * .97; d[i + 1] = k; d[i + 2] = k * 1.1 + 2; } g.putImageData(im, 0, 0); return cv;
   }
-  function body() {
+  function body(gun) {
     const c = mk(W, H);
     // 반대쪽의 바퀴와 수평 꼬리날개
     wheelAt(c, 4.28, .43, 8.2, .55); path(c, INK, [[4.28, .5], [4.1, 1]], 3);
@@ -55,7 +55,7 @@ const Hawk = (() => {
     { const l = curve([[1.12, 1.78], [1.5, 1.88], [1.96, 1.86], [1.96, 1.56], [1.72, 1.34], [1.34, 1.36], [1.12, 1.54], [1.12, 1.78]], 4); P(c, INK, poly(l.map(([a, h]) => [a + Math.sign(a - 1.55) * .05, h + Math.sign(h - 1.55) * .05]))); P(c, ['#90a6ad', '#475a62', '#1d272b'], poly(l)); inside(c, l, () => { P(c, 'rgba(230,242,246,.3)', poly([[1.35, 1.9], [1.55, 1.9], [1.85, 1.3], [1.68, 1.3]])); path(c, 'rgba(14,18,18,.6)', [[1.1, 1.52], [2, 1.5]], .5); }); }
     ring(c, LINE, [[1.98, 2.0], [2.42, 2.68], [3.2, 2.68], [3.26, 1.3], [2.98, .98], [2.2, 1.02]]); path(c, LIT, [[3.22, 2.62], [3.29, 1.3]]); R(c, INK, ...q(3.12, 1.72), 3, 1); R(c, '#a9afa0', ...q(3.12, 1.72), 2.5, .5); // 조종석 문
     // 사수 창: 열린 창과 안의 어둠, 기관총
-    pane(c, [[3.4, 2.56], [3.72, 2.56], [3.72, 1.92], [3.4, 1.92]]); { const l = [[3.8, 2.58], [4.62, 2.58], [4.62, 1.88], [3.8, 1.88]]; P(c, INK, poly(l.map(([a, h]) => [a + Math.sign(a - 4.2) * .04, h + Math.sign(h - 2.2) * .04]))); P(c, ['#15180f', '#23271c', '#11130d'], poly(l)); path(c, '#4d5341', [[3.84, 1.96], [4.58, 1.96]], 1); path(c, '#4d5341', [[4.4, 1.96], [4.4, 2.52]], .5); const [x, y] = q(4.2, 2.06); V(c, ['#4a4f52', '#1d2022'], x - 5, y - 2, 9, 3); L(c, '#2a2e30', x + 4, y - 1, x + 15, y - 1.5, 1); R(c, '#6f7678', x + 4, y - 1.5, 9, .5); R(c, '#101214', x + 14, y - 2.5, 1.5, 2); R(c, '#3a4030', x - 2.5, y + 1, 4, 3); L(c, '#15181a', x - 5, y, x - 7, y + 2, 1); }
+    pane(c, [[3.4, 2.56], [3.72, 2.56], [3.72, 1.92], [3.4, 1.92]]); { const l = [[3.8, 2.58], [4.62, 2.58], [4.62, 1.88], [3.8, 1.88]]; P(c, INK, poly(l.map(([a, h]) => [a + Math.sign(a - 4.2) * .04, h + Math.sign(h - 2.2) * .04]))); P(c, ['#15180f', '#23271c', '#11130d'], poly(l)); path(c, '#4d5341', [[3.84, 1.96], [4.58, 1.96]], 1); path(c, '#4d5341', [[4.4, 1.96], [4.4, 2.52]], .5); if (gun) { const [x, y] = q(4.2, 2.06); V(c, ['#4a4f52', '#1d2022'], x - 5, y - 2, 9, 3); L(c, '#2a2e30', x + 4, y - 1, x + 15, y - 1.5, 1); R(c, '#6f7678', x + 4, y - 1.5, 9, .5); R(c, '#101214', x + 14, y - 2.5, 1.5, 2); R(c, '#3a4030', x - 2.5, y + 1, 4, 3); L(c, '#15181a', x - 5, y, x - 7, y + 2, 1); } }
     // 객실: 열린 문 안의 어둠, 기둥, 좌석, 바닥
     { const l = [[4.98, 2.44], [6.86, 2.44], [6.86, .98], [4.98, .98]]; P(c, INK, poly(l.map(([a, h]) => [a + Math.sign(a - 5.9) * .06, h + Math.sign(h - 1.7) * .06]))); P(c, ['#0e100b', '#1d2118', '#2a2e22'], poly(l)); inside(c, l, () => {
       V(c, ['#6b7164', '#3a3e35'], ...q(6.9, 1.06), 42, 2); R(c, 'rgba(210,216,196,.4)', ...q(6.9, 1.06), 42, .5); for (const a of [5.05, 5.62]) { const [x, y] = q(a, 2.44); V(c, ['#4b503f', '#2b2f24'], x - 1, y, 1.5, 30); } path(c, '#565b49', [[5.0, 2.3], [6.9, 2.3]], .5);
@@ -101,8 +101,8 @@ const Hawk = (() => {
     const r = 1.68 * S, w = t * (spin > .5 ? 41 : spin * 30) + .35; c.save(); if (spin > .3) { c.globalAlpha = .13 * spin; c.fillStyle = '#1a1d18'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } for (let i = 0; i < 4; i++) for (const k of spin > .5 ? [3, 2, 1, 0] : [0]) { const a = w + i * Math.PI / 2 + (i % 2 ? .1 : -.1) - k * .13, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], p = (d, e) => [x + u[0] * d + v[0] * e, y + u[1] * d + v[1] * e]; c.globalAlpha = spin > .5 ? [.42, .22, .14, .08][k] : 1; P(c, '#2a2d27', [p(3, -1.2), p(9, -2.6), p(r, -2.6), p(r, 2.2), p(9, 2.4), p(3, 1.2)]); if (!k) { L(c, '#7d8375', ...p(8, -2.3), ...p(r - 1, -2.3), .5); P(c, '#b9bdae', [p(r - 2, -2.6), p(r, -2.6), p(r, 2.2), p(r - 2, 2.3)]); } }
     c.globalAlpha = 1; c.fillStyle = INK; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); c.fillStyle = '#5d6358'; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); c.fillStyle = '#a9afa0'; c.beginPath(); c.arc(x - .5, y - .5, 1.3, 0, 7); c.fill(); c.restore();
   }
-  function draw(c, x, y, { face = 1, spin = 1, t = 0, tilt = 0, door = 1 } = {}) {
-    const art = arts[0] ??= body(); const [mx, my] = q(MAST, HUB), [tx, ty] = q(...TR); c.save(); c.translate(hq(x), hq(y)); if (face < 0) c.scale(-1, 1); if (tilt) { c.translate(0, -50); c.rotate(tilt); c.translate(0, 50); } const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = !!tilt;
+  function draw(c, x, y, { face = 1, spin = 1, t = 0, tilt = 0, door = 1, gun = true } = {}) {
+    const art = arts[+gun] ??= body(gun); const [mx, my] = q(MAST, HUB), [tx, ty] = q(...TR); c.save(); c.translate(hq(x), hq(y)); if (face < 0) c.scale(-1, 1); if (tilt) { c.translate(0, -50); c.rotate(tilt); c.translate(0, 50); } const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = !!tilt;
     c.drawImage(art, -mx, -GY, W, H); c.drawImage(leaf ??= slide(), -mx + (1 - door) * 1.8 * S, -GY, W, H); c.imageSmoothingEnabled = s; tail(c, tx - mx, ty - GY, t, spin); rotor(c, 0, my - GY, t, spin); const on = t * 1.1 % 1 < .14; if (on) { const [bx, by] = q(8, 3.3); c.globalAlpha = .8; c.drawImage(glowOf([255, 60, 44]), bx - mx - 13, by - GY - 13, 26, 26); c.globalAlpha = 1; } c.restore();
   }
   return { draw, S };

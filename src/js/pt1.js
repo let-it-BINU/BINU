@@ -1,6 +1,6 @@
 // AK 계열의 개머리판 Zenitco PT-1. 주인이 준 사진(1200x800)의 점으로 그린다: 줄인 길이 1005점이 실물 241mm(9.5인치)이고, 경첩의 앞 끝(1090, 275)이 총몸의 뒤에 닿는다
 // 뺨받침은 실물이 25mm(1인치)까지 올라간다. 조준경을 달면 올리고, 가늠자를 쓸 때는 내린다
-const PT1 = { ak74: [72, 23], ks12: [68.5, 23.5] }, PTLIFT = 104, ptK = t => MOUNT[t].mm * 241 / 1005, onPt1 = m => !!m && m.stock === 'pt1', ptUp = m => !!(m && m.sight); // PT1: 총몸에 닿는 자리, PTLIFT: 25mm만큼의 점
+const PT1 = { ak74: [72, 23], ks12: [68.5, 23.5] }, PTLIFT = 104, ptK = t => MOUNT[t].mm * 241 / 1005, onPt = m => !!m && (m.stock === 'pt1' || m.stock === 'pt3'), ptUp = m => !!(m && m.sight); // PT1: 총몸에 닿는 자리, PTLIFT: 25mm만큼의 점
 function pt1Big(c, t, up) {
   const k = ptK(t), [X0, Y0] = PT1[t], x = v => hq(X0 - (1090 - v) * k), y = v => hq(Y0 + (v - 275) * k), K = '#08090b', B = ['#5d616a', '#484b53', '#3a3d44', '#2d2f35'];
   const PZ = (a, l) => P(c, a, l.map(([u, v]) => [x(u), y(v)])), LZ = (a, u, v, s, e, w = .5) => L(c, a, x(u), y(v), x(s), y(e), w), box = (a, u, v, s, e) => (a[1] ? V : R)(c, a[1] ? a : a[0], x(u), y(v), x(s) - x(u), y(e) - y(v));
@@ -28,7 +28,7 @@ function pt1Big(c, t, up) {
   const X = x(952), Y = y(192); R(c, K, X - 1, Y, 2.5, y(416) - Y); V(c, ['#8b9099', '#565961', '#3a3d44'], X - .5, Y + .5, 1.5, y(408) - Y); const cx = x(1036), cy = y(336), r = 62 * k; for (let i = 0; i < 64; i++) { const a = i / 32 * Math.PI; R(c, K, hq(cx + Math.cos(a) * r - .75), hq(cy + Math.sin(a) * r - .75), 2, 2); } for (let i = 0; i < 64; i++) { const a = i / 32 * Math.PI; R(c, Math.sin(a) < 0 ? '#9298a3' : '#565961', hq(cx + Math.cos(a) * r - .25), hq(cy + Math.sin(a) * r - .25), 1, 1); } knob(1000, 312);
 }
 function pt1Small(c, t, m) { // 손에 든 그림
-  const [X, Y] = t === 'ks12' ? [-2.3, -.9] : [-1.7, -1], d = ptUp(m) ? -1.5 : 0; V(c, ['#6a6f79', '#3a3d45', '#1f2126'], X - 11, Y - 1.1, 11, 2.3); R(c, '#9298a3', X - 1.5, Y - 1, 1, .5); R(c, '#a5aab3', X - 1.5, Y + .5, 1, 1);
+  if (m.stock === 'pt3') return pt3Small(c, t, m); const [X, Y] = t === 'ks12' ? [-2.3, -.9] : [-1.7, -1], d = ptUp(m) ? -1.5 : 0; V(c, ['#6a6f79', '#3a3d45', '#1f2126'], X - 11, Y - 1.1, 11, 2.3); R(c, '#9298a3', X - 1.5, Y - 1, 1, .5); R(c, '#a5aab3', X - 1.5, Y + .5, 1, 1);
   R(c, '#101114', X - 8.5, Y - .5, 3.5, 1); for (let i = 0; i < 3; i++) R(c, '#6a6f79', X - 8 + i, Y - .5, .5, 1); if (d) for (const q of [-9.7, -4.8]) V(c, ['#565b65', '#33363d'], X + q, Y - 2.5, 1, 3); V(c, ['#4b4f58', '#17181c'], X - 10.8, Y - 1.7 + d, 8.7, 1); R(c, '#7d838f', X - 10.5, Y - 1.7 + d, 8, .5);
   V(c, ['#565b65', '#24262b'], X - 11.5, Y - 1.5, 1, 6); P(c, ['#3a3d44', '#1d1f23', '#101114'], [[X - 12.8, Y - 2], [X - 11.4, Y - 2], [X - 11.3, Y + 4.6], [X - 12, Y + 5.2], [X - 12.5, Y + 4.8]]);
 }

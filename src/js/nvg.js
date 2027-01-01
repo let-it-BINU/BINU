@@ -1,10 +1,11 @@
-// 야시경: AN/PVS-14(단안, 초록 형광)와 AN/PVS-31(쌍안, 백린). 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
-// 야시경으로 보이는 것은 플레이어 둘레 5m의 동그라미 안뿐이고(PVS-31은 바라보는 쪽에 조금 겹친 동그라미가 하나 더 있다), 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
+// 야시경: AN/PVS-14(단안, 초록 형광)와 AN/PVS-31(쌍안, 백린), GPNVG-18(네 눈, 백린, 헬멧 뒤에 배터리팩). 작전 준비의 장비 칸에서 고르고(캠페인은 코인으로 산다), N으로 눈앞에 내리거나 헬멧 위로 올린다
+// 야시경으로 보이는 것은 플레이어 둘레 5m의 동그라미 안뿐이고(PVS-31은 바라보는 쪽에 겹친 동그라미가 하나 더, GPNVG-18은 앞과 뒤에 하나씩 더 있다), 그 밖은 야시경이 없을 때와 똑같이 맨눈이나 조명으로 보인다. 조명과 달리 좀비에게 들키지 않는다
 const Nvg = (() => {
   const KIND = {
-    pvs14: { name: 'AN/PVS-14', price: 300, r: 5, side: 0, flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 반경', '5m'], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['화면', '초록 형광']] },
-    pvs31: { name: 'AN/PVS-31', price: 700, r: 5, side: 1.1, flip: .5, tint: '#b6cedc', haze: [150, 164, 172], glow: [214, 232, 244], info: [['보이는 곳', '둘레 5m, 앞 10.5m'], ['배율', '1배, 두 눈'], ['길이', '119mm'], ['화면', '백린']] }
-  }; // r: 동그라미의 반경(m), side: 바라보는 쪽 두 번째 동그라미가 떨어진 거리(반경의 배, 2보다 작아야 겹친다. 0이면 없다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색
+    pvs14: { name: 'AN/PVS-14', price: 300, r: 5, at: [0], flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 반경', '5m'], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['화면', '초록 형광']] },
+    pvs31: { name: 'AN/PVS-31', price: 700, r: 5, at: [0, 1.1], flip: .5, tint: '#b6cedc', haze: [150, 164, 172], glow: [214, 232, 244], info: [['보이는 곳', '둘레 5m, 앞 10.5m'], ['배율', '1배, 두 눈'], ['길이', '119mm'], ['화면', '백린']] },
+    gpnvg: { name: 'GPNVG-18', price: 1500, r: 5, at: [-1.45, 0, 1.45], flip: .5, tint: '#a9c9de', haze: [146, 164, 176], glow: [210, 232, 248], info: [['보이는 곳', '앞뒤 모두 12.2m'], ['배율', '1배, 관 네 개'], ['길이와 폭', '143 × 216mm'], ['화면', '백린']] }
+  }; // r: 동그라미의 반경(m), at: 동그라미들의 자리(반경의 배, 앞이 +, 이웃끼리 2보다 가까워야 겹친다. 플레이어의 0이 꼭 있어야 한다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색
   const KEYS = Object.keys(KIND), STOW = -2.2; // STOW: 헬멧 위로 올렸을 때 돌아간 각도(사진)
   const N = () => G && G.nv, kind = () => { const q = N(); if (!q) return ''; return G.def && !Camp.on ? G.def.nv || '' : q.k; }, has = () => !Sim.on && !!KIND[kind()];
   const rangeNv = () => { const k = store.get('rangenv', ''); return KIND[k] ? k : KEYS[0]; }, rangeNext = () => { store.set('rangenv', KEYS[(KEYS.indexOf(rangeNv()) + 1) % KEYS.length]); give(); }; // 사격장에서 써 볼 야시경. 무기 구성에서 바꾼다
@@ -19,20 +20,20 @@ const Nvg = (() => {
   const fx = () => { const q = N(); return q && has() && game.mode !== 'dead' && game.mode !== 'ride' ? ease(q.lit) : 0; }; // 화면과 시야에 드는 효과(0~1)
   const pose = () => has() ? N().t : undefined, reach = () => { const q = N(); return has() && (q.on ? q.t < 1 : q.t > 0) ? q.t : undefined; }; // reach: 왼손이 야시경을 잡고 있는 동안
   const TAUN = Math.PI * 2, RAYS = 180, ring = []; // ring: 둘레로 쏜 광선이 벽에 닿는 거리. 벽 너머는 동그라미 안이라도 밝히지 않는다
-  const rad = () => KIND[kind()].r * METER, mid = () => [G.p.x, G.p.y - 24 + G.p.crouch * 8], off = () => KIND[kind()].side * rad() * N().dir; // 동그라미의 반지름과 한가운데, 두 번째 동그라미가 옆으로 떨어진 거리
-  const hit2 = (dx, dy) => { const r = rad(); return Math.hypot(dx, dy) < r || Math.hypot(dx - off(), dy) < r; }; // 한가운데에서 (dx, dy)만큼 떨어진 점이 동그라미 안인지
-  function rings(c, x, y, r, d) { c.beginPath(); c.arc(x, y, r, 0, TAUN); if (d) { c.moveTo(x + d + r, y); c.arc(x + d, y, r, 0, TAUN); } } // 동그라미 하나나 둘을 합친 길
+  const rad = () => KIND[kind()].r * METER, mid = () => [G.p.x, G.p.y - 24 + G.p.crouch * 8], offs = () => { const A = KIND[kind()].at, d = A[0] < 0 ? 1 : N().dir; return A.map(u => u * d * rad()); }; // 동그라미의 반지름과 한가운데, 동그라미들이 옆으로 떨어진 거리(앞뒤가 같은 GPNVG-18은 돌아서도 그대로다)
+  const hit2 = (dx, dy) => { const r = rad(); return offs().some(d => Math.hypot(dx - d, dy) < r); }; // 한가운데에서 (dx, dy)만큼 떨어진 점이 동그라미 안인지
+  function rings(c, x, y, r, D) { c.beginPath(); for (const d of D) { c.moveTo(x + d + r, y); c.arc(x + d, y, r, 0, TAUN); } } // 동그라미들을 합친 길
   function look() {
-    ring.length = 0; if (!fx()) return; const [x0, y0] = mid(), R0 = rad(), D = off(), inside = solid(x0, y0);
-    for (let i = 0; i < RAYS; i++) { const a = i / RAYS * TAUN, ca = Math.cos(a), sa = Math.sin(a), b = R0 * R0 - D * D * sa * sa, max = b > 0 ? Math.max(R0, D * ca + Math.sqrt(b)) : R0; let d = 0, x = x0, y = y0, free = !inside; for (; d < max; d += 5) { x += ca * 5; y += sa * 5; if (!solid(x, y)) free = true; else if (free || d > 40) break; } ring.push(Math.min(d + 5, max)); }
+    ring.length = 0; if (!fx()) return; const [x0, y0] = mid(), R0 = rad(), D = offs(), inside = solid(x0, y0);
+    for (let i = 0; i < RAYS; i++) { const a = i / RAYS * TAUN, ca = Math.cos(a), sa = Math.sin(a), max = D.reduce((m, u) => { const b = R0 * R0 - u * u * sa * sa; return b > 0 ? Math.max(m, u * ca + Math.sqrt(b)) : m; }, R0); let d = 0, x = x0, y = y0, free = !inside; for (; d < max; d += 5) { x += ca * 5; y += sa * 5; if (!solid(x, y)) free = true; else if (free || d > 40) break; } ring.push(Math.min(d + 5, max)); }
   }
   function sees(x, y) { if (!ring.length || fx() < .5) return false; const [x0, y0] = mid(), dx = x - x0, dy = y - y0; return hit2(dx, dy) && Math.hypot(dx, dy) < ring[(Math.round(Math.atan2(dy, dx) / TAUN * RAYS) + RAYS) % RAYS] + 7; } // 이 점이 야시경으로 보이는지
-  function clear(vm, cam, cy, q, col) { if (!ring.length) return; const [x0, y0] = mid(), x = (x0 - cam) / q, y = (y0 - cy) / q; vm.save(); rings(vm, x, y, rad() / q + 2, off() / q); vm.clip(); vm.fillStyle = col(fx()); vm.beginPath(); ring.forEach((d, i) => { const a = i / RAYS * TAUN; vm.lineTo(x + Math.cos(a) * (d + 9) / q, y + Math.sin(a) * (d + 9) / q); }); vm.fill(); vm.restore(); } // 시야 밖의 그림자(sight.js)를 동그라미 안에서 걷는다
+  function clear(vm, cam, cy, q, col) { if (!ring.length) return; const [x0, y0] = mid(), x = (x0 - cam) / q, y = (y0 - cy) / q; vm.save(); rings(vm, x, y, rad() / q + 2, offs().map(d => d / q)); vm.clip(); vm.fillStyle = col(fx()); vm.beginPath(); ring.forEach((d, i) => { const a = i / RAYS * TAUN; vm.lineTo(x + Math.cos(a) * (d + 9) / q, y + Math.sin(a) * (d + 9) / q); }); vm.fill(); vm.restore(); } // 시야 밖의 그림자(sight.js)를 동그라미 안에서 걷는다
 
   // ---------- 그림 ----------
   // 옆모습 사진의 점(왼쪽을 본 사진을 뒤집는다). (x, y): 눈 대는 쪽의 한가운데, k: 사진의 한 점이 몇 칸인가, mount: 헬멧에 거는 팔까지
-  const LONG = { pvs14: [1060, 520, 78], pvs31: [1091, 790, -195] }; // 거치대를 뺀 그림의 폭, 높이, 눈 대는 쪽 한가운데에서 그림 가운데까지의 높이
-  function pic(c, x, y, k, mount = true, kd = 'pvs14') { (kd === 'pvs31' ? pic31 : pic14)(c, x, y, k, mount); }
+  const LONG = { pvs14: [1060, 520, 78], pvs31: [1091, 790, -195], gpnvg: [1311, 781, -150] }; // 거치대를 뺀 그림의 폭, 높이, 눈 대는 쪽 한가운데에서 그림 가운데까지의 높이
+  function pic(c, x, y, k, mount = true, kd = 'pvs14') { ({ pvs31: pic31, gpnvg: picGp }[kd] || pic14)(c, x, y, k, mount); }
   function arm(c, p, l, b, O, M, D, fine, hook = true) { // 헬멧 받침과 접는 팔, 앞뒤로 미는 받침(Wilcox L4)
     p(O, [[1055, 105], [1145, 185], [965, 480], [860, 450], [850, 500], [745, 492], [738, 385], [712, 320], [740, 255], [800, 232], [925, 195], [985, 240]]); p(D, [[1062, 130], [1128, 188], [958, 462], [880, 432]]); p(M, [[795, 245], [928, 208], [985, 255], [905, 400], [848, 410], [840, 482], [755, 478], [750, 385]]); if (fine) { l('#8b919c', 1060, 142, 1118, 188); l(O, 1000, 250, 900, 430); p(O, [[1055, 140], [1100, 175], [1045, 245], [1012, 190]]); for (let i = 0; i < 3; i++) l('#8b919c', 885 + i * 18, 420 + i * 10, 905 + i * 18, 385 + i * 10); }
     const r = 68; p(O, Array.from({ length: 12 }, (_, i) => [790 + Math.cos(i * .524) * (r + 10), 318 + Math.sin(i * .524) * (r + 10)])); p(M, Array.from({ length: 12 }, (_, i) => [790 + Math.cos(i * .524) * r, 318 + Math.sin(i * .524) * r])); p(O, Array.from({ length: 10 }, (_, i) => [790 + Math.cos(i * .628) * 34, 312 + Math.sin(i * .628) * 34])); // 헬멧 받침과 접는 축
@@ -55,6 +56,35 @@ const Nvg = (() => {
     p(O, [[518, 295], [535, 245], [725, 245], [725, 272], [785, 272], [785, 516], [690, 516], [690, 508], [518, 508]]); p(['#7a7f8a', '#5f646e', '#4d515b', '#40444d', '#33363d', '#26292f'], [[527, 300], [543, 254], [717, 254], [717, 280], [777, 280], [777, 508], [698, 508], [698, 500], [527, 500]]); l('#a5aab3', 545, 256, 714, 256); l(O, 692, 300, 692, 505); l('#8b919c', 530, 380, 690, 380); if (fine) { l('#8b919c', 700, 284, 774, 284); l('#1b1d22', 530, 386, 690, 386); } // 대물 쪽의 관
     b(O, 778, 285, 812, 500); b(D, 785, 293, 808, 492); p(O, [[802, 292], [905, 292], [922, 305], [922, 480], [905, 494], [802, 494]]); p(D, [[810, 300], [902, 300], [914, 310], [914, 475], [902, 486], [810, 486]]); for (let i = 0; i < (fine ? 7 : 3); i++) { const v = 306 + i * (fine ? 26 : 60); b('#666b75', 812, v, 850, v + (fine ? 11 : 20)); b('#666b75', 862, v, 896, v + (fine ? 11 : 20)); } l(O, 856, 295, 856, 492); b(['#bfe3f4', '#3b6a86'], 916, 318, 924, 468); // 초점 고리와 대물렌즈
   }
+  const TAN = ['#c9b18c', '#b39a75', '#96805f', '#7a684d', '#5d4f3b'], TAND = ['#a8906c', '#8a7457', '#6a5943', '#4c4031'], MUD = ['#a37e5c', '#8c6a4b', '#70543b', '#543e2b'], TO = '#1d1812'; // GPNVG-18의 모래색, 그늘진 모래색, 배터리팩의 흙색, 윤곽
+  function dots(c, X, Y) { const q = { p: (a, l) => P(c, a, l.map(([u, v]) => [X(u), Y(v)])), l: (a, u, v, s, e, w = .5) => L(c, a, X(u), Y(v), X(s), Y(e), w), b: (a, u, v, s, e) => { const x0 = X(u), y0 = Y(v), w = Math.max(.5, X(s) - x0), h = Math.max(.5, Y(e) - y0); (Array.isArray(a) ? V : R)(c, a, x0, y0, w, h); }, disc: (a, u, v, r, rx = r) => q.p(a, Array.from({ length: 14 }, (_, i) => [u + Math.cos(i * TAUN / 14) * rx, v + Math.sin(i * TAUN / 14) * r])) }; return q; } // 사진의 점으로 그리는 붓
+  function picGp(c, x, y, k, mount) { // 옆모습 사진(다섯 배로 키운 것)의 점. 1175점이 143mm라 1.116을 곱하면 PVS-14와 같은 비율이다
+    const K = k * 1.116, { p, l, b, disc } = dots(c, u => hq(x + (u - 75) * K), v => hq(y + (v - 1095) * K)), fine = k > .06;
+    if (mount) { // 헬멧에서 내려오는 팔과 접는 상자
+      p(TO, [[60, 40], [190, 25], [260, 70], [350, 150], [460, 340], [500, 470], [400, 600], [330, 470], [215, 230]]); p(TAN, [[85, 55], [185, 40], [245, 85], [335, 160], [440, 345], [470, 460], [395, 570], [345, 450], [232, 220]]); if (fine) { l('#5d4f3b', 250, 90, 380, 400); disc('#5d4f3b', 218, 130, 32, 22); }
+      p(TO, [[405, 400], [470, 325], [660, 318], [775, 365], [845, 440], [845, 570], [780, 622], [500, 612], [410, 540]]); p(['#e0c9a2', '#c9b18c', '#b39a75', '#8d7859'], [[418, 405], [476, 337], [655, 330], [768, 376], [832, 446], [832, 562], [774, 608], [506, 598], [422, 535]]);
+      disc(TO, 515, 428, 36); disc(TO, 755, 472, 40); disc('#4b4f58', 755, 472, 24); if (fine) { for (let i = 0; i < 3; i++) l('#8d7859', 495 + i * 26, 345, 495 + i * 26, 392); b(TO, 575, 385, 680, 412); disc('#8790a0', 655, 398, 18); disc(TO, 820, 556, 20); disc(TO, 706, 376, 18); disc('#a8906c', 752, 560, 30); l('#8d7859', 505, 492, 650, 492); }
+    }
+    b(TO, 520, 610, 940, 728); b(['#dfe2e6', '#a9a69d', '#6f685b'], 528, 620, 905, 716); b(TAND, 815, 582, 930, 640); b('#eef1f4', 540, 655, 915, 668); // 거치대에 밀어 넣는 쐐기
+    p(TO, [[430, 690], [480, 668], [535, 668], [535, 800], [600, 800], [600, 900], [380, 900], [425, 840]]); b('#d9dce0', 440, 725, 478, 838); b('#d9dce0', 542, 690, 596, 806); if (fine) { b('#4b4f58', 448, 770, 468, 815); b('#4b4f58', 556, 722, 580, 770); } // 뒤쪽 다리의 이름표
+    p(TO, [[590, 625], [650, 606], [700, 625], [870, 690], [870, 808], [800, 835], [800, 880], [680, 880], [640, 815], [590, 800]]); p(TAN, [[602, 634], [650, 618], [695, 636], [858, 698], [858, 800], [790, 826], [690, 870], [650, 806], [602, 790]]); l('#dcc6a0', 690, 640, 850, 700); disc(TO, 745, 833, 60); disc(TAND, 745, 833, 50); disc(TO, 740, 832, 24); if (fine) { disc('#e8e2d4', 650, 650, 20); b(TO, 612, 682, 654, 698); b(TO, 815, 694, 858, 710); } // 관을 거는 집과 손잡이
+    for (const [u, w, v0, v1] of [[70, 105, 940, 1240], [165, 255, 905, 1265]]) b(TO, u, v0, u + w, v1); b(['#3a3e46', '#1b1d22', '#0c0d10'], 80, 955, 165, 1225); b(TAND, 175, 920, 205, 1250); b(MUD, 205, 917, 415, 1254); l('#c9ab82', 210, 935, 410, 925); if (fine) { l(TO, 325, 920, 325, 1250); disc(TO, 262, 1178, 12); } // 눈받침과 디옵터 고리
+    b(TO, 305, 1240, 520, 1298); p(TO, [[405, 890], [440, 866], [500, 866], [510, 895], [760, 895], [800, 885], [930, 885], [985, 935], [985, 1290], [930, 1318], [800, 1305], [755, 1290], [550, 1300], [420, 1290], [405, 1265]]); p(TAN, [[417, 896], [445, 878], [492, 878], [500, 907], [762, 907], [803, 897], [920, 897], [972, 942], [972, 1280], [925, 1305], [803, 1293], [757, 1278], [492, 1284], [425, 1279], [417, 1258]]); // 몸통
+    b(['#dcc6a0', '#c9b18c', '#96805f', '#6a5943'], 440, 885, 490, 1284); l('#5d4f3b', 500, 900, 500, 1282); l('#d6bf98', 500, 1076, 735, 1076); l('#6a5943', 500, 1092, 735, 1092); l('#6a5943', 748, 910, 748, 1280); l('#dcc6a0', 765, 905, 765, 1280); l('#6a5943', 885, 905, 885, 1295); if (fine) { l('#6a5943', 795, 905, 795, 1290); disc(TO, 908, 1040, 20, 12); } // 조인 테와 가로 줄
+    b(TO, 935, 922, 1110, 1290); b(TAND, 945, 932, 1100, 1280); for (let i = 0; i < (fine ? 6 : 3); i++) { const v = 942 + i * (fine ? 57 : 115); b(['#cdb58f', '#96805f'], 948, v, 1014, v + (fine ? 34 : 60)); b(['#cdb58f', '#96805f'], 1026, v, 1096, v + (fine ? 34 : 60)); } // 초점 고리
+    p(TO, [[1085, 960], [1120, 922], [1190, 930], [1245, 955], [1262, 1100], [1245, 1265], [1180, 1295], [1120, 1290], [1085, 1250]]); p(['#dcc6a0', '#c2a983', '#a58d69', '#7a684d'], [[1096, 965], [1125, 933], [1185, 941], [1236, 963], [1250, 1100], [1236, 1256], [1176, 1283], [1125, 1278], [1096, 1245]]); disc(TO, 1186, 1110, 138, 48); disc(['#7fb2ec', '#2c5fae', '#16264a'], 1188, 1110, 118, 34); if (fine) { l('#d6ebff', 1180, 1030, 1172, 1100); } // 대물렌즈
+  }
+  function pack(c, x, y, k) { // 헬멧 뒤의 배터리팩. 사진(네 배로 키운 것)의 점, (x, y)는 상자의 왼쪽 위. 전선은 아래쪽 단자에서 나온다
+    const K = k * 1.395, { p, l, b, disc } = dots(c, u => hq(x + (u - 65) * K), v => hq(y + (v - 805) * K)), fine = k > .05;
+    p(TO, [[5, 905], [45, 848], [75, 850], [75, 875], [45, 885], [30, 925], [75, 985], [75, 1010], [25, 965]]); l('#a37e5c', 20, 900, 50, 862); // 뚜껑 끈
+    p(TO, [[50, 805], [280, 800], [300, 845], [318, 860], [310, 1180], [262, 1310], [170, 1320], [105, 1265], [95, 1195], [62, 1165], [62, 930], [52, 870]]); p(MUD, [[78, 838], [268, 834], [290, 860], [298, 1170], [250, 1298], [175, 1306], [118, 1255], [108, 1185], [75, 1155], [76, 935]]); b(['#b8916c', '#8c6a4b'], 62, 812, 278, 838); if (fine) for (let i = 0; i < 6; i++) b(TO, 78 + i * 35, 812, 88 + i * 35, 828); l(TO, 72, 932, 300, 932); l('#c9a07a', 82, 850, 82, 1150); l('#543e2b', 100, 1122, 296, 1122); // 상자와 돌려 여는 뚜껑
+    disc(TO, 228, 1240, 58); b(['#3a3e46', '#141519'], 230, 1205, 400, 1290); if (fine) for (let i = 0; i < 3; i++) l('#4b4f58', 330 + i * 25, 1215, 330 + i * 25, 1285); return [x + 335 * K, y + 440 * K]; // 전선 단자
+  }
+  function front(c, x, y, k) { // 앞모습 사진의 점. 424점이 216mm다. (x, y): 네 렌즈 사이의 한가운데, k: 한 점이 몇 칸인가
+    const { p, l, b, disc } = dots(c, u => hq(x + (u - 338) * k), v => hq(y + (v - 1090) * k));
+    b(TO, 165, 1040, 510, 1088); b(MUD, 170, 1044, 506, 1084); b(TO, 152, 1010, 540, 1046); b(TAN, 186, 1014, 506, 1042); for (const u of [156, 502]) b(TAND, u, 1016, u + 32, 1040); b(TO, 308, 975, 382, 1052); b(TAN, 313, 980, 377, 1047); disc(TO, 331, 1008, 19); disc(TAND, 331, 1008, 13);
+    for (const [u, o] of [[287, 0], [385, 0], [167, -1], [507, 1]]) { disc(TO, u - o * 16, 1088, 44); disc(MUD, u - o * 16, 1088, 38); disc(TO, u, 1090, 43); disc(TAN, u, 1090, 37); disc(TO, u + o * 3, 1090, 27, o ? 23 : 27); disc(['#9cc8f6', '#2f66c0', '#152650'], u + o * 4, 1090, 20, o ? 16 : 20); b('#e2f1ff', u - 10, 1078, u - 3, 1085); } // 바깥 두 관은 옆으로 벌어져 있다
+  }
   function pic14(c, x, y, k, mount) {
     const X = u => hq(x + (1108 - u) * k), Y = v => hq(y + (v - 1030) * k), p = (a, l) => P(c, a, l.map(([u, v]) => [X(u), Y(v)])), l = (a, u, v, s, e, w = .5) => L(c, a, X(u), Y(v), X(s), Y(e), w), b = (a, u, v, s, e) => { const x0 = X(s), y0 = Y(v), w = Math.max(.5, X(u) - x0), h = Math.max(.5, Y(e) - y0); (Array.isArray(a) ? V : R)(c, a, x0, y0, w, h); }, O = '#08090b', M = ['#666b75', '#4a4e57', '#343840', '#24272d', '#191b20'], D = ['#50555e', '#363a42', '#24272d', '#17191d'], fine = k > .06;
     if (mount) {
@@ -70,9 +100,16 @@ const Nvg = (() => {
     for (const [u, v, s, e] of [[700, 1082, 750, 1198], [800, 1078, 852, 1204], [875, 1232, 926, 1350]]) { b(O, u, v, s, e); b(['#5d626c', '#1a1c20'], u + 8, v + 8, s - 8, e - 8); } b(['#50555e', '#1a1c20'], 750, 1115, 800, 1165); b(['#50555e', '#1a1c20'], 795, 1262, 876, 1318); R(c, O, X(742), Y(1305), .5, .5); // 밝기와 전원 손잡이
     if (mount) { p(O, [[460, 650], [810, 660], [815, 822], [710, 822], [695, 930], [668, 955], [425, 955], [430, 885], [405, 860], [405, 752], [460, 752]]); p(M, [[470, 662], [800, 672], [802, 812], [470, 812]]); p(['#50555e', '#33373e', '#24272d'], [[463, 818], [700, 818], [686, 920], [665, 944], [436, 944], [442, 888]]); b('#2c3037', 415, 762, 462, 856); b(O, 535, 740, 640, 766); l('#8b919c', 474, 668, 796, 678); l(O, 522, 866, 612, 866, fine ? 1 : .5); l('#70757f', 462, 824, 696, 824); p(O, Array.from({ length: 8 }, (_, i) => [760 + Math.cos(i * .785) * 28, 775 + Math.sin(i * .785) * 28])); } // 거치대에 무는 집게와 나사
   }
+  function bat(c, hx, y) { // 헬멧 뒤의 배터리팩(37 × 78mm)과, 헬멧 옆을 돌아 앞의 거치대까지 가는 전선
+    for (const [a, w, d] of [['#050608', 1, 0], ['#5b606a', .5, -.25]]) { const g = [[-6, 2.5], [-4.8, 1.8], [-4.8, -.8], [-3, -1.6], [2.5, -2], [5.2, -1]]; for (let i = 1; i < g.length; i++) L(c, a, hx + g[i - 1][0], y + g[i - 1][1] + d, hx + g[i][0], y + g[i][1] + d, w); } R(c, '#c3c8d0', hx + .5, y - 2, 1.5, .5);
+    R(c, TO, hx - 7.5, y - 1, 2.5, 4); V(c, ['#b8916c', '#8c6a4b', '#5f4732'], hx - 7, y - .5, 1.5, 3); R(c, '#d0aa84', hx - 7, y - .5, 1.5, .5); R(c, TO, hx - 7, y + .5, 1.5, .25);
+  }
   // 헬멧에 단 작은 그림. (hx, y)는 copHead의 것, t: 0 헬멧 위로 올림, 1 눈앞에 내림. 헬멧 길이 280mm를 10.7칸으로 본 비율이다
   function small(c, hx, y, t, kd = kind()) {
-    const th = STOW * (1 - ease(t)), px = hx + 6.5, py = y - .2, two = kd === 'pvs31'; L(c, '#0c0d10', hx + 5, y - 1.2, px, py, 1.5); L(c, '#4b4f58', hx + 5, y - 1.4, px, py - .4, .5); c.save(); c.translate(px, py); c.rotate(th); c.translate(-1.5, 3); // 원점: 눈받침의 한가운데, 오른쪽이 앞
+    const th = STOW * (1 - ease(t)), px = hx + 6.5, py = y - .2, two = kd === 'pvs31', gp = kd === 'gpnvg'; if (gp) bat(c, hx, y); L(c, '#0c0d10', hx + 5, y - 1.2, px, py, 1.5); L(c, gp ? '#c9b18c' : '#4b4f58', hx + 5, y - 1.4, px, py - .4, .5); c.save(); c.translate(px, py); c.rotate(th); c.translate(-1.5, 3); // 원점: 눈받침의 한가운데, 오른쪽이 앞
+    if (gp) { // 거는 집, 눈받침, 몸통, 초점 고리, 파란 대물렌즈
+      R(c, TO, 1.5, -3.5, 2.5, 3); V(c, ['#dcc6a0', '#96805f'], 2, -3, 1.5, 2); R(c, TO, -.5, -1, 6, 3); R(c, '#2a2d33', 0, -.5, .5, 2); V(c, ['#a37e5c', '#70543b'], .5, -.5, 1, 2); V(c, ['#dcc6a0', '#b39a75', '#7a684d'], 1.5, -.5, 2, 2); V(c, ['#96805f', '#5d4f3b'], 3.5, -.5, .5, 2); V(c, ['#c9b18c', '#7a684d'], 4, -.5, 1, 2); R(c, '#5f9fe6', 5, 0, .5, 1); c.restore(); return;
+    }
     if (two) { // 가운데 집과 건전지 통, 뒤쪽 관, 앞쪽 관
       R(c, '#08090b', 1, -3.5, 3, 2.5); V(c, ['#6a6f79', '#2c3037'], 1.5, -3, 1.5, 1.5); R(c, '#4b4f58', 3, -2.5, 1, .5); R(c, '#08090b', .5, -2, 4.5, 2); R(c, '#3a3e46', 1, -1.5, 3, .5); R(c, '#8fbfd8', 4.5, -1.5, .5, .5);
       R(c, '#08090b', -.5, -.5, 5, 2.5); R(c, '#3a3e46', 0, 0, .5, 1.5); V(c, ['#5a5f69', '#24272d'], .5, 0, 1, 1.5); V(c, ['#8b909b', '#4b4f58', '#24272d'], 1.5, 0, 1.5, 1.5); V(c, ['#5a5f69', '#1d1f24'], 3, 0, 1, 1.5); R(c, '#c4e6f6', 4, 0, .5, 1); c.restore(); return;
@@ -81,25 +118,27 @@ const Nvg = (() => {
   }
   const card = (c, x, y, w, h, kd = kind() || 'pvs14') => { const [W, H, m] = LONG[kd], k = Math.min((w - 4) / W, (h - 4) / H); pic(c, x + (w - W * k) / 2, y + h / 2 - m * k, k, false, kd); };
   function page(c, kd) { // 작전 준비에서 야시경을 고를 때의 큰 그림과 설명. kd: 지금 가리키는 야시경
-    const K = KIND[kd] || KIND.pvs14, two = kd === 'pvs31'; R(c, '#1b1e27', 322, 148, 298, 164); V(c, ['#465064', '#333b4b', '#252b38'], 323, 149, 138, 162); pic(c, 332, two ? 283 : 260, two ? .115 : .117, true, kd); T(c, K.name, 612, 166, '#ffcf6b', 11, 'right'); K.info.forEach((q, i) => { T(c, q[0], 468, 187 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 187 + i * 15, '#e8edf2', 9, 'right'); });
-    ['N으로 내리고 올린다', two ? '바라보는 쪽이 더 넓게 보인다' : '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
+    const K = KIND[kd] || KIND.pvs14, two = kd === 'pvs31', gp = kd === 'gpnvg'; R(c, '#1b1e27', 322, 148, 298, 164); V(c, ['#465064', '#333b4b', '#252b38'], 323, 149, 138, 162); if (gp) { // 배터리팩에서 거치대까지 이은 전선, 아래에는 앞모습
+      const g = [pack(c, 332, 166, .078), [365, 208], [368, 190], [361, 176], [364, 163], [380, 158], [393, 166], [401, 184], [406, 192]]; pic(c, 366, 243, .068, true, kd); front(c, 392, 296, .29); c.lineJoin = c.lineCap = 'round'; for (const [a, w] of [['#08090b', 2.5], ['#4b4f58', .7]]) { c.strokeStyle = a; c.lineWidth = w; c.beginPath(); c.moveTo(g[0][0], g[0][1]); for (let i = 1; i < g.length - 1; i++) c.quadraticCurveTo(g[i][0], g[i][1], (g[i][0] + g[i + 1][0]) / 2, (g[i][1] + g[i + 1][1]) / 2); c.lineTo(...g[g.length - 1]); c.stroke(); }
+    } else pic(c, 332, two ? 283 : 260, two ? .115 : .117, true, kd); T(c, K.name, 612, 166, '#ffcf6b', 11, 'right'); K.info.forEach((q, i) => { T(c, q[0], 468, 187 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 187 + i * 15, '#e8edf2', 9, 'right'); });
+    ['N으로 내리고 올린다', gp ? '앞과 뒤가 함께 넓게 보인다' : two ? '바라보는 쪽이 더 넓게 보인다' : '둥근 시야 밖은 맨눈 그대로', '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
   }
 
   // ---------- 화면 ----------
   let grain = null; function noise() { if (!grain) { grain = document.createElement('canvas'); grain.width = grain.height = 256; const q = grain.getContext('2d'), d = q.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 0; d.data[i + 3] = Math.abs(v - .5) * 130; } q.putImageData(d, 0, 0); } return grain; }
-  function gain(cam) { const k = fx(); if (!k) return; const [x, y] = mid(), v = Math.round(150 * k); lc.save(); lc.globalCompositeOperation = 'lighter'; lc.fillStyle = `rgb(${v},${v},${v})`; rings(lc, (x - cam) / 2, y / 2, rad() / 2 + 1, off() / 2); lc.fill(); lc.restore(); } // 동그라미 안의 어두운 빛을 키운다. 아직 못 본 방을 가리는 Raid.fog보다 먼저 부른다
-  let rim = null, rimKey = ''; function rimOf(r, d) { // 번진 검은 테두리. 바깥은 두 동그라미를 합친 모양이고, 겹친 곳에는 테두리가 없다
-    const key = r + '/' + d; if (rim && key === rimKey) return rim; rimKey = key; const m = r + 28, W = Math.ceil(m * 2 + Math.abs(d)), H = Math.ceil(m * 2); if (!rim || rim.width !== W || rim.height !== H) { rim = document.createElement('canvas'); rim.width = W; rim.height = H; } const c = rim.getContext('2d'), xs = (d ? [0, d] : [0]).map(v => v + m + Math.max(0, -d)), y = m; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+  function gain(cam) { const k = fx(); if (!k) return; const [x, y] = mid(), v = Math.round(150 * k); lc.save(); lc.globalCompositeOperation = 'lighter'; lc.fillStyle = `rgb(${v},${v},${v})`; rings(lc, (x - cam) / 2, y / 2, rad() / 2 + 1, offs().map(d => d / 2)); lc.fill(); lc.restore(); } // 동그라미 안의 어두운 빛을 키운다. 아직 못 본 방을 가리는 Raid.fog보다 먼저 부른다
+  let rim = null, rimKey = ''; function rimOf(r, D) { // 번진 검은 테두리. 바깥은 동그라미들을 합친 모양이고, 겹친 곳에는 테두리가 없다
+    const key = r + '/' + D, lo = Math.min(...D), hi = Math.max(...D); if (rim && key === rimKey) return rim; rimKey = key; const m = r + 28, W = Math.ceil(m * 2 + hi - lo), H = Math.ceil(m * 2); if (!rim || rim.width !== W || rim.height !== H) { rim = document.createElement('canvas'); rim.width = W; rim.height = H; } const c = rim.getContext('2d'), xs = D.map(v => v + m - lo), y = m; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
     const fill = (x, R1, l) => { const g = c.createRadialGradient(x, y, 0, x, y, R1); for (const [v, o] of l) g.addColorStop(v / R1, `rgba(3,4,5,${o})`); c.fillStyle = g; c.fillRect(x - R1, y - R1, R1 * 2, R1 * 2); }; for (const x of xs) fill(x, r + 26, [[0, 1], [r + 9, 1], [r + 17, .5], [r + 26, 0]]); c.globalCompositeOperation = 'destination-out'; for (const x of xs) fill(x, r, [[0, 1], [r * .72, 1], [r * .9, .78], [r - 3, .3], [r, 0]]); return rim;
   }
   function screen(c, cam, cy) { // 영상 증폭관의 화면: 빛 번짐, 형광의 색, 어두울수록 심한 잡티, 둥글고 두꺼운 검은 테두리(사진). 동그라미 밖은 건드리지 않는다
-    const q = N(), k = fx(); if (!has() || !q.on || q.t <= .8 || game.mode === 'dead') return; const K = KIND[kind()], [x, y] = mid(), r = rad(), d = Math.round(off()), x0 = x - r + Math.min(0, d), W = r * 2 + Math.abs(d), lit = Day.on ? Day.here : .5, box = () => c.fillRect(x0, y - r, W, r * 2); c.save(); c.save(); rings(c, x, y, r, d); c.clip();
+    const q = N(), k = fx(); if (!has() || !q.on || q.t <= .8 || game.mode === 'dead') return; const K = KIND[kind()], [x, y] = mid(), r = rad(), D = offs().map(Math.round), lo = Math.min(...D), x0 = x - r + lo, W = r * 2 + Math.max(...D) - lo, lit = Day.on ? Day.here : .5, box = () => c.fillRect(x0, y - r, W, r * 2); c.save(); c.save(); rings(c, x, y, r, D); c.clip();
     if (q.lit < 1) { c.fillStyle = `rgba(0,4,1,${.75 * (1 - q.lit)})`; box(); }
     if (k) {
       c.globalCompositeOperation = 'lighter'; for (const l of G.b.lights) if (!l.sun && !l.sky && l.fl < 2 && l.r > 55 && l.x > x0 - 24 && l.x < x0 + W + 24 && Math.abs(l.y - y) < r + 24) { c.globalAlpha = .42 * k; c.drawImage(glowOf(K.haze), l.x - 24, l.y - 24, 48, 48); } for (const f of G.flashes) { c.globalAlpha = .9 * k; c.drawImage(glowOf(K.glow), f.x - 60, f.y - 60, 120, 120); } c.globalAlpha = k; c.fillStyle = `rgba(${K.haze},${.05 + .26 * lit * (Day.on ? 1 : .3)})`; box();
       c.globalCompositeOperation = 'color'; c.fillStyle = K.tint; box(); c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false; c.globalAlpha = k * (.2 - .1 * lit); const n = noise(), ox = Math.random() * 30 | 0, oy = Math.random() * 30 | 0; for (let u = -ox; u < W; u += 256) c.drawImage(n, x0 + u, y - r - oy, 256, 256); c.globalCompositeOperation = 'color'; c.globalAlpha = k; box();
     }
-    c.restore(); c.globalAlpha = ease(clamp((q.t - .8) / .2, 0, 1)); c.imageSmoothingEnabled = true; c.drawImage(rimOf(r, d), x - r - 28 + Math.min(0, d), y - r - 28); c.restore();
+    c.restore(); c.globalAlpha = ease(clamp((q.t - .8) / .2, 0, 1)); c.imageSmoothingEnabled = true; c.drawImage(rimOf(r, D), x - r - 28 + lo, y - r - 28); c.restore();
   }
   function badge(c) { // 수류탄 표시의 왼쪽: 켜짐과 꺼짐
     if (!has() || Intro.on || game.mode !== 'play' && game.mode !== 'pause') return; const on = N().on, x = VW - 122; R(c, 'rgba(10,12,18,.62)', x, PY - 21, 66, 17); T(c, 'N', x + 5, PY - 8, '#ffcf6b'); card(c, x + 14, PY - 21, 28, 17); T(c, on ? '켬' : '끔', x + 61, PY - 9, on ? '#8fe0a0' : '#8790a3', 9, 'right');

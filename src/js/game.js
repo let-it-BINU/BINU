@@ -47,7 +47,7 @@ function moveDir() { // 걷는 방향. 계단에서는 W와 S만으로도 오르
   if (p.stair) return ((p.stair.leg === 1) === !!up ? 1 : -1) * Math.sign(p.stair.st.x1 - p.stair.st.x0); const q = p.near; return q && (up ? q.up : q.dn) && Math.abs(q.st.x0 - p.x) > 2 ? Math.sign(q.st.x0 - p.x) : 0;
 }
 function stairs() { // 계단 앞에 있는지 보고, W나 S를 누르고 있으면 계단에 올라선다
-  const p = G.p; p.near = null; if (Grab.on() || !G.b.stairs || p.stair || !p.ground) return; const st = G.b.stairs.find(q => Math.abs(q.x0 - p.x) < 40); if (!st) return; const n = st.f.indexOf(p.y); if (n < 0) return; const top = n < (st.hi ?? st.f.length - 1); p.near = { st, n, up: top, dn: n > (st.lo || 0) };
+  const p = G.p; p.near = null; if (Grab.on() || !G.b.stairs || p.stair || !p.ground) return; const st = G.b.stairs.find(q => { if (Math.abs(q.x0 - p.x) >= 40) return false; const n = q.f.indexOf(p.y); return n >= (q.lo || 0) && n <= (q.hi ?? q.f.length - 1); }); if (!st) return; /* 그 층까지 오는 계단만. 에스컬레이터는 옥상과 지하 2층에 닿지 않는다 */ const n = st.f.indexOf(p.y); p.near = { st, n, up: n < (st.hi ?? st.f.length - 1), dn: n > (st.lo || 0) };
   if (Math.abs(st.x0 - p.x) > 3) return; const up = keys.KeyW || keys.ArrowUp, dn = keys.KeyS || keys.ArrowDown; if (up && p.near.up) p.stair = { st, n, leg: 1 }; else if (dn && p.near.dn) p.stair = { st, n: n - 1, leg: 2 }; if (p.stair) { p.near = null; p.x = st.x0 + .5 * Math.sign(st.x1 - st.x0); }
 }
 function climb(dt) {

@@ -3,7 +3,7 @@
 const Nvg = (() => {
   const KIND = {
     pvs14: { name: 'AN/PVS-14', price: 300, r: 5, side: 0, flip: .5, tint: '#62f284', haze: [150, 170, 150], glow: [200, 230, 200], info: [['보이는 반경', '5m'], ['배율', '1배, 한쪽 눈'], ['길이', '114mm'], ['화면', '초록 형광']] },
-    pvs31: { name: 'AN/PVS-31', price: 700, r: 5, side: 1.7, flip: .5, tint: '#b6cedc', haze: [150, 164, 172], glow: [214, 232, 244], info: [['보이는 곳', '둘레 5m, 앞 13.5m'], ['배율', '1배, 두 눈'], ['길이', '119mm'], ['화면', '백린']] }
+    pvs31: { name: 'AN/PVS-31', price: 700, r: 5, side: 1.1, flip: .5, tint: '#b6cedc', haze: [150, 164, 172], glow: [214, 232, 244], info: [['보이는 곳', '둘레 5m, 앞 10.5m'], ['배율', '1배, 두 눈'], ['길이', '119mm'], ['화면', '백린']] }
   }; // r: 동그라미의 반경(m), side: 바라보는 쪽 두 번째 동그라미가 떨어진 거리(반경의 배, 2보다 작아야 겹친다. 0이면 없다), flip: 내리거나 올리는 데 걸리는 초, tint: 화면의 색
   const KEYS = Object.keys(KIND), STOW = -2.2; // STOW: 헬멧 위로 올렸을 때 돌아간 각도(사진)
   const N = () => G && G.nv, kind = () => { const q = N(); if (!q) return ''; return G.def && !Camp.on ? G.def.nv || '' : q.k; }, has = () => !Sim.on && !!KIND[kind()];

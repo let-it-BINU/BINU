@@ -101,7 +101,9 @@ MODS.ks12 = { // 조준경, 앵글 그립, 조명, 레이저, SOPMOD와 PRS 개�
 };
 const EXPS = { id: 'exps', name: 'EOTech EXPS3', price: 190, fx: { fall: .62 } }; // 모든 주무기에 맞는 홀로그램 조준경. 파일 끝의 addPart가 총마다 넣는다
 const AR15 = ['rifle', 'mcx', 'ks12']; // PRS GEN3를 달 수 있는 총: AR-15 계열과, AR의 스톡튜브를 쓰는 KS-12
-const newPart = (type, m) => m && m.stock === 'prs' && !AR15.includes(type) ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
+const CLASH = { rifle: [[['barrel', 'b103'], ['guard', 'ris2']]] }; // 함께 달 수 없는 부착물의 짝. DD RIS II는 14.5인치용과 11.5인치용뿐이라 10.3인치 총열에는 맞지 않는다
+const clashOf = (type, m, slot, id) => { for (const q of CLASH[type] || []) for (const [a, b] of [q, [q[1], q[0]]]) if (a[0] === slot && a[1] === id && m[b[0]] === b[1]) return b; return null; }; // 이 부착물과 부딪치는, 이미 단 부착물 [자리, 이름]
+const newPart = (type, m) => m && m.guard && clashOf(type, m, 'guard', m.guard) ? newPart(type, { ...m, guard: '' }) /* 함께 달아 둔 예전 저장은 기본 총열덮개로 돌린다 */ : m && m.stock === 'prs' && !AR15.includes(type) ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
 const modOf = (type, slot, id) => MODS[type][slot].find(q => q.id === id), modKey = m => MSLOT.map(s => m && m[s] || '').join();
 const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1, long: 0 };
 const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다

@@ -9,7 +9,7 @@ const Modding = (() => {
     mcx: { sight: [98, 8], muzzle: [226, 19], fore: [158, 26], laser: [186, 16], grip: [78, 46], stock: [30, 17], mag: [122, 56], ammo: [114, 18] },
     mk14: { sight: [96, 8], muzzle: [262, 17], fore: [180, 31], laser: [208, 20], grip: [79, 46], stock: [28, 22], mag: [124, 50], ammo: [118, 18] },
     ak74: { sight: [150, 1], muzzle: [285, 16], fore: [176, 24], laser: [198, 14], grip: [83, 46], stock: [28, 24], mag: [134, 56], ammo: [128, 13] },
-    m249: { sight: [122, 5], muzzle: [292, 18], fore: [176, 38], laser: [190, 22], stock: [28, 28], mag: [150, 66], ammo: [132, 18], barrel: [246, 18], short: { sight: [113, 4], barrel: [228, 21], muzzle: [254, 18], fore: [172, 34], laser: [186, 26] } }, // short: 짧은 총열을 달았을 때 옮겨지는 자리
+    m249: { sight: [122, 5], muzzle: [292, 18], fore: [176, 38], laser: [190, 22], stock: [28, 28], mag: [139, 62], ammo: [132, 18], barrel: [246, 18], short: { sight: [113, 4], barrel: [228, 21], muzzle: [254, 18], fore: [172, 34], laser: [186, 26] } }, // short: 짧은 총열을 달았을 때 옮겨지는 자리
     mp5: { sight: [102, 2], muzzle: [190, 16], fore: [152, 24], laser: [168, 17], grip: [82, 48], stock: [22, 18], mag: [128, 48], ammo: [113, 15] },
     shotgun: { sight: [100, 9], muzzle: [232, 14.5], fore: [184, 26], laser: [214, 28], grip: [52, 30], stock: [18, 40], mag: [232, 24], low: ['grip', 'fore', 'laser', 'mag'] },
     m1014: { sight: [100, 8], muzzle: [236, 14.5], fore: [160, 28], laser: [214, 28], grip: [60, 48], stock: [22, 40], mag: [236, 24], low: ['grip', 'fore', 'laser', 'mag'] },
@@ -33,15 +33,11 @@ const Modding = (() => {
     let b = ok && bbox(c, GW * HD, GHH * HD); if (b && s === 'sight') b = mainPart(c, b); if (!b) { const g = gunOn(t, id ? { [s]: id } : {}), [x, y] = atOf(t, s), w = s === 'stock' ? 70 : 46, h = s === 'stock' ? 40 : 24; b = [(x - w / 2 + OX) * HD, (y - h / 2 + OY) * HD, (x + w / 2 + OX) * HD, (y + h / 2 + OY) * HD]; q = { cv: g.cv, b }; } else q = { cv: c.canvas, b }; icons.set(k, q); return q;
   }
   function drawIcon(c, q, x, y, w, h, a = 1) { const [l, t, r, b] = q.b, k = Math.min(w / (r - l), h / (b - t), .75), W = (r - l) * k, H = (b - t) * k; c.save(); c.globalAlpha *= a; c.imageSmoothingEnabled = k < .5; c.imageSmoothingQuality = 'high'; c.drawImage(q.cv, l, t, r - l, b - t, x + (w - W) / 2, y + (h - H) / 2, W, H); c.restore(); }
-  let back = null; function scene(c) { // 어두운 창고와 초점이 나간 불빛
-    if (!back) { back = document.createElement('canvas'); back.width = 320; back.height = 180; const b = back.getContext('2d'), r = rng(41), blob = (x, y, s, col, a) => { const g = b.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.55, `rgba(${col},${a * .6})`); g.addColorStop(1, `rgba(${col},0)`); b.fillStyle = g; b.fillRect(x - s, y - s, s * 2, s * 2); }; b.fillStyle = '#060607'; b.fillRect(0, 0, 320, 180); b.save(); b.scale(1, .5); blob(160, -20, 170, '146,122,78', .55); b.restore(); blob(160, 84, 130, '58,54,46', .42);
-      for (let i = 0; i < 9; i++) blob(18 + i * 17 + r() * 8, 44 + i * 6 + r() * 14, 9 + r() * 9, ['196,184,142', '166,176,160', '150,140,104'][i % 3], .16 + r() * .16); for (let i = 0; i < 6; i++) blob(222 + r() * 90, 30 + r() * 60, 8 + r() * 14, '120,146,140', .08 + r() * .1); blob(286, 134, 10, '190,40,30', .3); b.fillStyle = 'rgba(0,0,0,.5)'; b.fillRect(0, 150, 320, 30); }
-    c.save(); c.imageSmoothingEnabled = true; c.drawImage(back, 0, 0, VW, GH); c.restore();
-  }
+  const scene = c => R(c, '#232427', 0, 0, VW, GH); // 배경은 검정에 가까운 회색 한 가지
   // ---------- 자리 잡기 ----------
   function place(h) { // 총의 배율과 자리, 칸의 자리
     const m = tryOn(h), t = h.type, g = gunOn(t, m), low = open && lowOf(t).includes(open), all = open ? items(h).map(q => gunOn(t, { ...h.m, [open]: q ? q.id : undefined }).b) : [g.b]; // 고르는 동안 총이 튀지 않게 그 자리의 부착물을 모두 재어 둔다
-    const top = Math.min(...all.map(b => b[1])), end = Math.max(...all.map(b => b[3])), w = Math.max(...all.map(b => b[2] - b[0])), H = end - top, k = [1.5, 1.25].find(k => w * k <= 480 && H * k <= 168) || 1, to = { x: 322 - (g.b[0] + g.b[2]) / 2 * k, y: !open ? Math.max(118 - top * k, 175 - (top + H / 2) * k) : low ? 224 - end * k : 142 - top * k, k }; // 목록이 펼쳐지면 총이 비켜난다
+    const top = Math.min(...all.map(b => b[1])), end = Math.max(...all.map(b => b[3])), w = Math.max(...all.map(b => b[2] - b[0])), H = end - top, k = [1.5, 1.25].find(k => w * k <= (t === 'm249' ? 430 : 480) && H * k <= 168) || 1, to = { x: 322 - (g.b[0] + g.b[2]) / 2 * k, y: !open ? Math.max(118 - top * k, 175 - (top + H / 2) * k) : low ? 224 - end * k : 142 - top * k, k }; // 목록이 펼쳐지면 총이 비켜난다
     const now = performance.now(), dt = Math.min(.1, (now - sleep) / 1000); sleep = now; if (!pose || pose.t !== t || dt >= .1) pose = { ...to, t }; else { const e = 1 - Math.exp(-dt * 14); for (const v of ['x', 'y', 'k']) pose[v] += (to[v] - pose[v]) * e; if (Math.abs(to.x - pose.x) + Math.abs(to.y - pose.y) < .2 && Math.abs(to.k - pose.k) < .01) Object.assign(pose, to); } return { g, m };
   }
   function boxes(h) { // 칸은 붙는 점의 차례대로 놓아 선이 서로 엇갈리지 않는다. 가운데로 갈수록 총에서 멀어지는 활 모양이다. 커서로 고르는 동안 흔들리지 않게 달지 않은 총을 기준으로 삼는다

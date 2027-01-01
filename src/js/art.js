@@ -91,7 +91,7 @@ const COY = ['#dcb76f', '#bf9448', '#a57c33', '#8b6627', '#694c18'], COYH = '#ec
 // ---------- 작은 탄창 ----------
 // 총과 같은 좌표(원점은 손잡이)로 그려, 손에 든 탄창과 총에 꽂힌 탄창의 크기와 자리가 그대로 맞는다. n: 남은 탄, am: 탄종
 const MAGHOLD = { pistol: [-1.8, 7.5], long: [5.2, 7.6], pistolext: [-3.6, 11.8], longext: [5.6, 8.8], mp5: [7, 7.3], mp5ext: [6.2, 9.4], mk14: [5.2, 6.4], mk14ext: [5, 9.4], ak74: [8.6, 5], ak74ext: [8.8, 5.6] }, MAGTILT = { pistol: -.42, long: .16 }, MAGLIP = { m249: .6, pistol: 6.3, long: 1.8, ak74: .3 }; // 손으로 쥐는 곳, 손에 들었을 때 세우는 각도, 삽입구의 높이
-const magHold = (type, kind) => /^m249/.test(type) ? hardBox(type, kind) ? [10, 6.2] : [6.6, 5] : MAGHOLD[(MAGHOLD[type] ? type : 'long') + (kind === 'ext' ? 'ext' : '')];
+const magHold = (type, kind) => /^m249/.test(type) ? hardBox(type, kind) ? [8.1, 6.4] : [6.6, 5] : MAGHOLD[(MAGHOLD[type] ? type : 'long') + (kind === 'ext' ? 'ext' : '')];
 const TIPS = { r: ['#e09a64', '#a85f34'], ap: ['#4a4d55', '#15161a'], hp: ['#ffdcc0', '#b9835c'] };
 const akx = x => (x - 297) * .05, aky = y => (y - 100) * .048; // AK-74M 사진의 점을 손에 든 그림의 자리로 바꾼다
 function magShape(c, type, kind, n, am = 'r') {

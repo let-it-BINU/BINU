@@ -21,7 +21,7 @@ const SPANS = {}; function spanOf(t, m, slot, id, flip) { // 부착물이 차지
   const body = scan(-48, 114); if (!body) return SPANS[k] = null; const w = body[1] - body[0], foot = slot === 'sight' ? scan(y0 - 1, y0 + 2) : slot === 'fore' ? scan(y0 - 2, y0 + 5) : id === 'light' ? [body[0] + w * .12, body[0] + w * .5] : [body[0] + w * .18, body[0] + w * .75]; return SPANS[k] = { body, foot: foot || body }; // 조명과 레이저는 가운데의 집게만 레일을 문다
 }
 const SLID = new Map(); function slideAll(t, m) { // 지금 단 부착물마다 { lo, hi, by, n }: 옮길 수 있는 범위와 지금 칸. u: 한 홈의 그린 칸 수
-  const R0 = RAILS[t]; if (!R0) return null; const at = m.at || {}, k = [t, m.guard, m.barrel, m.sight, m.fore, m.laser, at.sight, at.fore, at.laser, at.flip].join(); let o = SLID.get(k); if (o) return o; const rails = R0(m), u = SLOTMM * MOUNT[t].mm, lok = mlokOn(t, m), fl = canFlip(t) && flipOf(m); o = { u };
+  const R0 = RAILS[t]; if (!R0) return null; const at = m.at || {}, k = [t, m.guard, m.barrel, m.sight, m.fore, m.laser, at.sight, at.fore, at.laser, at.flip, m.stock, at.stock].join(); let o = SLID.get(k); if (o) return o; const rails = R0(m), u = SLOTMM * MOUNT[t].mm, lok = mlokOn(t, m), fl = canFlip(t) && flipOf(m); o = { u }; const sk = stockRow(t, m); if (sk) o.stock = sk; /* stock.js */
   for (const s of ['sight', 'fore', 'laser']) { const id = m[s]; if (!id || id === 'ghost' /* 총몸에 박은 가늠자 */ || !modOf(t, s, id)) continue; const set = s !== 'laser' ? [[rails[s], id]] : !lzGun(t) ? [] : [...(LZDEV[id] ? [[fl || !rails.top ? rails.side : rails.top, LZDEV[id] === 'peq' ? 'beam' : LZDEV[id]]] : []), ...(LZLAMP[id] ? [[fl ? rails.top : rails.side, 'light']] : [])], by = lok && (s === 'fore' || s === 'laser' && lzOn(t, m, 'side')) ? 2 : 1; let lo = -99, hi = 99, ok = true;
     for (const [r, q] of set) { const p = r && spanOf(t, m, s, q, s === 'laser' && fl); if (!p) { ok = false; break; } lo = Math.max(lo, Math.min(0, Math.ceil((r[0] - p.foot[0]) / u / by) * by)); hi = Math.min(hi, Math.max(0, Math.floor((r[1] - p.foot[1]) / u / by) * by)); } if (ok && set.length) o[s] = { lo, hi, by, n: clamp(Math.round((+at[s] || 0) / by) * by, lo, hi) || 0 }; }
   const S = o.sight, L0 = o.laser; const up = lzOn(t, m, 'top'); if (S && L0 && up && rails.top) { // 조준경과 윗레일의 레이저는 서로 지나가지 못한다
@@ -30,11 +30,11 @@ const SLID = new Map(); function slideAll(t, m) { // 지금 단 부착물마다 
   }
   if (SLID.size > 400) SLID.clear(); SLID.set(k, o); return o;
 }
-const slideOf = (t, m, slot) => { if (!m || !m.at) return 0; const o = slideAll(t, m); return o && o[slot] ? hq(o[slot].n * o.u) : 0; }; // 큰 그림에서 옮긴 칸 수
+const slideOf = (t, m, slot) => { if (!m || !m.at) return 0; if (slot === 'stock') return stockD(t, m); const o = slideAll(t, m); return o && o[slot] ? hq(o[slot].n * o.u) : 0; }; // 큰 그림에서 옮긴 칸 수
 const slideSmall = (t, m, slot) => { const M = MOUNT[t]; return slideOf(t, m, slot) * (M.muzzle[2] - M.sight[2]) / (M.muzzle[0] - M.sight[0]); }; // 손에 든 그림에서 옮긴 칸 수
 const slipOf = (t, m) => m && m.at && m.fore ? clamp(slideSmall(t, m, 'fore'), -2.5, 6) : 0; // 전방 손잡이를 따라가는 왼손. 팔이 닿는 만큼만
 function setSlide(m, slot, n) { const at = { ...m.at }; if (n) at[slot] = n; else delete at[slot]; if (Object.keys(at).length) m.at = at; else delete m.at; } // 늘 새로 만든다: 총과 저장이 같은 것을 나눠 쓰지 않게
-const keepSlide = (o, m) => { if (m && m.at) for (const s of ['sight', 'fore', 'laser', 'flip']) if (Number.isFinite(m.at[s]) && m.at[s]) setSlide(o, s, m.at[s]); return o; }; // 저장에서 옮겨 담는다
+const keepSlide = (o, m) => { if (m && m.at) for (const s of ['sight', 'fore', 'laser', 'flip', 'stock']) if (Number.isFinite(m.at[s]) && m.at[s]) setSlide(o, s, m.at[s]); return o; }; // 저장에서 옮겨 담는다
 const slid = (c, t, m, slot, draw) => { const d = slideOf(t, m, slot); if (!d) return draw(); c.save(); c.translate(d, 0); draw(); c.restore(); };
 for (const t in RAILS) { // 손에 든 그림: 옮긴 부착물만 따로 그린다
   const old = SMALLMOD[t]; SMALLMOD[t] = Object.assign((c, m, x) => { if (!m.at) return old(c, m, x); const all = m.all || m, mv = ['sight', 'fore', 'laser'].filter(s => m[s] && slideOf(t, all, s)), b = { ...m, guard: all.guard, flip: flipOf(all) }; delete b.at; delete b.all; if (!mv.length) return old(c, b, x); const rest = { ...b }; for (const s of mv) rest[s] = s === 'sight' ? 'rail' : ''; old(c, rest, x); // 'rail': 조준경 없이 밑의 레일만

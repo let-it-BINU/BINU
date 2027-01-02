@@ -17,6 +17,7 @@ const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산�
   k2: { desc: '값싼 소총. 탄창은 M4A1과 공용', price: 440, was: 12900, sold: '3.8만', star: 4.7, n: 30 },
   rifle: { desc: '자동. 30발 탄창 2개', price: 600, was: 15900, sold: '1.2만', star: 4.9, n: 30 },
   mcx: { desc: '정확하고 고장이 적다', price: 900, was: 32900, sold: '3,417', star: 5, n: 30 },
+  hk416: { desc: '가스 피스톤. 정확하고 고장이 드물다', price: 980, was: 34900, sold: '2,416', star: 5, n: 30 },
   mk14: { desc: '강하고 반동이 크다', price: 1000, was: 36900, sold: '2,108', star: 4.9, n: 20 },
   m7: { desc: '6.8mm. 세지만 고장이 잦다', price: 1250, was: 46900, sold: '1,706', star: 4.5, n: 20 },
   g28: { desc: '반자동. 가장 정확하다', price: 1150, was: 42900, sold: '1,028', star: 5, n: 20 },

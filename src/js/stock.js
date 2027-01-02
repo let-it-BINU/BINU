@@ -16,6 +16,7 @@ const STOCKS = {
   mk14: { '': { lo: -2, hi: 1, seam: 36, y0: 18, small: 41 }, ...tubeS('crane slk moe', { ...TAR, tube: [44, 24, 7.5, TUBEC], small: 43 }) },
   k2: { c1: { ...TAR, seam: 57, art: c => k2C1Tube(c), hand: [15.5, 8.5, ['#6d6b55', '#4f4d3c', '#29281f']], small: 57 }, ...tubeS('crane slk moe', { ...TAR, tube: [56, 13, 8, TUBEC], small: 56 }) }, k1: { '': { lo: -1, hi: 3, mm: 37, small: 55 }, ...tubeS('crane slk moe', { ...TAR, tube: [54, 14.5, 8, TUBEC], small: 54 }) },
   g3: { a4: { lo: 0, hi: 2, mm: 75, seam: 55, small: 55 } }, mk17: { '': { lo: -2, hi: 3, mm: 12.7, parts: [c => scRear(c), c => scCase(c)], hand: [12.5, 15.5, ['#c9a473', '#a68157', '#765a3b']], small: 29 }, f5: { lo: -2, hi: 2, mm: 14, parts: (c, n) => f5Draw(c, n) } },
+  hk416: { '': { ...TAR, front: 66, art: c => hkTube(c), hand: [11.5, 8.8, ['#8a8d90', '#3e4043', '#26272a']], small: 66 }, ...tubeS('crane slk moe', { ...TAR, tube: [66, 12, 8, TUBEC], small: 66 }) },
   mp5: { ...tubeS(' pad', { lo: 0, hi: 2, mm: 70, seam: 40, small: 30 }) }, m1014: { ...tubeS(' pad', { lo: 0, hi: 2, slope: -.6, small: 52 }) },
   m249: { para: { lo: 0, hi: 1, mm: 100, seam: 36, under: true, small: 36 }, ...tubeS('crane slk moe', { ...TAR, tube: [68, 16, 7.5, TUBEC], small: 60 }) },
   ak74: { ...tubeS('crane slk moe', { ...TAR, small: 58 }), pt1: { ...PT1ROD, seam: 6.5, small: 6 }, pt3: { lo: -3, hi: 2, seam: 53, small: 47 } },

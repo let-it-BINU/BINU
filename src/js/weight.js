@@ -13,6 +13,7 @@ const GUNG = {
   k2: 3880, k1: 3350, // 3.4kg, 2.87kg + 채운 STANAG 탄창 480g
   g3: 5120, // 4.38kg + 강철 20발 탄창 260g과 탄 480g
   mk17: 4310, // 3.58kg + ~채운 20발 탄창 730g
+  hk416: 3980, // 14.5인치 3.5kg + 채운 STANAG 탄창 480g
   ump: 3060, // 2.47kg(빈 총) + ~채운 25발 탄창
   apc9: 2730, // ~ 2.5kg(빈 탄창과 도트 조준경)에서 조준경을 빼고 탄 30발을 더함
   shotgun: 3820, m1014: 4090, // ~ 3.4kg에 레일과 죔쇠 150g(MCS의 공개된 무게가 없어 어림), 3.82kg + 산탄 6발(한 발 ~45g)
@@ -40,6 +41,7 @@ const PARTG = {
   mp5: { muzzle: { can: 370 }, stock: { pad: 80, fix: -60 }, grip: { ergo: 25 }, mag: { ext: 700 } }, // B&T 기관단총용 370g. 나머지는 ~
   k2: { guard: { c1: 180, grunt: 160 }, muzzle: { can: 499 }, stock: { c1: 60 }, grip: { advk: 15 }, mag: { ext: 790 } }, k1: { grip: { advk: 15 }, guard: { ris: 190, opc: 140 }, muzzle: { can: 499 }, mag: { ext: 790 } }, // NT4 1파운드 1.6온스. K2C1은 3.6kg. Grunt 358g에서 폴리머 덮개 ~200g을 뺌. ~OPC. ~나머지
   g3: { guard: { ras: 250 }, muzzle: { can: 451 }, stock: { a4: 320 }, mag: { ext: 1320 } }, // 로텍스 15.9온스. G3A4는 4.7kg. 드럼은 Mk.14의 것을 빌림
+  hk416: { barrel: { h103: -350 }, guard: { smr: 50 }, muzzle: { can: 544 }, mag: { ext: 790 } }, // 11인치가 3.2kg이니 10.3인치는 ~-350. SMR은 14.2온스와 10.3온스(403g, 292g), HK 쿼드레일은 ~350g
   mk17: { guard: { mrex: 220 }, muzzle: { can: 550 }, stock: { ssr: 560, f5: -225 }, mag: { ext: 150 } }, // F5 10.72온스(304g)에서 순정 개머리판 ~530g을 뺌. ~ MREX는 나사까지 11온스, 떼어 내는 옆과 아래 레일을 ~90g으로 보고 뺌
   ump: { muzzle: { can: 480 }, mag: { short: -330 } }, // ~
   mp9: { muzzle: { can: 435 }, mag: { short: -140 } }, apc9: { muzzle: { can: 370 }, stock: { skel: -120 }, mag: { short: -140 } }, // B&T 자료 435g, 370g
@@ -52,9 +54,10 @@ const PARTG = {
 };
 // ---------- 개머리판: 개머리판의 무게와, 총마다의 [기본 개머리판, AR 개머리판을 달 때 더하는 관과 어댑터] ----------
 const STOCKG = { m4: 215, crane: 346, prs: 788, slk: 221, moe: 238, pt1: 522, pt3: 550, sl: 479 }, ARTUBE = ['m4', 'crane', 'prs', 'slk', 'moe']; // SOPMOD 12.2온스, PRS 27.8온스, SL-K 7.8온스, MOE 8.4온스, PT-1 18.4온스, SL 16.9온스. ~M4
-const STOCKBASE = { k1: [330, 180], k2: [450, 210], rifle: [215, 0], mcx: [454, 230], m7: [454, 230], mk14: [346, 0], g28: [450, 0], m249: [600, 110], ak74: [380, 200], ks12: [420, 0] }; // ~
+const STOCKBASE = { k1: [330, 180], k2: [450, 210], hk416: [330, 0], rifle: [215, 0], mcx: [454, 230], m7: [454, 230], mk14: [346, 0], g28: [450, 0], m249: [600, 110], ak74: [380, 200], ks12: [420, 0] }; // ~
 function partG(t, s, id, m = {}) { // 이 부착물을 달면 늘어나는 무게. 적지 않은 것은 undefined
   if (!id) return 0; if (s === 'guard' && t === 'rifle' && m.barrel) return { mk16: 81, ris2: 138 }[id]; // 짧은 총열에는 짧은 핸드가드: Mk16 9.3인치 11.74온스, ~RIS II 9.5인치
+  if (s === 'guard' && t === 'hk416' && m.barrel) return -60; // 10.5인치용 SMR
   if (s === 'fore' && (t === 'mcx' || t === 'm7' || MLOKED[t] && m.guard === MLOKED[t])) { const g = { ang: 34, rvg: 40, kag: 27 }[id]; if (g) return g; } // AFG M-LOK 1.2온스, MVG 1.4온스, KAG M-LOK 0.95온스
   const own = (PARTG[t] || {})[s] || {}; if (id in own) return own[id]; if (s === 'stock') { const b = STOCKBASE[t]; return b && STOCKG[id] && STOCKG[id] - b[0] + (ARTUBE.includes(id) ? b[1] : 0); } return (PARTG.all[s] || {})[id];
 }

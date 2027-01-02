@@ -5,7 +5,7 @@
 const canMade = (draw, x0, y0, k0) => (c, x, y, k) => { c.save(); c.translate(x - x0, y - y0); sized(c, x0, y0, Math.abs(k / k0 - 1) < .04 ? 1 : k / k0, () => draw(c)); c.restore(); }; // 한 총의 자리에 맞춰 그려 둔 그림을 옮겨 쓴다
 const canTube = (mm, fn) => (c, x, y, k) => { const w = hq(mm[0] * k), h = hq(mm[1] * k); fn(c, x, hq(y - h / 2), w, h); }, canReal = (kind, mm) => canTube(mm, (c, ...b) => realCan(c, kind, ...b));
 const CANS = {
-  qdc: { guns: ['rifle', 'm249'], mm: [165, 38], draw: canTube([165, 38], (c, x, y, w, h) => bigCan(c, x, y, w - 1, h, 'KAC 5.56')) },
+  qdc: { guns: ['rifle', 'm249', 'hk416'], mm: [165, 38], draw: canTube([165, 38], (c, x, y, w, h) => bigCan(c, x, y, w - 1, h, 'KAC 5.56')) },
   srd556: { guns: ['mcx'], mm: [165, 41], draw: canTube([165, 41], (c, x, y, w, h) => bigCan(c, x, y, w - 1, h, 'SRD556', 4)) },
   nt4: { guns: ['k2', 'k1'], mm: [165, 38], draw: canReal('nt4', [165, 38]) }, // 6.5 x 1.5인치
   slx: { guns: ['mk14'], mm: [194, 45], draw: canTube([194, 45], (c, x, y, w, h) => bigCan(c, x, y, w - 1, h, '7.62', 5)) },
@@ -19,7 +19,7 @@ const CANS = {
   osprey: { guns: ['m45'], mm: [205, 44.5], draw: canMade(c => MODBIG.m45['muzzle.can'](c), 127, 10, MOUNT.m45.mm) },
   bt45: { guns: ['ump'], mm: [209, 45], draw: canReal('bt45', [209, 45]) }
 };
-const CANX = { rifle: 253, m249: 287, mcx: 219, k2: 271, k1: 229, mk14: 256, g28: 242, g3: 262, mk17: 268, pistol: 125, m17: 127, mp5: 177.5, apc9: 212, mp9: mpX(1391), m45: 133, ump: 203 }; // 소음기의 뒤 끝. 소염기를 덮어 문다
+const CANX = { rifle: 253, m249: 287, mcx: 219, k2: 271, k1: 229, mk14: 256, g28: 242, g3: 262, mk17: 268, hk416: 253, pistol: 125, m17: 127, mp5: 177.5, apc9: 212, mp9: mpX(1391), m45: 133, ump: 203 }; // 소음기의 뒤 끝. 소염기를 덮어 문다
 const canOf = (t, id) => id === 'can' ? Object.keys(CANS).find(k => CANS[k].guns.includes(t)) || GUNS[t].ammo : id.slice(4); // 부착물 이름에서 제품으로. 표에 없는 것(산탄총, AK)은 구경마다 하나뿐이다
 const canSame = (t, id) => { const p = canOf(t, id); return Object.keys(MODS).filter(u => GUNS[u] && GUNS[u].ammo === GUNS[t].ammo).map(u => [u, MODS[u].muzzle.find(q => isCan(q.id) && canOf(u, q.id) === p)]).filter(q => q[1]).map(([u, q]) => [u, 'muzzle.' + q.id]); }; // 같은 소음기를 다는 모든 [총, 부착물]
 const canOwned = (t, slot, id, has) => slot === 'muzzle' && isCan(id) && canSame(t, id).some(([u, k]) => has(u, k)); // has(총, 부착물): 그 총의 것으로 샀는가
@@ -28,7 +28,7 @@ const canEnd = (t, id) => (id === 'can' && (t === 'pistol' || t === 'm45') ? MOU
 const canHand = t => MOUNT[t].kind === 'side' ? .062 : MOUNT[t].mm * kitMap(t).r; // 손에 든 그림에서 1mm의 칸 수. 권총은 작은 그림의 배율이 따로라 장총의 것을 쓴다
 const canBack = t => MOUNT[t].muzzle[2] + (CANX[t] - MOUNT[t].muzzle[0]) * kitMap(t).r; // 손에 든 그림에서 뒤 끝
 function canSmall(c, t, id, m) { // 손에 든 그림
-  const M = MOUNT[t], r = canHand(t), p = canOf(t, id), [L, D] = CANS[p].mm, cut = t === 'rifle' ? m4Cut(m)[1] : t === 'm17' && m.barrel === 'm18' ? .9 : 0, h = Math.max(2.4, D * r), x = canBack(t) - cut, tan = p === 'fnqd' ? [.12, CANT, '#e6d3ab'] : p === 'qd762' ? [.15, ['#c9c0b2', '#8d8578', '#4a443b'], '#e6dfd2'] : [.14];
+  const M = MOUNT[t], r = canHand(t), p = canOf(t, id), [L, D] = CANS[p].mm, cut = t === 'rifle' || t === 'hk416' ? m4Cut(m)[1] : t === 'm17' && m.barrel === 'm18' ? .9 : 0, h = Math.max(2.4, D * r), x = canBack(t) - cut, tan = p === 'fnqd' ? [.12, CANT, '#e6d3ab'] : p === 'qd762' ? [.15, ['#c9c0b2', '#8d8578', '#4a443b'], '#e6dfd2'] : [.14];
   can2(c, x, M.muzzle[3] - h / 2 + (p === 'osprey' ? .5 : 0), L * r, h, ...tan);
 }
 for (const t in CANX) MODS[t].muzzle = MODS[t].muzzle.slice(); // K1A와 K2처럼 목록을 함께 쓰던 총을 나눈다

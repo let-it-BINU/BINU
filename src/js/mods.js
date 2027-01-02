@@ -96,6 +96,10 @@ MODS.g3 = { // 레일이 없는 총이라 조준경은 집게 받침 위에, 전
   guard: [{ id: 'ras', name: 'G3 레일 핸드가드', price: 130, rail: 'pic', fx: {} }], muzzle: [{ id: 'can', name: 'B&T 7.62mm 소음기', price: 290, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'a4', name: 'G3A4 신축식 개머리판', price: 130, fx: { walk: 1.05, up: 1.06 } }],
   mag: [{ id: 'spring', name: '강화 스프링 탄창', price: 140, fx: { jam: .42 } }, { id: 'ext', name: '50발 드럼 탄창', price: 280, fx: { cap: 50, maxMags: 3, jam: 2.4, seat: 1.3 } }]
 };
+MODS.hk416 = { // 윗레일이 있고 개머리판 관과 손잡이가 AR 규격이다. SMR은 14.5인치용과 10.5인치용이 있어 총열에 맞는 것이 저절로 달린다. 그림은 hk416.js
+  base: { sight: 'HK 접이식 가늠자', barrel: '14.5인치 총열', guard: 'HK 쿼드레일', muzzle: '새장형 소염기', fore: '없음', laser: '없음', grip: 'HK V2 손잡이', stock: 'HK 신축식 개머리판', mag: 'STANAG 30발', ammo: 'M855 보통탄' },
+  barrel: [{ ...MODS.rifle.barrel[1], id: 'h103' }], guard: [{ id: 'smr', name: 'Geissele SMR', price: 290, rail: 'lok', fx: {} }], muzzle: MODS.rifle.muzzle, stock: [], mag: MODS.rifle.mag
+};
 MODS.mk17 = { // 윗레일이 총몸 끝까지 이어지고 손잡이는 AR 규격이다. 그림은 mk17.js
   base: { sight: '접이식 가늠자', guard: 'SCAR 기본 레일', muzzle: 'PWS 소염기', fore: '없음', laser: '없음', grip: 'FN 손잡이', stock: '접이식 신축 개머리판', mag: '강철 20발', ammo: 'M80 보통탄' },
   guard: [{ id: 'mrex', name: 'KDG MREX M-LOK', price: 300, rail: 'lok', fx: {} }], muzzle: [{ id: 'can', name: 'FN 7.62mm QD 소음기', price: 320, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'ssr', name: 'Mk.20 정밀 개머리판', price: 190, fx: { up: .78, walk: .92 } }, { id: 'f5', name: 'F5 ACR 개머리판', price: 230, fx: { up: .9, walk: .95 } }],
@@ -154,7 +158,7 @@ MODS.ks12 = { // 조준경, 앵글 그립, 조명, 레이저, SOPMOD와 PRS 개�
   mag: [{ id: 'spring', name: '강화 스프링 탄창', price: 120, fx: { jam: .5 } }, { id: 'ext', name: '폴리머 10발 탄창', price: 220, fx: { cap: 10, maxMags: 4, jam: 1.6, seat: 1.2 } }], ammo: []
 };
 const EXPS = { id: 'exps', name: 'EOTech EXPS3', price: 190, fx: { fall: .62 } }; // 모든 주무기에 맞는 홀로그램 조준경. 파일 끝의 addPart가 총마다 넣는다
-const AR15 = ['rifle', 'mcx', 'm7', 'ks12']; // PRS GEN3를 달 수 있는 총: AR-15 계열과, AR의 스톡튜브를 쓰는 KS-12
+const AR15 = ['rifle', 'mcx', 'm7', 'ks12', 'hk416']; // PRS GEN3를 달 수 있는 총: AR-15 계열과, AR의 스톡튜브를 쓰는 KS-12
 const CLASH = { rifle: [[['barrel', 'b103'], ['guard', 'ris2']]] }; // 함께 달 수 없는 부착물의 짝. DD RIS II는 14.5인치용과 11.5인치용뿐이라 10.3인치 총열에는 맞지 않는다
 const clashOf = (type, m, slot, id) => { for (const q of CLASH[type] || []) for (const [a, b] of [q, [q[1], q[0]]]) if (a[0] === slot && a[1] === id && m[b[0]] === b[1]) return b; return null; }; // 이 부착물과 부딪치는, 이미 단 부착물 [자리, 이름]
 // 레일이나 M-LOK이 없는 핸드가드에는 전방 손잡이, 조명, 레이저를 달 수 없고 칸도 나오지 않는다(주인). RAILG: 처음 달린 핸드가드에 레일이 없는 총과, 바꾸면 되는 핸드가드의 첫 이름
@@ -214,6 +218,7 @@ const SMALLMOD = {
   k1(c, m) { if (m.muzzle) can2(c, 22.5, -4, 9.5, 3.1); },
   k2(c, m) { if (m.muzzle) can2(c, 30.1, -4, 8.6, 3.1); },
   g3(c, m) { if (m.muzzle) can2(c, 30.3, -3.8, 12, 2.7); },
+  hk416(c, m) { if (m.muzzle) canSmall(c, 'hk416', 'can', m); },
   mk17(c, m) { if (m.muzzle) can2(c, 29.5, -4, 10.7, 3.1, .12, CANT, '#e6d3ab'); },
   ump(c, m) { if (m.muzzle) can2(c, 17.2, -4, 11, 3, .12); },
   apc9(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 13.1, -4.1, 2.2, 2.5); R(c, '#0c0d10', 14.2, -4.1, .4, 2.5); can(c, 15.3, -4.4, 9.3, 3.1); } },
@@ -509,7 +514,7 @@ MODBIG.m45 = { 'laser.light'(c) { c.save(); c.translate(MOUNT.m45.side[0] - MOUN
 MODBIG.g28 = { stock: c => gqStock(c), 'stock.slim': c => gqSlim(c), guard: c => gqGuard(c), 'guard.mlok': c => gqMlok(c), muzzle: c => gqMuzzle(c), 'muzzle.can': c => gqCan(c) }; // 그림은 g28.js
 MODBIG.m7 = { stock: c => m7Stock(c), grip: c => m7Grip(c), muzzle: c => m7Muzzle(c), 'muzzle.can': c => m7Can(c), 'stock.prs'(c) { c.save(); c.translate(0, 1); prsBig(c, 56); c.restore(); } }; // 그림은 m7.js
 MODBIG.apc9 = { stock(c) { apStock(c); }, 'stock.skel'(c) { apSkel(c); }, 'muzzle.can'(c) { bigCan(c, 212, 14.5, 83, 14.5, 'B+T 9MM', 7); } }; // 그림은 apc9.js. 삼돌기 소음기는 총열을 32mm 덮고 끼운다
-MODBIG.m17 = {}; MODBIG.k1 = {}; MODBIG.k2 = {}; MODBIG.g3 = {}; MODBIG.mk17 = {}; MODBIG.ump = { 'muzzle.can'(c) { realCan(c, 'bt45', 203, 8.5, 69, 15); } }; // 그림은 ump.js
+MODBIG.m17 = {}; MODBIG.k1 = {}; MODBIG.k2 = {}; MODBIG.g3 = {}; MODBIG.mk17 = {}; MODBIG.hk416 = {}; MODBIG.ump = { 'muzzle.can'(c) { realCan(c, 'bt45', 203, 8.5, 69, 15); } }; // 그림은 ump.js
 MODBIG.mp9 = { stock(c) { mpStock(c); }, 'muzzle.can'(c) { mpCan(c); } }; // 그림은 mp9.js
 MODBIG.ks12 = { stock(c) { ksStock(c); }, grip(c) { ksGrip(c); }, muzzle(c) { ksMuzzle(c); }, 'muzzle.brake'(c) { ksBrake(c); }, 'muzzle.can'(c) { bigCan(c, 290, 7, 49, 17, 'SALVO 12', 5); }, 'fore.vert'(c) { ksVert(c); }, 'grip.ergo': ksLend('rifle', 'grip.ergo', 1, -2), 'stock.m4': ksLend('rifle', 'stock', -8, 3.5), 'stock.crane': ksLend('rifle', 'stock.crane', -8, 3.5), 'stock.sl': (c => { c.save(); c.translate(-3, 3.5); slStock(c); c.restore(); }), 'stock.prs'(c) { c.save(); c.translate(-14, 3.5); prsBig(c, 68.5); c.restore(); } }; // 그림은 ks12.js
 // 새 총: MOUNT에 자리를 적고 MODS에 base(기본 장착품의 이름)만 적으면, COMMON의 부착물이 목록과 그림까지 저절로 붙는다. 총마다 따로 그린 것이 있으면 그것이 먼저다. 달 수 없는 자리는 적지 않고 MODS의 none에 까닭을 적는다
@@ -533,6 +538,7 @@ const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조�
   k2: { kind: 'long', ammo: 'rifle', mm: .3, sight: [103, 3.5, .6, -4.8], muzzle: [291, 16, 33.5, -2.4], fore: [180, 25, 14.1, -.7], side: [184, 13, 14.8, -2.9], top: [172, 3.5, 12.7, -4.8], stock: [56, 9.5, -7.6, -1.3] },
   k1: { kind: 'long', ammo: 'rifle', mm: .328, sight: [103, 2.3, .6, -5], muzzle: [261.5, 16, 28.5, -2.4], fore: [174, 26, 13.1, -.6], side: [180, 12.7, 14.5, -3], top: [168, 2.3, 12.3, -5], stock: [54, 11, -8.2, -1.1] },
   g3: { kind: 'long', ammo: 'mk14', mm: .28, sight: [104, 1, .6, -5], muzzle: [277, 16, 33.1, -2.4], fore: [190, 25, 16.8, -.7], side: [196, 15.5, 17.7, -2.5], top: [170, 3, 12.9, -4.8] },
+  hk416: { kind: 'long', ammo: 'rifle', mm: .32, sight: [98, 4, -.2, -4.5], muzzle: [267, 16, 27.9, -2.4], fore: [180, 25.5, 13.4, -.7], side: [186, 14, 14.4, -2.8], top: [175, 4, 12.6, -4.5], grip: [84, 31, -2.5, .2], stock: [66, 8.5, -5.5, -3.1] },
   mk17: { kind: 'long', ammo: 'mk14', mm: .3, sight: [103, 1, .6, -4.9], muzzle: [283, 16, 32.1, -2.4], fore: [176, 23.5, 13.4, -.9], side: [185, 11.5, 15, -3.1], top: [168, 1, 12, -4.9], grip: [83.5, 29, -3.5, .6] },
   ump: { kind: 'long', ammo: 'm45', mm: .33, sight: [108, -1.6, .6, -5.2], muzzle: [207, 16, 17.8, -2.4], fore: [170, 25, 11.6, -.6], side: [170, 17.5, 11.6, -2.1], top: [132, -1.6, 4.9, -5.2] },
   apc9: { kind: 'long', ammo: 'pistol', mm: .411, sight: [108, 2, .7, -5.1], muzzle: [225, 21.5, 14.7, -2.8], fore: [187, 29.5, 11.2, -1.5], side: [187, 22, 10.5, -2.9], top: [182, 2, 8, -4.9] },
@@ -559,7 +565,7 @@ function mountPart(type, slot, q, big, small, mine) { // 총 하나에 부착물
   const put = (c, x, y, fn) => { c.save(); c.translate(x, y); fn(c, M, type); c.restore(); }, z = slot === 'laser' ? 1 : sizeOf(M, k), B = MODBIG[type] = MODBIG[type] || {}, X = SMALLX[type] = SMALLX[type] || {};
   if (mine && B[k]) return true; B[k] = c => { if (slot === 'sight' && M.under) M.under(c); put(c, at[0], at[1], z !== 1 ? (...a) => grown(c, z, () => big(...a)) : big); }; if (big.box) B[k].box = big.box.map((v, i) => v * z + at[i % 2]); /* 개조 화면의 칸에 보일 넓이 */ X[k] = c => { if (slot === 'sight' && M.under && M.under.length > 1) M.under(c, true); put(c, at[2], at[3], small); }; return true;
 }
-let lent = false; /* 다른 총의 부착물 그림을 빌려 그리는 중 */ let smallIn = 0; const SMALLX = {}, OWNCAN = ['k1', 'k2', 'g3', 'mk17', 'ump']; /* 소음기의 작은 그림을 SMALLMOD에 따로 그린 총 */ // 손에 든 그림: 자리.이름마다 덧그리는 것
+let lent = false; /* 다른 총의 부착물 그림을 빌려 그리는 중 */ let smallIn = 0; const SMALLX = {}, OWNCAN = ['k1', 'k2', 'g3', 'mk17', 'ump', 'hk416']; /* 소음기의 작은 그림을 SMALLMOD에 따로 그린 총 */ // 손에 든 그림: 자리.이름마다 덧그리는 것
 function wrapSmall(type) { // 총마다의 손에 든 파츠 그림 뒤에 공통 부착물을 이어 그린다
   const old = SMALLMOD[type]; if (old && old.wrapped) return; SMALLMOD[type] = Object.assign((c, m, x) => { const far = isCan(m.muzzle) && m.muzzle !== 'can'; smallIn++; if (old) old(c, far ? { ...m, muzzle: '' } : m, x); if (--smallIn) return; /* 다른 총의 그림을 빌려 그리는 중이면 그 총의 자리에는 그리지 않는다 */ const X = SMALLX[type] || {}; for (const s of MSLOT) if (m[s] && X[s + '.' + m[s]] && !(s === 'muzzle' && m[s] === 'can' && OWNCAN.includes(type))) X[s + '.' + m[s]](c, m); }, { wrapped: true });
 }
@@ -593,6 +599,6 @@ for (const t in MODS) { const S = MODS[t], id = TOPG[t], M = MOUNT[t]; S.mount =
 }
 for (const t in MODS) { const S = MODS[t]; S.guard = S.guard || []; S.base.guard = S.base.guard || '기본 핸드가드'; if (!S.guard.length) S.none.guard = S.none.guard || '이 총의 핸드가드는 바꾸지 않는다'; } // 핸드가드를 바꾸는 총은 아직 M4A1뿐이다
 const EBRTINT = 'rgba(8,9,13,.24)'; // Mk.14은 사진처럼 다른 소총보다 검다
-const BIGCACHE = {}, bigDraw = (c, k, fn) => { const x0 = k.endsWith('stockprs') || /^(shotstock|m45grip|mk14stock|apc9stockskel|m7stock|m17|k2stock|k1stock|mk17stock|g3stock|umpstock)/.test(k) ? 40 : 10; /* x0: 원점 왼쪽의 여백. PRS GEN3는 길어 더 넓게 잡는다 */ if (!BIGCACHE[k]) { const q = mk(342 + x0, 162, true); q.translate(x0, 48); /* 48: 원점 위의 여백. 높은 조준경이 잘리지 않게 한다 */ fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } if (!c) return { img: BIGCACHE[k], x0 }; blit(c, BIGCACHE[k], -x0, -48); };
+const BIGCACHE = {}, bigDraw = (c, k, fn) => { const x0 = k.endsWith('stockprs') || /^(shotstock|m45grip|mk14stock|apc9stockskel|m7stock|m17|k2stock|k1stock|mk17stock|hk416stock|g3stock|umpstock)/.test(k) ? 40 : 10; /* x0: 원점 왼쪽의 여백. PRS GEN3는 길어 더 넓게 잡는다 */ if (!BIGCACHE[k]) { const q = mk(342 + x0, 162, true); q.translate(x0, 48); /* 48: 원점 위의 여백. 높은 조준경이 잘리지 않게 한다 */ fn(q); BIGCACHE[k] = finish(q, 6, 15).canvas; if (k.startsWith('m1014')) BIGCACHE[k] = shade(BIGCACHE[k], M14TINT); if (/^mk14(stock|grip|sight)$/.test(k)) BIGCACHE[k] = shade(BIGCACHE[k], EBRTINT); } if (!c) return { img: BIGCACHE[k], x0 }; blit(c, BIGCACHE[k], -x0, -48); };
 const bigMod = (c, g, slot) => { if (slot === 'sight' && g.mods.mount && !opticOn(g.mods)) bigDraw(c, g.type + 'mount', q => MOUNT[g.type].under(q)); /* 조준경 없이 단 마운트 */ const id = g.mods[slot], fn0 = MODBIG[g.type][slot + (id ? '.' + id : '')]; if (!fn0) return; const d = slideOf(g.type, g.mods, slot), M = MOUNT[g.type]; rasUp = g.type === 'rifle' && slot === 'laser' && !g.mods.guard; elLev = POWERS[id] ? leverOf(g) : 0; const al = isAk(g.type) && onAlpha(g.mods), gr = mitsOf(g.type, g.mods), pt = (id === 'pt1' || id === 'pt3') && ptUp(g.mods), lz = slot === 'laser' && lzGun(g.type), fn = al || gr || pt || lz ? q => fn0(q, g) : fn0, k = g.type + slot + id + (al ? 'alpha' : gr ? gr.id : '') + (pt ? 'up' : '') + (rasUp ? 'ras' : '') + (lz && flipOf(g.mods) ? 'flip' : '') + (elLev ? elLev.toFixed(2) : ''); if (!d && !(slot === 'stock' && (stockOf(g.type, g.mods) || {}).parts)) bigDraw(c, k, fn); else if (slot === 'stock') { const q = bigDraw(null, k, fn); cutStock(c, q.img, -q.x0, -48, d, stockOf(g.type, g.mods)); } else { /* 자리를 옮긴 부착물: 밑의 레일은 제자리에 먼저 그린다 */ if (slot === 'sight' && M.under && !gr) bigDraw(c, g.type + 'under', q => M.under(q)); if (slot === 'laser' && g.type === 'm249' && lzOn('m249', g.mods, 'top')) bigDraw(c, 'm249rest', q => M.rest(q, true)); c.save(); c.translate(d, 0); bare = true; bigDraw(c, k + 'bare', fn); bare = false; c.restore(); } elLev = 0; };
 const foreDrop = g => g.mods.fore === 'vert' || g.mods.fore === 'rvg' ? 11 : g.mods.fore === 'bvg' ? 9 : g.mods.fore === 'ang' ? 5 : g.mods.fore === 'kag' ? 4 : 0; // 전방 손잡이를 쥐면 왼손이 이만큼 내려간다

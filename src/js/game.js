@@ -538,7 +538,7 @@ function drawWorld() {
   if (!Sim.on && lampOn() && game.mode !== 'dead' && !ride) lampHaze(c);
   if (!Sim.on && g.fx.beam && (p.focus > .5 || hipping()) && game.mode === 'play' && !p.sprint && p.one < .5 && p.shove <= 0 && !(G.swap > 0)) { // 레이저: 총구에서 처음 닿는 곳까지
     const a = p.aim - p.rec * p.face, ca = Math.cos(a), sa = Math.sin(a), oy = hipping() ? hipY() : p.y - 23 + p.crouch * 6; let i = 24; for (; i < 620; i += 3) { const x = p.x + ca * i, y = oy + sa * i; if (solid(x, y) || y > G.H || G.z.some(z => zone(z, x, y)) || G.folk.some(z => zone(z, x, y))) break; }
-    c.globalAlpha = .6; L(c, '#ff4038', p.x + ca * 24, oy + sa * 24, p.x + ca * i, oy + sa * i, .5); c.globalAlpha = .35; R(c, '#ff4038', p.x + ca * i - 1.5, oy + sa * i - 1.5, 3.5, 3.5); c.globalAlpha = 1; R(c, '#ffc9c4', p.x + ca * i - .5, oy + sa * i - .5, 1, 1);
+    const [hot, pale] = lzTint(g.mods.laser); c.globalAlpha = .6; L(c, hot, p.x + ca * 24, oy + sa * 24, p.x + ca * i, oy + sa * i, .5); c.globalAlpha = .35; R(c, hot, p.x + ca * i - 1.5, oy + sa * i - 1.5, 3.5, 3.5); c.globalAlpha = 1; R(c, pale, p.x + ca * i - .5, oy + sa * i - .5, 1, 1);
   }
   if (!Sim.on) Nade.arc(c); for (const f of G.flashes) if (!f.boom) { c.save(); c.translate(Math.round(f.x), Math.round(f.y)); c.rotate(f.a); const s = f.big; P(c, '#ffb03a', [[0, -4 * s], [16 * s, -1], [16 * s, 1], [0, 4 * s]]); P(c, '#fff6cf', [[0, -2 * s], [10 * s, 0], [0, 2 * s]]); if (f.mg) { const k = f.mg * s; for (const v of [-1, 1]) { P(c, '#ff9a2e', [[-2, 0], [2, 0], [5 * k, v * 6 * k]]); P(c, '#fff0b8', [[-1, 0], [1, 0], [3 * k, v * 3.5 * k]]); } P(c, '#ffd36b', [[4, -1.5], [22 * k, 0], [4, 1.5]]); } c.restore(); }
   for (const z of G.z) if (z.awake && !resting(z) && !(z.fall > 0) && vis(z.x)) if (z.eye && z.vis > .3) { const t = stairTilt(z), x = z.x + z.face * z.eye[0], y = z.y + z.eye[1], e = t ? tilted(z, t, x, y) : { x, y }; R(c, `rgba(255,226,120,${.85 * z.vis})`, e.x - .5, e.y, 1, .5); }
@@ -585,7 +585,7 @@ function hudGun(c) {
   if (hasZoom(g) && !g.checking) T(c, `Alt+휠 ${powerOf(g)}배`, 419, PY + 52, '#bfe6ff', 9, 'right');
   T(c, `Space ${g.stance.name}`, 231, PY + 16, g.alt ? '#ffcf6b' : '#cfd6e2', 9);
   if (g.seal > 0 && !g.checking && !(g.fam === 'pistol' && (g.peek || v.hand))) T(c, `E 완전 폐쇄 ${g.seal}발`, 419, PY + 62, '#8fe0a0', 9, 'right'); // 폐쇄를 확인한 효과가 남은 발수
-  if (hasLaser(g) && !g.checking) T(c, `L ${{ light: '조명', beam: '레이저', both: '조명+레이저' }[g.mods.laser]} ${RAIL.on ? '켬' : '끔'}`, 231, PY + 62, RAIL.on ? '#bfe6ff' : '#6b7385', 9);
+  if (hasLaser(g) && !g.checking) T(c, `L ${lzWord(g.mods.laser)} ${RAIL.on ? '켬' : '끔'}`, 231, PY + 62, RAIL.on ? '#bfe6ff' : '#6b7385', 9);
   c.font = '10px G9'; { const s = `Caps ${READY[game.ready].name}`, auto = g.d.modes.length > 1, ax = auto ? 241 + Math.ceil(c.measureText(`Space ${g.stance.name}`).width) : 420, low = g.d.rev || g.type === 'mp9' || g.type === 'apc9' || g.mods.sight && g.d.slot !== 'side' || auto && ax + c.measureText(s).width > 374; // 조준경을 단 장총, 자세 이름이 길어 발사 방식 글자와 겹치는 총은 둘째 줄에 적는다
     T(c, s, low ? 231 : ax, PY + (low ? 28 : 16), p.focus > .5 ? '#6b7385' : game.ready ? '#ffb26b' : '#8fc7ff', 9, low || auto ? 'left' : 'right'); }
 }

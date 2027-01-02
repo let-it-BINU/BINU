@@ -5,7 +5,7 @@ const lampOn = () => !!cur().fx.lamp, hasLaser = g => !!g.mods.laser;
 
 function lampUp(g, st) { if (!st.arena && g.mods.laser === undefined && !g.d.fixed) { g.mods.laser = 'light'; g.own.push('laser.light'); g.fit(); } return g; } // 스테이지에서는 총에 라이트가 달려 있다. 빈 글자('')면 일부러 뗀 것이라 그대로 둔다. 격리거점 방어에서는 상점에서 산다
 function toggleLamp() { // L: 총에 달린 조명과 레이저를 함께 켜고 끈다. 끈 동안에는 효과도 없다
-  const g = cur(); if (!hasLaser(g)) return say(g.d.fixed ? 'M10에는 조명을 달 수 없다' : '총에 조명이나 레이저가 없다'); RAIL.on = !RAIL.on; store.set('lamp', RAIL.on); for (const q of owned()) q.fit(); G.lamped = true; Snd.slot(); const s = { light: '조명', beam: '레이저', both: '조명과 레이저' }[g.mods.laser]; say(`${s} ${RAIL.on ? '켬' : '끔'}`);
+  const g = cur(); if (!hasLaser(g)) return say(g.d.fixed ? 'M10에는 조명을 달 수 없다' : '총에 조명이나 레이저가 없다'); RAIL.on = !RAIL.on; store.set('lamp', RAIL.on); for (const q of owned()) q.fit(); G.lamped = true; Snd.slot(); const s = lzWord(g.mods.laser).replace('+', '과 '); say(`${s} ${RAIL.on ? '켬' : '끔'}`);
 }
 
 // ---------- 보이는 범위 ----------

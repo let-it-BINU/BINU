@@ -4,12 +4,12 @@ const CAMPX = 9.5 * TS, NESTX = 14 * TS, GROUND = 13 * TS;
 const ALLYHP = 100, CAMPHP = 700;
 // 동료의 기관총. 좌표는 총 그림의 원점(손잡이) 기준이고 화면에는 size배로 줄여 그린다(실제 길이 1.26m와 1.65m를 소총과 같은 비율로). can: 총에 건 탄통의 자리, piv: 삼각대의 회전축, pin: 총이 걸리는 자리, tip: 총구, tl: 왼손의 장전 동작이 차지하는 비율, steps: [장전 중 때, 소리 번호](audio.js의 mgLoad)
 const MGS = {
-  m240: { name: 'M240B', cal: '7.62mm', belt: 100, first: 200, dmg: 70, pen: [4, .85], keep: .72, rpm: 650, burst: [7, 6], range: 480, spread: .024, reload: 5.2, heat: .013, flash: 1, shake: 1.2, piv: [20.5, -21], pin: [9, 1], tip: [38, -2.5], tl: 1, cases: [6, 2], links: [11, -3], size: .67, can: [14.6, -15.6], glow: [[18, 16, .3], [21, 10, .35], [23, 6, .35]], hot: [-3.5, 1.5], case: 'rifle',
+  m240: { name: 'M240B', cal: '7.62mm', belt: 100, first: 200, dmg: CALDMG['7.62'], pen: [4, .85], keep: .72, rpm: 650, burst: [7, 6], range: 480, spread: .024, reload: 5.2, heat: .013, flash: 1, shake: 1.2, piv: [20.5, -21], pin: [9, 1], tip: [38, -2.5], tl: 1, cases: [6, 2], links: [11, -3], size: .67, can: [14.6, -15.6], glow: [[18, 16, .3], [21, 10, .35], [23, 6, .35]], hot: [-3.5, 1.5], case: 'rifle',
     steps: [[.055, 0], [.165, 1], [.25, 2], [.33, 3], [.45, 4], [.57, 5], [.7, 6], [.78, 7]] },
-  m2: { name: 'M2HB', cal: '12.7mm', belt: 100, first: 100, dmg: 140, pen: [6, .92], keep: .84, rpm: 500, burst: [5, 5], range: 960, spread: .012, reload: 6.6, heat: .011, flash: 1.5, shake: 2.2, piv: [22, -20.5], pin: [17, 3], tip: [74, -.5], tl: .8, cases: [15, 4], links: [21, -1], size: .64, can: [15.2, -14.5], glow: [[34, 32, .22], [40, 20, .3], [45, 10, .32]], hot: [-1.5, 2.5], case: 'm2',
+  m2: { name: 'M2HB', cal: '12.7mm', belt: 100, first: 100, dmg: CALDMG['12.7'], pen: [6, .92], keep: .84, rpm: 500, burst: [5, 5], range: 960, spread: .012, reload: 6.6, heat: .011, flash: 1.5, shake: 2.2, piv: [22, -20.5], pin: [17, 3], tip: [74, -.5], tl: .8, cases: [15, 4], links: [21, -1], size: .64, can: [15.2, -14.5], glow: [[34, 32, .22], [40, 20, .3], [45, 10, .32]], hot: [-1.5, 2.5], case: 'm2',
     steps: [[.132, 1], [.2, 2], [.264, 3], [.36, 4], [.456, 5], [.56, 6], [.624, 7], [.83, 0], [.905, 0]] }
 };
-const ALLYGUN = { dmg: 34, pen: [2, .5], gap: .7, range: 340, spread: .045 }; // 기관총이 없을 때 쓰는 소총
+const ALLYGUN = { dmg: CALDMG['5.56'], head: headX('5.56'), pen: [2, .5], gap: .7, range: 340, spread: .045 }; // 기관총이 없을 때 쓰는 소총
 
 STAGES.push({
   id: 'defend', arena: true, name: '격리거점 방어', sub: '끝없이 몰려오는 좀비로부터 거점을 지켜라', theme: 'gate', look: Outer, ambient: [116, 108, 126],
@@ -161,7 +161,7 @@ function shootRay(x0, y0, a, W, mx, my) { // 동료가 쏜 한 발. 살을 뚫�
     x = x0 + ca * i; y = y0 + sa * i; if (y < -20 || y > VH || x > G.W) break; if (tile(x, y) === 1) { Snd.wall(x); for (let k = 0; k < 3; k++) part(x, y, rand(-60, 60), rand(-90, 10), .3, '#ffd98c', 1, 300); break; }
     const z = G.z.find(q => !seen.has(q) && zone(q, x, y)); if (!z) continue; seen.add(z); const zn = zone(z, x, y), pt = hitPart(z, zn, y), head = zn === 'head';
     wound(z, pt, y, 'rifle', 1); bleed(z, x, y, ca, 'rifle'); splash(x + ca * 12, y, 1, .5, Math.random() < .5 ? 'streak' : '');
-    damage(z, dmg * (head ? 3 : 1), ca, head, { [pt]: dmg }, 'rifle'); if (++n >= W.pen[0] || Math.random() > W.pen[1]) break; dmg *= W.keep || .72;
+    damage(z, dmg * (head ? W.head || 3 : 1), ca, head, { [pt]: dmg }, 'rifle'); if (++n >= W.pen[0] || Math.random() > W.pen[1]) break; dmg *= W.keep || .72;
   }
   G.tracers.push({ x0: mx, y0: my, x1: x, y1: y, t: .05 });
 }

@@ -75,7 +75,7 @@ return c.canvas;
   const halo = (c, x, y, r, col, a) => { c.globalAlpha = a; c.drawImage(glowOf(col), x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; };
   // ---------- 몰려오는 좀비와 도어 거너의 사격 ----------
   // 메인 화면만의 작은 세계(S.G)를 두고, 움직이고 그리는 동안 게임의 G와 바꿔 끼운다. 그래서 걷기, 상처, 떨어져 나가는 살점, 쓰러지는 몸, 핏자국이 모두 게임의 함수(zombie, damage, effects, drawLiving, drawCorpse) 그대로다
-  const GUNX = 24, GUNY = -39, BARREL = 25, MG = { dmg: 70, pen: [4, .85], keep: .72, rpm: 650, spread: .02 }, WASH = [1, .1]; // GUNX, GUNY: 로터 축과 바퀴에서 잰 총 받침의 자리, BARREL: 받침에서 총구까지, MG: 격리거점 방어의 M240B와 같은 값, WASH: 몇 초마다 얼마씩 핏자국과 시체를 지우는지. 켜 둔 채로 오래 두어도 쌓이지 않는다
+  const GUNX = 24, GUNY = -39, BARREL = 25, MG = { dmg: CALDMG['7.62'], pen: [4, .85], keep: .72, rpm: 650, spread: .02 }, WASH = [1, .1]; // GUNX, GUNY: 로터 축과 바퀴에서 잰 총 받침의 자리, BARREL: 받침에서 총구까지, MG: 격리거점 방어의 M240B와 같은 값, WASH: 몇 초마다 얼마씩 핏자국과 시체를 지우는지. 켜 둔 채로 오래 두어도 쌓이지 않는다
   let S = null; const any = (a, b) => a + Math.random() * (b - a), drift = t => [Math.sin(t * 1.1) * 1.8 + Math.sin(t * .47) * 1.4, Math.sin(t * 1.7) * 1.7]; // drift: 떠 있는 헬기의 흔들림
   function within(fn) { const g = G, v = Snd.gate; G = S.G; Snd.gate = 0; try { return fn(); } finally { G = g; Snd.gate = v; } } // 소리는 내지 않는다
   const comer = x => { const z = addZ('walker', x, GROUND); z.awake = true; z.ground = true; z.line = any(...HERD.line); };

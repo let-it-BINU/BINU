@@ -195,7 +195,7 @@ function fire(g) {
         seen.add(z); anyHit = true; if (z.lie && !hip && p.tgt === z && partOf() === 0) for (let j = i; j < i + 44; j += 2) if (lieZone(z, ox + ca * j, oy + sa * j) === 'head') { i = j; x = ox + ca * i; y = oy + sa * i; break; } // 누운 몸 너머로 머리를 겨눈 탄은 몸통에 걸리지 않는다
         const zn = zone(z, x, y), fall = d.pellets > 1 ? clamp(1.35 - i / FADE, .25, 1.2) : 1, s = sum.get(z) || { d: 0, head: 0, parts: {}, ca, x, y };
         let m = dmg * fall; const part1 = hitPart(z, zn, y), stop = !g.fx.ap && plated(z, part1); if (stop) { m *= PLATE[part1] * (part1 === 'head' ? 4 : 1); s.d += m; s.plate = 1; sum.set(z, s); clang(z, x, y, Math.sign(ca)); G.plated = (G.plated || 0) + 1; break; } // 방탄복과 방탄 헬멧은 AP탄만 뚫는다
-        if (zn === 'head') { m *= 4; s.head += m; } else if (part1 !== 'body') m *= part1[0] === 'l' ? (d.pellets > 1 ? .28 : .55) : .7;
+        if (zn === 'head') { m *= headX(g.d.ammo); s.head += m; } else if (part1 !== 'body') m *= part1[0] === 'l' ? (d.pellets > 1 ? .28 : .55) : armX(g.d.ammo);
         s.d += m; sum.set(z, s);
         s.parts[part1] = (s.parts[part1] || 0) + dmg * fall * (d.pellets > 1 && part1 !== 'body' && part1 !== 'head' ? 1.3 : 1); wound(z, part1, z.lie ? z.y - { h: 31, b: 19, a: 19, l: 8 }[part1[0]] : y, g.fam, Math.sign(ca), g.fx); if (g.fx.hp) burst(x, y, Math.sign(ca), 6, .6);
         bleed(z, x, y, ca, g.fam, g.fx);

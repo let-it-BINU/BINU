@@ -13,7 +13,7 @@ const MODS = {
   rifle: {
     base: { sight: '접이식 뒤 가늠자', barrel: '14.5인치 총열', guard: 'KAC 레일 총열덮개', muzzle: 'A2 소염기', fore: '없음', laser: '없음', grip: 'A2 손잡이', stock: 'M4 개머리판', mag: 'STANAG 30발', ammo: 'M855 보통탄' },
     sight: [{ id: 'dot', name: 'M68 도트 조준경', price: 160, fx: { fall: .65 } }, { id: 'acog', name: 'ACOG 4배율 조준경', price: 340, fx: { fall: .38, hip: 1.2 } }],
-    barrel: [{ id: 'b115', name: '11.5인치 총열', price: 120, fx: { fall: 1.1, spread: 1.04, dmg: .96, hip: .92, walk: 1.08 } }, { id: 'b103', name: '10.3인치 총열', price: 150, fx: { fall: 1.18, spread: 1.08, dmg: .92, hip: .85, walk: 1.15 } }], // 짧을수록 빨리 겨누고 탄은 느려진다. 그림은 art.js의 m4Barrel, 줄어드는 길이는 M4CUT
+    barrel: [{ id: 'b115', name: '11.5인치 총열', price: 120, fx: { fall: 1.1, spread: 1.04, hip: .92, walk: 1.08 } }, { id: 'b103', name: '10.3인치 총열', price: 150, fx: { fall: 1.18, spread: 1.08, hip: .85, walk: 1.15 } }], // 짧을수록 빨리 겨누고 탄은 느려진다. 그림은 art.js의 m4Barrel, 줄어드는 길이는 M4CUT
     guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, rail: 'lok', fx: {} }, { id: 'ris2', name: 'DD RIS II', price: 260, rail: 'pic', fx: {} }], // 핸드가드는 레일이나 M-LOK을 줄 뿐 성능을 바꾸지 않는다(주인). 다른 것은 무게뿐이다(weight.js). 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
     muzzle: [{ id: 'can', name: 'KAC QDC 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
     fore: [{ id: 'ang', name: 'Magpul AFG2', price: 130, fx: { up: .88, burst: .82 } }, { id: 'vert', name: 'KAC 수직 손잡이', price: 170, fx: { up: .78 } }],
@@ -58,7 +58,7 @@ MODS.mcx = { ...MODS.rifle, barrel: [], guard: [], // 레일과 탄창 규격이
   muzzle: [{ id: 'can', name: 'SIG SRD556 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
   fore: [{ ...MODS.rifle.fore[0], name: 'Magpul AFG M-LOK' }, MODS.rifle.fore[1]], // 핸드가드가 M-LOK이라 레일용 AFG2가 아니라 M-LOK용을 단다. 성능은 같다
   // .300 블랙아웃(7.62x35mm): 탄창과 노리쇠는 5.56mm와 같고 총열만 바꾼다. 가까이에서는 5.56mm보다 세지만 무거운 탄이라 멀수록 빨리 처진다(총구 에너지는 125그레인 약 1.1배, 아음속 220그레인 약 0.45배)
-  ammo: [...MODS.rifle.ammo, { id: 'blk', name: '.300 블랙아웃', price: 280, fx: { dmg: 1.2, fall: 1.3, burst: .94 } }, { id: 'sub', name: '.300 블랙아웃 아음속탄', price: 340, fx: { dmg: .9, fall: 1.6, burst: .8, sub: 1, pen: [2, .6] } }],
+  ammo: [...MODS.rifle.ammo, { id: 'blk', name: '.300 블랙아웃', price: 280, fx: { dmg: 1.53, fall: 1.3, burst: .94 } }, { id: 'sub', name: '.300 블랙아웃 아음속탄', price: 340, fx: { dmg: 1.15, fall: 1.6, burst: .8, sub: 1, pen: [2, .6] } }],
   stock: [{ id: 'sl', name: 'SL 개머리판', price: 150, fx: { up: .86 } }, MODS.rifle.stock[1]]
 };
 MODS.m10 = { base: { sight: '경사 가늠쇠', muzzle: '기본 총구', fore: '없음', laser: '없음', grip: '호두나무 손잡이', stock: '없음', mag: '6발 실린더', ammo: '.38 보통탄' }, none: {} }; for (const s of MSLOT) { MODS.m10[s] = []; MODS.m10.none[s] = 'M10은 개조할 수 없다'; } // 사용자가 정했다. 조명도 탄종도 없다(GUNS의 fixed)

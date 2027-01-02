@@ -590,7 +590,7 @@ function hudGun(c) {
 }
 function hudHand(c) { // 오른쪽: 왼손
   const g = cur(), v = g.inv;
-  R(c, '#1b1e27', 430, PY + 5, 68, 60); T(c, g.d.belt && g.peek ? '탄통' : '왼손', 434, PY + 17, '#8790a3'); const hm = g.peek || v.hand; if (hm) { c.save(); c.beginPath(); c.rect(430, PY + 19, 68, 46); c.clip(); if (g.mods.mag === 'pmag') { c.translate(456, PY + 34.5); c.scale(.58, .58); } else { c.translate(458, PY + (g.fam === 'pistol' ? 26 : 23)); c.scale(.62, .62); } /* PMAG는 총 속에 드는 목까지 그려 길다 */ drawMag(c, g.type, hm.n, g.d.cap, true, g.mods.mag, g.mods.ammo); c.restore(); } else if (g.mot === 'hand') T(c, g.isTube && !g.semi ? '펌프질' : '당기는 중', 434, PY + 42, '#cfd6e2'); else if (g.act) T(c, g.act.label, 433, PY + 42, '#cfd6e2', 9); else T(c, '비어 있음', 434, PY + 42, '#4d5464');
+  R(c, '#1b1e27', 430, PY + 5, 68, 60); T(c, g.d.belt && g.peek ? '탄통' : '왼손', 434, PY + 17, '#8790a3'); const hm = g.peek || v.hand; if (hm) { c.save(); c.beginPath(); c.rect(430, PY + 19, 68, 46); c.clip(); if (g.mods.mag === 'pmag') { c.translate(456, PY + 34.5); c.scale(.58, .58); } else { c.translate(458, PY + (g.fam === 'pistol' ? 26 : 23)); c.scale(.62, .62); } /* PMAG는 총 속에 드는 목까지 그려 길다 */ if (KIT[g.type] && KIT[g.type].neck && (!g.mods.mag || g.mods.mag === 'spring')) c.translate(0, KIT[g.type].neck); drawMag(c, g.type, hm.n, g.d.cap, true, g.mods.mag, g.mods.ammo); c.restore(); } else if (g.mot === 'hand') T(c, g.isTube && !g.semi ? '펌프질' : '당기는 중', 434, PY + 42, '#cfd6e2'); else if (g.act) T(c, g.act.label, 433, PY + 42, '#cfd6e2', 9); else T(c, '비어 있음', 434, PY + 42, '#4d5464');
   if (g.act) { R(c, '#0b0d12', 433, PY + 59, 62, 4); R(c, '#ffcf6b', 433, PY + 59, 62 * g.act.t / g.act.dur, 4); }
 }
 function hudPouch(c) { // 주머니

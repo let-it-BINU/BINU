@@ -85,7 +85,7 @@ MODS.ump = { // 조준경, 전방 손잡이, 조명은 fitGun이 넣는다. 탄�
   base: { sight: '고정 가늠자', muzzle: '걸쇠 달린 총구', fore: '없음', laser: '없음', grip: '일체형 손잡이', stock: '접이식 개머리판', mag: '폴리머 25발', ammo: '.45 보통탄' }, none: { grip: '손잡이가 아랫총몸과 한 몸이다', stock: '접이식 개머리판은 바꾸지 않는다' },
   muzzle: [{ id: 'can', name: 'B&T UMP45 소음기', price: 250, fx: { quiet: 1, jam: 1.2 } }], mag: [{ id: 'short', name: '폴리머 10발 탄창', price: 50, fx: { cap: 10, maxMags: 9, jam: .7, seat: .8 } }, { id: 'spring', name: '강화 스프링 탄창', price: 110, fx: { jam: .42 } }]
 };
-MODS.k2 = { // 레일이 없는 총이라 조준경은 총몸 위에 얹는 레일에, 전방 손잡이와 조명은 K2C1의 핸드가드로 바꾸고 단다. 개머리판의 경첩 자리에 스톡튜브를 달 수 있다(k2.js)
+MODS.k2 = { // 레일이 없는 총이라 조준경은 총몸 위에 얹는 레일에, 전방 손잡이와 조명은 K2C1의 핸드가드로 바꾸고 단다. 개머리판은 K2C1의 것만 달 수 있다(주인, k2.js)
   base: { sight: '회전식 가늠자', guard: '폴리머 총열덮개', muzzle: 'K2 소염기', fore: '없음', laser: '없음', grip: 'K2 손잡이', stock: '접이식 개머리판', mag: 'STANAG 30발', ammo: 'K100 보통탄' }, none: { grip: '손잡이가 전용 규격이라 AR 손잡이가 맞지 않는다' },
   guard: [{ id: 'c1', name: 'K2C1 레일 핸드가드', price: 140, fx: { spread: .95, burst: .95 } }], muzzle: [{ id: 'can', name: 'KAC NT4 소음기', price: 230, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'c1', name: 'K2C1 신축식 개머리판', price: 110, fx: { up: .92, walk: 1.03 } }], mag: MODS.rifle.mag
 };
@@ -155,7 +155,7 @@ const EXPS = { id: 'exps', name: 'EOTech EXPS3', price: 190, fx: { fall: .62 } }
 const AR15 = ['rifle', 'mcx', 'm7', 'ks12']; // PRS GEN3를 달 수 있는 총: AR-15 계열과, AR의 스톡튜브를 쓰는 KS-12
 const CLASH = { rifle: [[['barrel', 'b103'], ['guard', 'ris2']]] }; // 함께 달 수 없는 부착물의 짝. DD RIS II는 14.5인치용과 11.5인치용뿐이라 10.3인치 총열에는 맞지 않는다
 const clashOf = (type, m, slot, id) => { for (const q of CLASH[type] || []) for (const [a, b] of [q, [q[1], q[0]]]) if (a[0] === slot && a[1] === id && m[b[0]] === b[1]) return b; return null; }; // 이 부착물과 부딪치는, 이미 단 부착물 [자리, 이름]
-const newPart = (type, m) => m && m.guard && clashOf(type, m, 'guard', m.guard) ? newPart(type, { ...m, guard: '' }) /* 함께 달아 둔 예전 저장은 기본 총열덮개로 돌린다 */ : m && m.stock === 'prs' && !AR15.includes(type) ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
+const newPart = (type, m) => m && m.guard && clashOf(type, m, 'guard', m.guard) ? newPart(type, { ...m, guard: '' }) /* 함께 달아 둔 예전 저장은 기본 총열덮개로 돌린다 */ : m && (m.stock === 'prs' && !AR15.includes(type) || type === 'k2' && m.stock && m.stock !== 'c1') ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
 const modOf = (type, slot, id) => MODS[type][slot].find(q => q.id === id), modKey = m => MSLOT.map(s => m && m[s] || '').join() + (m && m.at ? '@' + ['sight', 'fore', 'laser', 'flip'].map(s => (s === 'flip' ? m.laser : m[s]) && m.at[s] || 0) + (m.at.stock ? '/' + m.at.stock : '') : ''); // at: 옮긴 자리(slide.js)
 const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1, long: 0, sub: 0 }; // sub: 아음속탄. 소음기와 함께 쓰면 같은 방에만 들린다
 const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })(), mode: (() => { try { return JSON.parse(localStorage.getItem('chamber.lampmode')) || 'both'; } catch { return 'both'; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다. mode: 둘을 함께 단 총에서 켤 것 both, laser, lamp (L 길게)
@@ -535,7 +535,7 @@ const MOUNT = { // [큰 그림의 x, y, 손에 든 그림의 x, y]. sight: 조�
     under(c) { P(c, M4C, [[78, 3], [140, 3], [140, 5], [137, 6.5], [82, 6.5], [78, 5]]); for (let i = 0; i < 19; i++) { R(c, '#17181c', 80 + i * 3.2, 3, 1.5, 1.5); R(c, '#9a9fa8', 81.5 + i * 3.2, 3, 1.7, .5); } P(c, PARK, [[92, 6], [104, 6], [104, 13], [101, 15], [95, 15], [92, 13]]); pin(c, 98, 11, 1.3); } }, // 먼지 덮개 위에 얹고 총몸 옆에 나사로 무는 레일
   g28: { kind: 'long', mm: .29, sight: [98, 8.5, .6, -4.5], muzzle: [250, 20.7, 28.5, -2.4], fore: [172, 28.5, 13.6, -.7], side: [186, 20, 14.5, -2.6], top: [165, 8.5, 12, -4.6], stock: [53.5, 13, 0, 0] },
   m7: { kind: 'long', mm: .328, sight: [98, 8.5, -.6, -4.5], muzzle: [262.5, 24, 29.1, -1.8], fore: [180, 31.3, 14, -.5], side: [196, 21, 17, -2.3], top: [176, 8.5, 13.5, -4.5], grip: [84, 36, 0, 0], stock: [38, 12.5, 0, 0] },
-  k2: { kind: 'long', ammo: 'rifle', mm: .3, sight: [103, 3.5, .6, -4.8], muzzle: [291, 16, 33.5, -2.4], fore: [180, 25, 14.1, -.7], side: [184, 13, 14.8, -2.9], top: [172, 3.5, 12.7, -4.8], stock: [57, 15, -7.4, -.2] },
+  k2: { kind: 'long', ammo: 'rifle', mm: .3, sight: [103, 3.5, .6, -4.8], muzzle: [291, 16, 33.5, -2.4], fore: [180, 25, 14.1, -.7], side: [184, 13, 14.8, -2.9], top: [172, 3.5, 12.7, -4.8] },
   k1: { kind: 'long', ammo: 'rifle', mm: .328, sight: [103, 2.3, .6, -5], muzzle: [261.5, 16, 28.5, -2.4], fore: [174, 26, 13.1, -.6], side: [180, 12.7, 14.5, -3], top: [168, 2.3, 12.3, -5], stock: [54, 14.5, -8.2, -.2] },
   g3: { kind: 'long', ammo: 'mk14', mm: .28, sight: [104, 1, .6, -5], muzzle: [277, 16, 33.1, -2.4], fore: [190, 25, 16.8, -.7], side: [196, 15.5, 17.7, -2.5], top: [170, 3, 12.9, -4.8] },
   mk17: { kind: 'long', ammo: 'mk14', mm: .3, sight: [103, 1, .6, -4.9], muzzle: [283, 16, 32.1, -2.4], fore: [176, 23.5, 13.4, -.9], side: [185, 11.5, 15, -3.1], top: [168, 1, 12, -4.9], grip: [83.5, 29, -3.5, .6] },

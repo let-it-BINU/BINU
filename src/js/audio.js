@@ -130,8 +130,8 @@ const Snd = (() => {
     if ((oneAt -= el) < 0) { oneAt = rr(...P.every); let r = Math.random() * P.one.reduce((s, q) => s + q[2], 0); const q = P.one.find(k => (r -= k[2]) < 0) || P.one[0]; if (w.calm !== undefined && (w.calm > .5 || q[0] === 'z.moan')) return; /* 시뮬레이션의 평화로운 때: 비명도 총소리도 없다 */ const o = play(q[0], { g: q[1], x: ear + (Math.random() < .5 ? -1 : 1) * rr(60, 340), far: 900, rev: .7, to: 'amb', lp: q[0] === 'z.moan' ? 800 : 0 }); if (!o) oneAt = 1; }
     const p = w.p; if (p.hp < 40) { if ((heartAt -= el) < 0) { heartAt = .55 + p.hp / 75; play('heart', { g: .9 - p.hp / 70, to: 'inside', rev: 0, vary: .01 }); } } const q = huffAt(p, el); if (q) play(q[0], { g: q[1], to: 'inside', rev: .03, vary: .05 }); // 지치면 숨을 고르고, 많이 다치면 심장 소리가 들린다
   };
-  let puff = 0; function huffAt(p, el) { // 숨 고르기: 하체 스태미나가 절반 이하이면 들숨과 날숨을 번갈아 쉰다. 적을수록 크고 가쁘다(가장 지쳤을 때 한 번 오가는 데 1.1초, 영상과 같다). 상체가 지쳤을 때도 작게 쉰다. 돌려주는 값: [소리, 크기]
-    const k = Math.max(p.st <= 50 ? .25 + .75 * (1 - Math.max(0, p.st - 5) / 45) : 0, p.tired || p.up < 25 ? .35 : 0); if (!k) { puff = 0; breathAt = 0; return null; } if ((breathAt -= el) > 0) return null;
+  let puff = 0; function huffAt(p, el) { // 숨 고르기: 하체 스태미나가 절반 이하이면 들숨과 날숨을 번갈아 쉰다. 적을수록 크고 가쁘다(가장 지쳤을 때 한 번 오가는 데 1.1초, 영상과 같다). 상체 스태미나로는 소리가 나지 않는다(주인). 돌려주는 값: [소리, 크기]
+    const k = p.st <= 50 ? .25 + .75 * (1 - Math.max(0, p.st - 5) / 45) : 0; if (!k) { puff = 0; breathAt = 0; return null; } if ((breathAt -= el) > 0) return null;
     const out = puff === 1, T = 1.65 - .55 * k; puff = out ? 2 : 1; breathAt = T * (out ? .53 : .47) * rr(.95, 1.05); return [out ? 'huff.out' : 'huff.in', (out ? .16 + .36 * k : .09 + .15 * k) * rr(.88, 1.1)];
   }
   S.start = start; S.mute = () => { muted = !muted; if (bus) bus.out.gain.setTargetAtTime(muted ? 0 : VOL * VOLS.all ** 1.5, ac.currentTime, .02); return muted; }; S.muted = () => muted;

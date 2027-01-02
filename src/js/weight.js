@@ -38,7 +38,7 @@ const PARTG = {
   mk14: { muzzle: { can: 550 }, mag: { ext: 1320 } }, // SIG SLX762 19.4온스를 빌림, 채운 D-50 4.5파운드
   g28: { guard: { mlok: -180 }, stock: { slim: -120 }, muzzle: { can: 550 }, mag: { short: -270 } }, // ~핸드가드, ~개머리판
   mp5: { muzzle: { can: 370 }, stock: { pad: 80, fix: -60 }, grip: { ergo: 25 }, mag: { ext: 700 } }, // B&T 기관단총용 370g. 나머지는 ~
-  k2: { guard: { c1: 180 }, muzzle: { can: 480 }, stock: { c1: 60 }, mag: { ext: 790 } }, k1: { guard: { ris: 190 }, muzzle: { can: 480 }, mag: { ext: 790 } }, // K2C1은 3.6kg. ~나머지
+  k2: { guard: { c1: 180, grunt: 160 }, muzzle: { can: 480 }, stock: { c1: 60 }, mag: { ext: 790 } }, k1: { guard: { ris: 190 }, muzzle: { can: 480 }, mag: { ext: 790 } }, // K2C1은 3.6kg. Grunt 358g에서 폴리머 덮개 ~200g을 뺌. ~나머지
   g3: { guard: { ras: 250 }, muzzle: { can: 550 }, stock: { a4: 320 }, mag: { ext: 1320 } }, // G3A4는 4.7kg. 드럼은 Mk.14의 것을 빌림
   mk17: { muzzle: { can: 550 }, stock: { ssr: 560 }, mag: { ext: 150 } }, // ~
   ump: { muzzle: { can: 480 }, mag: { short: -330 } }, // ~

@@ -2,14 +2,15 @@
 // 저장: 단 부착물(mods)의 at.stock. 그림이 놓인 기본 자리에서 뒤(-)로 늘리거나 앞(+)으로 줄인 칸 수. 없으면 기본 자리다
 // 표: lo, hi 움직이는 범위(칸), mm 한 칸의 길이. 적지 않으면 AR 완충관의 16.5mm(M4A1의 전체 길이 756mm와 838mm의 차이를 여섯 눈금으로 나눈 값)
 //   seam: 이 x보다 앞은 움직이지 않는다(관과 경첩). y0: seam은 이 높이보다 아래에서만 친다(위의 뺨받이는 함께 움직인다). under: 움직이는 쪽이 앞쪽 통 속으로 들어간다
+//   front: 이음매(seam) 없이 통째로 움직이는 개머리판의 앞 끝 x
 //   art: 총에 고정된 튜브를 통째로 그리는 함수. 개머리판이 물러난 만큼만 드러난다(개머리판 그림에는 튜브를 넣지 않는다). hand: 손에 든 그림에서 그 튜브의 [윗변 y, 높이, 색]
 //   tube: [앞 끝 x, 윗변 y, 높이, 색] 늘렸을 때 드러나는 관. slope: 관이 기운 만큼 오르내린다. small: 손에 든 그림에서 자르는 곳(큰 그림의 x)
 const PT1ROD = { lo: -3, hi: 0, tube: [7, 17, 9, ['#2d3037', '#747a86', '#3b3e46', '#17181c', '#4a4e57', '#25272d']] };
 const TUBEC = ['#747a86', '#a1a7b2', '#565b65', '#3b3e46', '#25272d'], TAR = { lo: -5, hi: 0 }, tubeS = (l, q) => Object.fromEntries(l.split(' ').map(k => [k, q]));
 const STOCKS = {
   rifle: { '': { ...TAR, small: 57 }, ...tubeS('crane slk moe', { ...TAR, small: 57 }) },
-  mcx: { '': { lo: -2, hi: 2, tube: [43, 14, 7.5, ['#3b3e46', '#4a4e57', '#33363e', '#25272d']], small: 41 }, ...tubeS('sl slk moe', { ...TAR, seam: 50, tube: [51, 13.5, 7.5, TUBEC], small: 50 }) },
-  m7: { ...tubeS(' crane slk moe', { lo: -3, hi: 0, tube: [41, 16, 8, TUBEC], small: 40 }) }, g28: { ...tubeS(' slim slk moe', { ...TAR, tube: [56, 14.5, 8, TUBEC], small: 54 }) },
+  mcx: { '': { lo: -2, hi: 2, front: 42, art: c => { V(c, ['#6a6f79', '#3b3e46', '#24262b', '#17181b'], 26, 14.5, 17, 7.5); R(c, '#8d939f', 26, 15, 17, .5); }, small: 41 }, ...tubeS('sl slk moe', { ...TAR, seam: 50, tube: [51, 13.5, 7.5, TUBEC], small: 50 }) },
+  m7: { ...tubeS(' crane slk moe', { ...TAR, front: 55.5, art: c => m7Tube(c), hand: [14.8, 9.5, ['#c0a070', '#86693f', '#3d2d18']], small: 56.5 }) }, g28: { ...tubeS(' slim slk moe', { ...TAR, tube: [56, 14.5, 8, TUBEC], small: 54 }) },
   mk14: { '': { lo: -2, hi: 1, seam: 36, y0: 18, small: 41 }, ...tubeS('crane slk moe', { ...TAR, tube: [44, 24, 7.5, TUBEC], small: 43 }) },
   k2: { c1: { ...TAR, seam: 57, art: c => k2C1Tube(c), hand: [15.5, 8.5, ['#6d6b55', '#4f4d3c', '#29281f']], small: 57 } }, k1: { '': { lo: -1, hi: 3, mm: 37, small: 55 }, ...tubeS('crane slk moe', { ...TAR, tube: [54, 14.5, 8, TUBEC], small: 54 }) },
   g3: { a4: { lo: 0, hi: 2, mm: 75, seam: 55, small: 55 } }, mk17: { '': { lo: -2, hi: 3, mm: 12, seam: 45, small: 45 } },
@@ -23,7 +24,7 @@ const stockRow = (t, m) => { const q = stockOf(t, m); return q && { lo: q.lo, hi
 const stockD = (t, m) => { const q = stockOf(t, m); return q ? hq(stockN(t, m) * (q.mm || 16.5) * MOUNT[t].mm) : 0; }; // 큰 그림에서 옮긴 칸 수
 function cutStock(c, img, ox, oy, d, q) { // img: 기본 자리의 그림, ox oy: 그림의 왼쪽 위. 움직이는 쪽과 그대로인 쪽을 나눠 그리고 사이를 관으로 잇는다
   const W = img.width / HD, H = img.height / HD, dy = hq(d * (q.slope || 0)), at = (x, y, w, h, dx, e) => { if (w > 0 && h > 0) c.drawImage(img, x * HD, y * HD, w * HD, h * HD, ox + x + dx, oy + y + (e || 0), w, h); };
-  if (q.art && d < 0) { c.save(); c.beginPath(); c.rect(q.seam + d - 2, -48, 2.5 - d, 162); c.clip(); q.art(c); c.restore(); }
+  if (q.art && d < 0) { c.save(); c.beginPath(); c.rect(q.front ? q.front + d - .5 : q.seam + d - 2, -48, 2.5 - d, 162); c.clip(); q.art(c); c.restore(); }
   if (q.tube) { const [x, y, h, col] = q.tube; if (d < 0) { V(c, col, x + d - 2, y, 2 - d, h); R(c, '#101115', x + d - 2, y, 2 - d, .5); R(c, '#101115', x + d - 2, y + h - .5, 2 - d, .5); } }
   if (q.seam === undefined) return at(0, 0, W, H, d, dy); const s = q.seam - ox, y0 = q.y0 === undefined ? 0 : q.y0 - oy, still = () => at(s, y0, W - s, H - y0, 0), go = () => { at(0, y0, s, H - y0, d); at(0, 0, W, y0, d); };
   if (q.under) { go(); still(); return; } still(); if (d < 0 && !q.tube && !q.art) for (let x = d; x < 0; x += .5) at(s, y0, .5, H - y0, x); go();

@@ -12,7 +12,7 @@ const Modding = (() => {
     ks12: { sight: [100, 3], muzzle: [302, 15.5], fore: [178, 27], laser: [212, 11], grip: [80, 50], stock: [22, 24], mag: [136, 60], ammo: [128, 10] },
     m249: { sight: [122, 5], muzzle: [292, 18], fore: [176, 38], laser: [190, 22], guard: [212, 26], stock: [28, 28], mag: [139, 62], ammo: [132, 18], barrel: [246, 18], short: { sight: [113, 4], barrel: [228, 21], muzzle: [254, 18], fore: [172, 34], laser: [186, 26] } }, // short: 짧은 총열을 달았을 때 옮겨지는 자리. M4A1의 b115와 b103도 같다
     mp5: { sight: [102, 2], muzzle: [190, 16], fore: [152, 24], laser: [168, 17], grip: [82, 48], stock: [22, 18], mag: [128, 48], ammo: [113, 15] },
-    m7: { sight: [98, 8], muzzle: [262, 24], fore: [180, 32], laser: [196, 24], grip: [82, 50], stock: [14, 26], mag: [127, 64], ammo: [124, 21] },
+    m7: { sight: [98, 8], muzzle: [262, 24], fore: [180, 32], laser: [196, 24], grip: [82, 50], stock: [30, 26], mag: [127, 64], ammo: [124, 21] },
     g28: { sight: [98, 8], muzzle: [262, 21], guard: [214, 16], fore: [176, 29], laser: [190, 20], stock: [14, 26], mag: [121, 62], ammo: [116, 18] },
     apc9: { sight: [110, 2], muzzle: [222, 21.5], fore: [186, 32], laser: [188, 22], stock: [28, 25], mag: [129, 84], ammo: [141, 19] },
     mp9: { sight: [128, 3], muzzle: [216, 16.5], laser: [184, 9.5], mag: [146, 86], ammo: [142, 13] },

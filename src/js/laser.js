@@ -98,7 +98,7 @@ function scoutBig(c, mm, X, Y, base) { // 슈어파이어 M600 스카우트 라�
   t(124, 135, 17, ['#70757f', '#43464d', '#2b2d33', '#17181b']); l('#0e0f12', [129, -16], [129, 16]); b(['#f4fcff', '#bfe6ff', '#7ea6c0'], 135, -13.5, 137, 13.5);
 }
 const LZSIDE = {}; function lzAt(t, kind, rail, m) { // 그 레일에 다는 자리 [가운데 x, y]. 윗레일의 y는 레일의 윗면, 오른쪽은 기기의 가운데
-  const M = MOUNT[t], al = onAlpha(m) && t === 'ak74', len = LZLEN[kind] * M.mm; if (rail === 'top') { const x = M.top[0] + (al ? 16 : 0) + 1, y = M.top[1] + (al ? 1.5 : rasUp ? -2.5 : 0); return kind === 'lamp' ? [x + (LZLEN.lamp - LZLEN.peq) / 2 * M.mm, y] : [x, y]; }
+  const M = MOUNT[t], al = onAlpha(m) && isAk(t), len = LZLEN[kind] * M.mm; if (rail === 'top') { const x = M.top[0] + (al ? 16 : onZen(m) && isAk(t) ? 14 : 0) + 1, y = M.top[1] + (al ? 1.5 : onZen(m) && isAk(t) ? -1.5 : rasUp ? -2.5 : 0); return kind === 'lamp' ? [x + (LZLEN.lamp - LZLEN.peq) / 2 * M.mm, y] : [x, y]; }
   if (kind === 'lamp') return t === 'mp5' ? LZDEV[m.laser] ? [163, 32.5] : [166, 18] : [M.side[0], M.side[1]]; if (t === 'mp5') return [156, 15.5];
   const r = LZSIDE[t] = LZSIDE[t] || RAILS[t]({}).side, h = len * .32; return [r[1] - r[0] > h * 2 ? clamp(M.side[0] - 5, r[0] + h, r[1] - h) : (r[0] + r[1]) / 2, M.side[1] + ({ ks12: 6, mp9: 9 }[t] || 0)]; // 옆 레일이 높은 두 총은 윗레일의 것을 가리지 않게 낮춰 단다
 }
@@ -108,7 +108,7 @@ function laserBig(t, c, id, m) {
 }
 function laserSmall(t, c, m) { // 손에 든 그림
   const M = MOUNT[t], s = (M.muzzle[2] - M.sight[2]) / (M.muzzle[0] - M.sight[0]), X = x => hq(M.sight[2] + (x - M.sight[0]) * s), C = { peq: [TAN, '#4a3c22', 6], perst: [['#565a64', '#1f2126'], '#0e0f12', 5], ngal: [['#a89a7c', '#5b523e'], '#332d20', 5] };
-  const one = (rail, kind) => { const top = rail === 'top', x = X(lzAt(t, kind, rail, m)[0]), y = hq((top ? M.top[3] : M.side[3]) + (top && t === 'ak74' && onAlpha(m) ? .5 : 0)); if (kind === 'lamp') { const Y = top ? y - 2.5 : y - .75; if (top) R(c, '#1f2126', x - 1.5, y - 1, 2, 1.5); V(c, ['#6a6f79', '#1f2126'], x - 3.5, Y, 4.5, 1.5); V(c, ['#8d939f', '#24262c'], x + .5, Y - .5, 2, 2.5); R(c, '#eefaff', x + 2.5, Y, .5, 1.5); return; }
+  const one = (rail, kind) => { const top = rail === 'top', x = X(lzAt(t, kind, rail, m)[0]), y = hq((top ? M.top[3] : M.side[3]) + (top && isAk(t) && onAlpha(m) ? .5 : 0)); if (kind === 'lamp') { const Y = top ? y - 2.5 : y - .75; if (top) R(c, '#1f2126', x - 1.5, y - 1, 2, 1.5); V(c, ['#6a6f79', '#1f2126'], x - 3.5, Y, 4.5, 1.5); V(c, ['#8d939f', '#24262c'], x + .5, Y - .5, 2, 2.5); R(c, '#eefaff', x + 2.5, Y, .5, 1.5); return; }
     const [k, d, w] = C[kind], x0 = x - w / 2, dot = lzTint(m.laser)[0]; if (top) { V(c, k, x0, y - 2, w, 2); R(c, d, x0, y - 1.5, .5, 1); R(c, d, x0 + 1.5, y - 1.5, 1, .5); R(c, '#33363d', x - .5, y - .5, 1.5, 1); R(c, dot, x0 + w, y - 1.5, .5, .5); } else { const h = kind === 'peq' ? 3 : 2.5, y0 = hq(y - h / 2); V(c, k, x0, y0, w, h); R(c, d, x0 + .5, y0 + h - 1.5, 1, 1); R(c, d, x0 + 2, y0 + 1, 1, 1); R(c, d, x0 + w - 2, y0 + .5, 1, h - 1); R(c, dot, x0 + w, y0 + h - 1, .5, .5); } }; // 오른쪽 레일: 단추가 있는 윗면이 보인다
   const a = lzOn(t, m, 'top'), b = lzOn(t, m, 'side'); if (a) one('top', a); if (b) one('side', b); if (t === 'mp5' && LZDEV[m.laser] && LZLAMP[m.laser]) { V(c, ['#6a6f79', '#1f2126'], 10.5, -.5, 3.5, 1.5); R(c, '#eefaff', 14, -.5, .5, 1.5); }
 }
@@ -117,4 +117,17 @@ for (const t in MOUNT) if (lzGun(t)) { // 총마다 표적지시기를 더하고
   if (!l.some(q => q.id === 'perst')) /* MCX는 M4A1과 한 목록을 쓴다 */ for (const [id, name, price, fx] of [['perst', 'Zenitco Perst-4', 210, { beam: 1, active: .5 }], ['ngal', 'EOTech NGAL', 290, { beam: 1, active: .5, walk: 1.03 }]]) l.push({ id, name, price: price + cost, fx }, { id: id + 'l', name: `${id === 'ngal' ? 'NGAL' : 'Perst-4'} + 조명`, price: price + cost + lamp, fx: { ...fx, lamp: 1, see } });
   for (const id of LZIDS) { MODBIG[t]['laser.' + id] = (c, g) => laserBig(t, c, id, g && g.mods || {}); if (SMALLX[t]) delete SMALLX[t]['laser.' + id]; }
   const old = SMALLMOD[t]; SMALLMOD[t] = Object.assign((c, m, x) => { if (!m.laser) return old(c, m, x); old(c, { ...m, laser: '' }, x); laserSmall(t, c, m); }, { wrapped: true });
+}
+// 조정간. 그림은 총의 오른쪽 면이라, 축이 안전에서 단발, 연발로 갈 때 시계 반대 방향으로 돈다(AR은 90도씩). 색 표시등은 그리지 않고 레버의 방향만으로 보인다
+const SEL90 = { safe: 0, semi: -1.57, auto: -3.14 };
+function selLever(c, x, y, turn, k = 1, line = null) { // 뾰족한 앞 끝이 표시를 가리키고, 엄지로 미는 긴 꼬리는 그 반대쪽(안전일 때 뒤)을 향한다
+  const S = [[-7.2, -.9], [-3, -1.3], [-1.8, -2.5], [.8, -2.7], [2.4, -1.4], [3.8, 0], [2.4, 1.4], [.8, 2.7], [-1.8, 2.5], [-3, 1.3], [-7.2, 1.1], [-7.7, .1]].map(([a, b]) => [a * k, b * k]);
+  c.save(); c.translate(x, y); c.rotate(turn || 0); P(c, '#08090b', S.map(([a, b]) => [a + Math.sign(a) * .5, b + Math.sign(b) * .5])); P(c, ['#8b9099', '#5b5f68', '#34363c'], S); L(c, '#b9bfc9', -6.6, -.5, -3, -.9, .5); if (line === null) pin(c, 0, 0, 1); else L(c, '#fff', 0, 0, Math.cos(line) * 2.2, Math.sin(line) * 2.2, .7); c.restore();
+}
+function arEnd(c, x, y, mode) { // M4A1의 오른쪽에는 레버가 없고 축의 둥근 끝만 보인다. 파인 줄이 SEMI, SAFE, AUTO의 새김을 가리킨다
+  const w = 'rgba(190,196,206,.5)', t = (s, a, b) => micro(c, s, a, b, w); t('SAFE', x + 4.5, y - 1); t('SEMI', x - 3.5, y - 5.9); t('AUTO', x - 12, y - 1);
+  for (const [a, b] of [['#08090b', 3], ['#5b5f68', 2.5], ['#3a3c43', 2]]) { c.fillStyle = a; c.beginPath(); c.arc(x, y, b, 0, 7); c.fill(); } const r = SEL90[mode] || 0, u = Math.cos(r), v = Math.sin(r); L(c, '#08090b', x - u * .5, y - v * .5 + .5, x + u * 2, y + v * 2 + .5, 1); L(c, '#dfe4ec', x - u * .5, y - v * .5, x + u * 2, y + v * 2, .5);
+}
+function m14Sel(c, x, y, mode) { // M14 계열: 총몸 오른쪽 뒤의 꼭지. 귀가 위를 보면 연발, 아래로 늘어지면 단발. 안전은 방아쇠울의 앞 날이 맡는다
+  c.save(); c.translate(x, y); if (mode === 'auto') c.scale(1, -1); R(c, '#08090b', -2.5, -2.5, 5, 9); V(c, ['#8b9099', '#4b4e55', '#2b2d32'], -2, -2, 4, 8); R(c, '#25272b', -2, 2, 4, .5); c.restore(); R(c, '#b9bfc9', x - 2, y - 2, 4, .5); pin(c, x, y, 1);
 }

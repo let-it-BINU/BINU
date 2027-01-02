@@ -10,6 +10,7 @@ const GUNG = {
   mk14: 6400, // 5.1kg, 20발을 채우면 14파운드
   g28: 5490, // ~ 정찰형 5.9kg(망원조준경과 빈 탄창)에서 조준경을 빼고 탄 20발을 더함
   mp5: 3070, mp9: 1860, // 2.54kg, 1.4kg + ~채운 30발 탄창
+  ump: 3060, // 2.47kg(빈 총) + ~채운 25발 탄창
   apc9: 2730, // ~ 2.5kg(빈 탄창과 도트 조준경)에서 조준경을 빼고 탄 30발을 더함
   shotgun: 3670, m1014: 4090, // 3.2~3.6kg의 가운데, 3.82kg + 산탄 6발(한 발 ~45g)
   ks12: 4250, // 8.86파운드 + 산탄 5발
@@ -27,15 +28,16 @@ const PARTG = {
   rifle: { barrel: { b115: -155, b103: -217 }, guard: { mk16: 170, ris2: 250 }, muzzle: { can: 544 }, mag: { ext: 790 } }, // 총열은 지름 19mm 강철 1인치에 52g으로 셈. KAC RAS 8.9온스, Mk16 14.9온스, RIS II 17.7온스, QDC 19.2온스, 채운 D-60 44.4온스
   mcx: { muzzle: { can: 442 }, mag: { ext: 790 }, ammo: { blk: 40, sub: 200 } }, // SRD556 15.6온스
   m7: { muzzle: { can: 662 }, mag: { ext: 150 } }, // 소음기를 끼우면 8.38에서 9.84파운드. ~25발
-  ak74: { guard: { alpha: 173 }, muzzle: { can: 480 }, mag: { ext: 440 } }, // Alpha 10인치 11.4온스에서 폴리머 덮개 ~150g을 뺌. ~PBS-4, ~6L31
+  ak74: { guard: { alpha: 173, b10: 83, b30: 350 }, grip: { rk3: 20 }, fore: { rk1: 170 }, muzzle: { can: 480, dtk2: 30 }, mag: { ext: 440 } }, // Alpha 10인치 11.4온스에서 폴리머 덮개 ~150g을 뺌. Zenitco: B-10M 5.0온스와 B-19 3.2온스, B-30 9.45온스와 ~B-31, RK-1 6온스, ~RK-3, ~DTK-2. ~PBS-4, ~6L31
   m249: { barrel: { short: -250 }, stock: { para: -150 }, muzzle: { can: 544 }, mag: { soft: -1600 } }, // Para는 모두 0.4kg 가볍다(7.5 > 7.1kg). 탄띠 100발 ~1.5kg
   mk14: { muzzle: { can: 550 }, mag: { ext: 1320 } }, // SIG SLX762 19.4온스를 빌림, 채운 D-50 4.5파운드
   g28: { guard: { mlok: -180 }, stock: { slim: -120 }, muzzle: { can: 550 }, mag: { short: -270 } }, // ~핸드가드, ~개머리판
   mp5: { muzzle: { can: 370 }, stock: { pad: 80, fix: -60 }, grip: { ergo: 25 }, mag: { ext: 700 } }, // B&T 기관단총용 370g. 나머지는 ~
+  ump: { muzzle: { can: 480 }, mag: { short: -330 } }, // ~
   mp9: { muzzle: { can: 435 }, mag: { short: -140 } }, apc9: { muzzle: { can: 370 }, stock: { skel: -120 }, mag: { short: -140 } }, // B&T 자료 435g, 370g
   shotgun: { muzzle: { can: 975 }, fore: { syn: 0, vert: 90 }, laser: { light: 150, both: 220 }, grip: { pg: 30 }, stock: { pad: 90, kick: 180 }, mag: { ext: 205 } }, // 살보 12 34.4온스. 나머지는 ~
   m1014: { muzzle: { can: 975 }, fore: { vert: 90 }, laser: { light: 150, both: 220 }, grip: { ergo: 20 }, stock: { pad: 90, fix: -60 }, mag: { ext: 205 } },
-  ks12: { muzzle: { can: 975, brake: 120 }, fore: { vert: 90 }, mag: { ext: 325 } },
+  ks12: { muzzle: { can: 975, brake: 120 }, fore: { vert: 90, rk1: 170 }, mag: { ext: 325 } },
   pistol: { muzzle: { can: 360 }, laser: { light: 119, both: 79 }, grip: { sleeve: 25, tail: 5 }, mag: { ext: 260 } }, // 오브시디언 9 12.7온스, TLR-1 4.18온스, TLR-8 2.8온스
   m45: { muzzle: { can: 261 }, laser: { light: 119, both: 79 }, grip: { slim: -10, wrap: 20 }, mag: { ext: 90 } } // 오스프리 45 9.2온스
 };

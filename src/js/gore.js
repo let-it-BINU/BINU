@@ -1,6 +1,6 @@
 // 피격과 죽음: 탄종과 부위마다 다른 상처, 핏자국, 떨어져 나간 조각, 관절이 따로 꺾이며 쓰러지는 몸.
 
-const bigCal = by => by === 'mk14', small = by => by === 'rifle' || by === 'ak74' || by === 'm249', rifled = by => small(by) || bigCal(by); // small: 5.56mm와 5.45mm / bigCal: 7.62mm 대구경. 상처와 나간 자리가 크고 팔다리가 한 발에 끊어지지만, 소총탄이라 머리는 없어지지 않는다
+const bigCal = by => by === 'mk14', small = by => by === 'rifle' || isAk(by) || by === 'm249', rifled = by => small(by) || bigCal(by); // small: 5.56mm와 5.45mm / bigCal: 7.62mm 대구경. 상처와 나간 자리가 크고 팔다리가 한 발에 끊어지지만, 소총탄이라 머리는 없어지지 않는다
 
 // ---------- 상처 ----------
 // k: 상처의 모양. hole 총구멍, pin 작고 깨끗한 구멍(AP), bloom 벌어진 살(HP), exit 뒤로 터져 나간 자리, pellet 산탄 한 알, tear 찢긴 살, graze 스친 자국

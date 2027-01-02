@@ -23,9 +23,9 @@ const Outer = (() => {
     ridge(163, 20, .0074, K.hill[0], 1); ridge(176, 12, .013, K.hill[1], 4); // 우암산 같은 낮은 산줄기
     return finish(c, 4, 0).canvas;
   }
-  const skyOf = i => SKY[i] ??= sky(1100, LOOK[IDS[i]]), skies = (...l) => l.forEach(skyOf); // 한 번 그린 하늘은 두고 쓴다. 맵의 폭과 시차로 1059까지만 보인다
+  const skyOf = (i, wet = Rain.on) => SKY[wet ? i + 4 : i] ??= sky(1100, wet ? Rain.look(LOOK[IDS[i]]) : LOOK[IDS[i]]), skies = (...l) => l.forEach(i => skyOf(i)); // 한 번 그린 하늘은 두고 쓴다. 맵의 폭과 시차로 1059까지만 보인다
   function back(c, cam) { const [a, b, k] = Day.legs(); blit(c, skyOf(a), -cam * .25, 0); if (k > .004) { c.globalAlpha = k; blit(c, skyOf(b), -cam * .25, 0); c.globalAlpha = 1; } } // 지금 때의 하늘과 다음 때의 하늘을 겹친다
-  const still = (c, id, cam) => blit(c, skyOf(Math.max(0, IDS.indexOf(id))), -cam * .25, 0); // 배치 화면(field.js)의 멈춘 하늘
+  const still = (c, id, cam, wet = false) => blit(c, skyOf(Math.max(0, IDS.indexOf(id)), wet), -cam * .25, 0); // 배치 화면(field.js)의 멈춘 하늘
   // ---------- 길가의 것 ----------
   const lampPost = (c, x) => { tube(c, STEEL, x, 52, x, 198, 3); L(c, STEEL[1], x, 53, x + 8, 44, 1.5); L(c, STEEL[1], x + 8, 44, x + 24, 41, 1.5); P(c, ['#8a919c', '#3c424e'], [[x + 20, 39], [x + 38, 38], [x + 40, 41], [x + 21, 43]]); R(c, '#ffeec0', x + 23, 42, 14, 1); V(c, CON, x - 3, 192, 6.5, 6); };
   const pole = (c, x) => { tube(c, ['#a09a96', '#6f696a', '#3f3b42'], x, 62, x, 198, 4); for (const y of [68, 76]) { V(c, ['#7d776f', '#45403f'], x - 15, y, 30, 2); for (const a of [-13, -6, 5, 12]) { V(c, ['#e4ddd0', '#9a9288'], x + a, y - 3, 1.5, 3); } } V(c, ['#a4aab2', '#6b717c', '#444955'], x + 3, 84, 8, 13); R(c, '#d0d5db', x + 3, 84, 8, .5); for (let i = 0; i < 7; i++) if (i % 2) R(c, '#d8b040', x - 2, 168 + i * 3.4, 4, 3.4); else R(c, '#26242a', x - 2, 168 + i * 3.4, 4, 3.4); };

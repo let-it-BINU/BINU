@@ -141,7 +141,7 @@ const Nvg = (() => {
     const K = KIND[kd] || KIND.pvs14, two = kd === 'pvs31', gp = kd === 'gpnvg'; R(c, '#1b1e27', 322, 148, 298, 164); V(c, ['#465064', '#333b4b', '#252b38'], 323, 149, 138, 162); if (gp) { // 배터리팩에서 거치대까지 이은 전선, 아래에는 앞모습
       const g = [pack(c, 332, 166, .078), [365, 208], [368, 190], [361, 176], [364, 163], [380, 158], [393, 166], [401, 184], [406, 192]]; pic(c, 366, 243, .068, true, kd); front(c, 392, 296, .29); c.lineJoin = c.lineCap = 'round'; for (const [a, w] of [['#08090b', 2.5], ['#4b4f58', .7]]) { c.strokeStyle = a; c.lineWidth = w; c.beginPath(); c.moveTo(g[0][0], g[0][1]); for (let i = 1; i < g.length - 1; i++) c.quadraticCurveTo(g[i][0], g[i][1], (g[i][0] + g[i + 1][0]) / 2, (g[i][1] + g[i + 1][1]) / 2); c.lineTo(...g[g.length - 1]); c.stroke(); }
     } else pic(c, 332, two ? 283 : K.heat ? 274 : 260, two ? .115 : K.heat ? .114 : .117, true, kd); T(c, K.name, 612, 166, '#ffcf6b', 11, 'right'); K.info.forEach((q, i) => { T(c, q[0], 468, 187 + i * 15, '#a9b0c0', 9); T(c, q[1], 612, 187 + i * 15, '#e8edf2', 9, 'right'); });
-    ['N으로 내리고 올린다', gp ? '바라보는 쪽이 가장 멀리 보인다' : two ? '바라보는 쪽이 더 넓게 보인다' : K.heat ? '물린 사람은 흐리게 보인다' : '둥근 시야 밖은 맨눈 그대로', K.heat ? '좀비는 열이 없다' : '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
+    ['N으로 내리고 올린다', gp ? '바라보는 쪽이 가장 멀리 보인다' : two ? '바라보는 쪽이 더 넓게 보인다' : K.heat ? '살은 밝고 물린 사람은 어둡다' : '둥근 시야 밖은 맨눈 그대로', K.heat ? '좀비는 열이 없다' : '밝은 곳에서는 하얗게 뜬다', '소총은 액티브 에이밍만'].forEach((s, i) => T(c, s, 612, 259 + i * 14, '#a9b0c0', 9, 'right'));
   }
 
   // ---------- 화면 ----------
@@ -151,18 +151,22 @@ const Nvg = (() => {
     const key = r + '/' + D, lo = Math.min(...D), hi = Math.max(...D); if (rim && key === rimKey) return rim; rimKey = key; const m = r + 28, W = Math.ceil(m * 2 + hi - lo), H = Math.ceil(m * 2); if (!rim || rim.width !== W || rim.height !== H) { rim = document.createElement('canvas'); rim.width = W; rim.height = H; } const c = rim.getContext('2d'), xs = D.map(v => v + m - lo), y = m; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
     const fill = (x, R1, l) => { const g = c.createRadialGradient(x, y, 0, x, y, R1); for (const [v, o] of l) g.addColorStop(v / R1, `rgba(3,4,5,${o})`); c.fillStyle = g; c.fillRect(x - R1, y - R1, R1 * 2, R1 * 2); }; for (const x of xs) fill(x, r + 26, [[0, 1], [r + 9, 1], [r + 17, .5], [r + 26, 0]]); c.globalCompositeOperation = 'destination-out'; for (const x of xs) fill(x, r, [[0, 1], [r * .72, 1], [r * .9, .78], [r - 3, .3], [r, 0]]); return rim;
   }
-  const HEAT = [], pool = []; let hm = null, he = null; // HEAT: 이번 프레임에 그린 사람들의 그림과 자리
+  const HEAT = [], pool = []; let heatL = null; // HEAT: 이번 프레임에 그린 사람들의 그림과 자리, heatL: 열을 모으는 판
   const thermal = () => has() && !!KIND[kind()].heat && fx() > 0;
-  function warm(cv, x, y, face, cold, a = 1, rot = 0) { // 사람을 그린 자리에서 부른다. 좀비는 부르지 않아 열이 없다. cold: 물린 사람. cv: 그 사람의 그림(원점 56, 64)
-    if (!cv || !thermal() || a < .05) return; if (cv === tmpN.canvas || cv === tmpW.canvas) { const i = HEAT.length, w = cv.width / HD; if (!pool[i] || pool[i].canvas.width !== cv.width) pool[i] = mk(w, 88); pool[i].globalCompositeOperation = 'copy'; blit(pool[i], cv, 0, 0); cv = pool[i].canvas; } HEAT.push({ cv, x, y, face, cold, a, rot });
+  const LUTS = {}, DIM = [.5, .38, .3]; // DIM: 물린 사람의 밝기(빨강, 초록, 파랑). 건강한 사람과 똑같은 모습이고 밝기만 이만큼이다
+  function lutOf(cold) { // 열(0~255)의 색: 어두운 갈색에서 주황, 살처럼 뜨거운 곳은 거의 흰빛
+    const H = KIND[kind()].heat, n = H + cold; if (LUTS[n]) return LUTS[n]; const m = hex(H), q = new Uint32Array(256); for (let i = 0; i < 256; i++) { const h = i / 255, v = h < .68 ? mixc([26, 6, 4], m, (h / .68) ** 1.25) : mixc(m, [255, 250, 226], Math.min(1, (h - .68) / .31)), d = cold ? DIM : [1, 1, 1]; q[i] = Math.round(v[2] * d[2]) << 16 | Math.round(v[1] * d[1]) << 8 | Math.round(v[0] * d[0]); } return LUTS[n] = q;
   }
-  function heat(c, k) { // 열화상(사진의 윤곽 방식): 따뜻한 사람은 윤곽과 옷의 선이 밝게 빛나고, 물린 사람은 식어서 흐린 윤곽만 남는다. 점을 되읽지 않고 겹치기로만 만든다
-    if (!HEAT.length) return; const [x0, y0] = mid(), col = KIND[kind()].heat; if (!hm) { hm = mk(180, 88); he = mk(180, 88); } c.save(); c.beginPath(); ring.forEach((d, i) => { const a = i / RAYS * TAUN; c.lineTo(x0 + Math.cos(a) * (d + 9), y0 + Math.sin(a) * (d + 9)); }); c.clip(); c.imageSmoothingEnabled = false;
-    for (const h of HEAT) { if (!offs().some(d => Math.hypot(h.x - x0 - d, h.y - 20 - y0) < rad() + 40)) continue; c.save(); c.translate(hq(h.x), hq(h.y)); if (h.rot) c.rotate(h.rot); c.scale(h.face, 1); const put = (q, a) => { c.globalAlpha = a * h.a * k; blit(c, q.canvas, -56, -64); };
-      hm.globalCompositeOperation = 'copy'; blit(hm, h.cv, 0, 0); hm.globalCompositeOperation = 'source-in'; hm.fillStyle = '#2c0c06'; hm.fillRect(0, 0, 180, 88); if (!h.cold) put(hm, .62); hm.fillStyle = h.cold ? '#a04a3c' : col; hm.fillRect(0, 0, 180, 88);
-      if (!h.cold) { he.globalCompositeOperation = 'copy'; blit(he, h.cv, 0, 0); he.globalCompositeOperation = 'difference'; blit(he, h.cv, .5, .5); he.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) blit(he, he.canvas, 0, 0); he.globalCompositeOperation = 'multiply'; he.fillStyle = col; he.fillRect(0, 0, 180, 88); he.globalCompositeOperation = 'destination-in'; blit(he, h.cv, 0, 0); c.globalCompositeOperation = 'lighter'; put(he, .9); c.globalCompositeOperation = 'source-over'; }
-      he.globalCompositeOperation = 'copy'; blit(he, hm.canvas, .5, 0); he.globalCompositeOperation = 'source-over'; for (const [a, b] of [[-.5, 0], [0, .5], [0, -.5]]) blit(he, hm.canvas, a, b); he.globalCompositeOperation = 'destination-out'; blit(he, h.cv, 0, 0); put(he, h.cold ? .6 : 1); c.restore(); }
-    c.restore();
+  function print(q, cv, cold) { // 방금 먹으로 찍은 사람(ink.js의 S.cv)을 열의 그림으로 바꿔 q에 담는다. 그림을 되읽지 않는다
+    if (!thermal()) return null; if (Ink.S.cv !== cv) return q; if (!q || q.canvas.width !== cv.width) q = mk(cv.width / HD, 88); Ink.hot(q, lutOf(cold)); return q;
+  }
+  function warm(cv, x, y, face, cold, a = 1, rot = 0, hot = null) { // 사람을 그린 자리에서 부른다. 좀비는 부르지 않아 열이 없다. cold: 물린 사람. cv: 그 사람의 그림(원점 56, 64), hot: 이미 만들어 둔 열의 그림
+    if (!cv || !thermal() || a < .05) return; const i = HEAT.length; if (!hot) { hot = print(pool[i], cv, cold); if (Ink.S.cv !== cv) hot = null; else pool[i] = hot; } HEAT.push({ cv, hot, x, y, face, cold, a, rot });
+  }
+  function heat(c, k) { // 열화상: 드러난 살(얼굴, 맨손)은 희고 또렷하게, 옷과 장갑은 어두운 주황으로, 총은 열이 없다. 물린 사람은 같은 모습이고 밝기만 낮다. 앞사람과 앞사람의 총은 뒷사람의 열을 가린다
+    if (!HEAT.length) return; const [x1, y0] = mid(), x0 = x1 + offs()[0], R0 = Math.ceil(rad() + 12), X = hq(x0 - R0), Y = hq(y0 - R0); if (!heatL || heatL.canvas.width !== R0 * 2 * HD) heatL = mk(R0 * 2, R0 * 2); const l = heatL; l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, R0 * 2, R0 * 2); let n = 0;
+    for (const h of HEAT) { if (!h.hot || Math.hypot(h.x - x0, h.y - 20 - y0) > rad() + 40) continue; n++; l.save(); l.translate(hq(h.x) - X, hq(h.y) - Y); if (h.rot) l.rotate(h.rot); l.scale(h.face, 1); l.globalAlpha = h.a; l.globalCompositeOperation = 'destination-out'; blit(l, h.cv, -56, -64); l.globalCompositeOperation = 'source-over'; blit(l, h.hot.canvas, -56, -64); l.restore(); }
+    if (!n) return; c.save(); c.beginPath(); ring.forEach((d, i) => { const a = i / RAYS * TAUN; c.lineTo(x1 + Math.cos(a) * (d + 9), y0 + Math.sin(a) * (d + 9)); }); c.clip(); c.imageSmoothingEnabled = false; c.globalAlpha = .94 * k; blit(c, l.canvas, X, Y); c.restore();
   }
   function hud(c, x, y, r, k) { // 사진의 파란 표시: 위에 나침반(오른쪽이 동쪽), 오른쪽에 전지와 총구의 높낮이
     const q = N(), p = G.p, B = '#7fd0ff'; c.save(); c.globalAlpha = .8 * k; x = Math.round(x); y = Math.round(y); const ty = y - Math.round(r * .66), head = q.dir * 90; R(c, B, x - 30, ty, 60, .5); P(c, B, [[x - 1.5, ty - 4], [x + 1.5, ty - 4], [x, ty - 1.5]]);
@@ -183,5 +187,5 @@ const Nvg = (() => {
   function badge(c) { // 수류탄 표시의 왼쪽: 켜짐과 꺼짐
     if (!has() || Intro.on || game.mode !== 'play' && game.mode !== 'pause') return; const on = N().on, x = VW - 122; R(c, 'rgba(10,12,18,.62)', x, PY - 21, 66, 17); T(c, 'N', x + 5, PY - 8, '#ffcf6b'); card(c, x + 14, PY - 21, 28, 17); T(c, on ? '켬' : '끔', x + 61, PY - 9, on ? '#8fe0a0' : '#8790a3', 9, 'right');
   }
-  return { KIND, KEYS, rangeNv, rangeNext, give, toggle, tick, locks, fx, lit: () => fx() > .5, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, warm, badge, get heats() { return HEAT; }, get has() { return has(); } };
+  return { KIND, KEYS, rangeNv, rangeNext, give, toggle, tick, locks, fx, lit: () => fx() > .5, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, warm, print, thermal, badge, get heats() { return HEAT; }, get has() { return has(); } };
 })();

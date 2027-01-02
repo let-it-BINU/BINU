@@ -125,7 +125,7 @@ function outlined(dst, x, y, face, rot, draw, flash, line = '#08070b', wide = fa
   dst.save(); dst.translate(hq(x), hq(y)); if (rot) dst.rotate(rot); dst.scale(face, 1);
   for (const [a, b] of [[.5, 0], [-.5, 0], [0, .5], [0, -.5]]) blit(dst, sil.canvas, a - 56, b - 64);
   if (flash) { sil.fillStyle = '#fff'; sil.fillRect(0, 0, w, 88); blit(dst, sil.canvas, -56, -64); } else blit(dst, tmp.canvas, -56, -64);
-  dst.restore(); return tmp.canvas;
+  dst.restore(); if (wide && !Sim.on && Nvg.thermal()) Ink.scan(tmp.canvas, draw); return tmp.canvas;
 }
 // 좀비처럼 여럿이 나오는 그림은 테두리까지 합쳐 저장해 두고(bake), 매 프레임에는 옮겨 찍기만 한다(stamp)
 function bake(spr, draw) {
@@ -338,9 +338,10 @@ function handGun(c, type, slide, mag = true, roll = 0, m = {}) {
   const key = type + Math.round(slide * 4) + !!mag + r + modKey(m) + 'roll'; if (!GUNPIC[key]) { const s = gunPic(type, slide, mag, m), o = mk(72, 34), top = shade(s, 'rgba(255,255,255,.14)'); if (r > 1.57) R(top.getContext('2d'), '#767c87', 25, 9, 5.5, 2.5); /* 왼쪽 옆면에는 배출구가 없다 */ o.translate(26, 17); rollDraw(o, top, shade(s, 'rgba(6,7,11,.32)'), 24, 12, -2, r, ROLLS[type], .5); GUNPIC[key] = o.canvas; } blit(c, GUNPIC[key], -26, -17);
 }
 function bodyGun(c, type, slide, mag, roll, m) { // 사람이 들거나 멘 총, 바닥에 놓인 총. 큰 그림을 실제 비율로 줄인다
-  const k = GUNS[type].size; c.save(); c.scale(k, k); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; handGun(c, type, slide, mag, roll, m); c.restore();
+  const k = GUNS[type].size; c.save(); c.scale(k, k); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; Ink.as(1, () => handGun(c, type, slide, mag, roll, m)); c.restore();
 }
-function heldMag(c, type, x, y, n, am, kind, rot = 0, set = null, tall = 1) { // 왼손에 든 탄창. rot: 기울기, set: 삽입구에 맞물렸을 때 덜 들어간 길이. 총 속에 들어간 윗부분은 가린다
+function heldMag(c, type, x, y, n, am, kind, rot = 0, set = null, tall = 1) { Ink.as(1, () => heldMag1(c, type, x, y, n, am, kind, rot, set, tall)); }
+function heldMag1(c, type, x, y, n, am, kind, rot, set, tall) { // 왼손에 든 탄창. rot: 기울기, set: 삽입구에 맞물렸을 때 덜 들어간 길이. 총 속에 들어간 윗부분은 가린다
   const k = GUNS[type].size; c.save(); c.translate(hq(x), hq(y)); if (type === 'shotgun') { c.scale(k * 1.15, k * 1.15); magPic(c, type, 0, 0, n, am); c.restore(); return; }
   const [hx, hy] = magHold(type, kind); c.rotate(rot); c.scale(k, k * tall); c.translate(-hx, -hy); if (set !== null) { c.beginPath(); c.rect(-30, MAGLIP[type] || MAGLIP.long - set, 60, 40); c.clip(); } c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; blit(c, magSprite(type, kind, n, am), -10, -6); c.restore();
 }
@@ -450,13 +451,13 @@ const restOf = (kind, ready, run, i) => { const h = ease(clamp(ready || 0, 0, 1)
 const HIPPOS = { pistol: [5.5, 8], long: [2.5, 8.5] }; // 지향사격에서 어깨부터 손잡이까지 [가로, 세로]. 허리띠 바로 위
 const HEAD = mk(24, 24); let HEADINK = null; // 돌린 머리를 따로 그리는 판. 캔버스에 그릴 때와 먹으로 그릴 때가 다르다
 function copHead(c, hx, y, see, K = {}) { // 구조대원의 머리. K가 없으면 복면과 방탄 헬멧, 헤드셋을 모두 쓴 주인공이다. K: { hat: 'helmet' | 'cap' | '', mask, sk, hair, tail } 동료마다 다르다
-  const SK = K.sk || ['#f6cba8', '#dba07b', '#a36a4c'], BK = ['#4b4f58', '#26282e', '#141519'], hat = K.hat ?? 'helmet', mask = K.mask ?? true, hair = K.hair || '#241a16', hl = '#' + mixc(hex(hair), [150, 140, 130], .28).map(n => (n | 0).toString(16).padStart(2, '0')).join('');
+  const SK = Ink.S.sk = K.sk || ['#f6cba8', '#dba07b', '#a36a4c'], BK = ['#4b4f58', '#26282e', '#141519'], hat = K.hat ?? 'helmet', mask = K.mask ?? true, hair = K.hair || '#241a16', hl = '#' + mixc(hex(hair), [150, 140, 130], .28).map(n => (n | 0).toString(16).padStart(2, '0')).join('');
   P(c, mask ? ['#7d848f', '#575d67', '#3a3f47'] : SK, [[hx - 3.5, y + 2], [hx + 3.5, y + 2], [hx + 4.5, y + 4.5], [hx + 4, y + 7], [hx + 2, y + 8.5], [hx - 3, y + 7.5]]); if (mask) L(c, '#444a53', hx + .5, y + 6.5, hx + 3.5, y + 5.5, .5); else { R(c, SK[2], hx + 2.5, y + 6, 1.5, .5); R(c, SK[1], hx + 4, y + 4, .5, 1); if (K.beard) P(c, hair, [[hx - .5, y + 5.5], [hx + 1.5, y + 6.8], [hx + 4, y + 6.8], [hx + 3.6, y + 7.6], [hx + 2, y + 8.5], [hx - .8, y + 7.6]]); } // 복면 또는 맨얼굴
   P(c, SK, [[hx + .5, y + 2], [hx + 4, y + 2], [hx + 4.5, y + 4], [hx + .5, y + 4]]); R(c, '#fff', hx + 2, y + 2.5, 1.5, 1); if (see > .5) { R(c, SK[1], hx + 2, y + 2.5, 1.5, .5); R(c, '#2a1a1a', hx + 2.5, y + 3, 1, .5); } else R(c, '#2a1a1a', hx + 3, y + 2.5, .5, 1); if (mask) R(c, SK[2], hx + .5, y + 3.5, 1.5, .5); // 눈가
-  copHat(c, hx, y, K, mask, hat, hair, hl);
-  if (K.nv !== undefined) Nvg.small(c, hx, y, K.nv); // 헬멧에 단 야시경(nvg.js)
+  Ink.as(hat === 'helmet' ? 2 : 0, () => copHat(c, hx, y, K, mask, hat, hair, hl));
+  if (K.nv !== undefined) Ink.as(1, () => Nvg.small(c, hx, y, K.nv)); // 헬멧에 단 야시경(nvg.js)
   if (K.plain) { P(c, [SK[0], SK[1]], [[hx - 1.8, y + 2.6], [hx - .3, y + 2.4], [hx - .2, y + 4.4], [hx - 1.3, y + 4.8]]); R(c, SK[2], hx - 1.2, y + 3.2, .5, 1); return; } // 평범한 사람: 귀만 보인다
-  copEar(c, hx, y, hat);
+  Ink.as(2, () => copEar(c, hx, y, hat));
 }
 function copHat(c, hx, y, K, mask, hat, hair, hl) { // 헬멧, 모자, 복면의 정수리, 머리카락. 구조대원 좀비(zombies.js)도 같은 그림을 쓴다
   const BK = ['#4b4f58', '#26282e', '#141519'];
@@ -507,7 +508,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
     tube(c, JK2, (ex + lx) / 2, (ey + ly) / 2, lx, ly, 3);
     if (L0.dual) { // 산탄 두 발. 장전구에 얹힌 앞 발은 튜브 속으로 밀려 들어가며 사라진다
       const D = L0.dual, dx = lx - gx, dy = ly - gy, u = (ca * dx + sa * dy) / gs - 3 - D.hand * 4, w = (ca * dy - sa * dx) / gs; c.save(); c.translate(gx, gy); c.rotate(a); c.scale(gs, gs); if (D.air < .1) { c.beginPath(); c.rect(-30, -40, 37, 60); c.clip(); }
-      for (const [p, lift] of D.shells) { const X = u + 2.5 + p * 4.5, Y = w + .5 - lift * 1.5; V(c, ['#ffe39a', '#a87428'], X, Y, 1.5, 2); V(c, ['#f07a6c', '#a32a24'], X + 1.5, Y, 2.5, 2); } c.restore();
+      for (const [p, lift] of D.shells) { const X = u + 2.5 + p * 4.5, Y = w + .5 - lift * 1.5; Ink.as(1, () => { V(c, ['#ffe39a', '#a87428'], X, Y, 1.5, 2); V(c, ['#f07a6c', '#a32a24'], X + 1.5, Y, 2.5, 2); }); } c.restore();
     }
     const mt = o.gun === 'shotgun' ? 'shotgun' : o.model || o.gun, kd = o.mods.mag, dx = lx - gx, dy = ly - gy, [mx, my] = magHold(mt, kd), u = (ca * dx + sa * dy) / gs - mx, flat = Math.max(.35, Math.abs(rc)), w = (ca * dy - sa * dx) / gs / flat - my, near = clamp01((11 - Math.hypot(u, w)) / 5), slant = MAGTILT[long ? 'long' : 'pistol'], tilt = slant + (o.peek && !o.act ? 0 : (a - slant) * ease(near)), tq = o.act === 'tac' ? o.actK : -1, set = w > -1 && w < 9 && Math.abs(u - w * (long ? .2 : -.5)) < 1.6 && (o.act === 'in' || o.act === 'out' || tq > .34 && tq < .74) ? w : null, side = tq < 0 ? 0 : tq < .46 ? ease(clamp01(tq / .24)) : tq < .74 ? 1 : 1 - ease((tq - .74) / .26), rock = L0.tilt || (GUNS[model].ak && (o.act === 'in' || o.act === 'out') && !o.check ? .8 * (o.act === 'in' ? 1 - ease(clamp01((o.actK - .55) / .45)) : ease(clamp01(o.actK / .3)) * (1 - clamp01((o.actK - .5) * 2))) : 0), beside = (n, v) => heldMag(c, mt, lx + 3 * v, ly + .5 * v, n, o.mods.ammo, kd, tilt + .3 * v), main = n => heldMag(c, mt, lx, ly, n, o.mods.ammo, kd, (L0.tilt ? a * near + tilt * (1 - near) : tilt) - rock, L0.tilt ? null : set, 1 + (flat - 1) * ease(near)); // flat: 눕힌 총에 맞춰 탄창이 짧아 보이는 비율, near: 삽입구에 가까울수록 총의 각도에 맞춘다
     if (tq >= 0) { if (tq < .46) { if (L0.old) main(o.oldN); beside(o.magN, side); } else { if (tq < .74) main(o.magN); beside(o.oldN, side); } } else if (L0.mag) main(o.gun === 'shotgun' ? 1 : o.magN); if (o.act === 'seal') { const q = sealAt(model, o.actK, at, [lx, ly]); palm(c, lx, ly, a + q.turn, false); spark(q); } else if (sl) { const q = slapAt(o.actK, at, [lx, ly], PULL[o.model]); palm(c, lx, ly, a + q.turn, false); spark(q); } else hand(lx, ly - (L0.dual ? 1 : 0), 4 + 2.5 * side); // 전술 재장전: 한 손에 두 개를 나란히 쥔다
@@ -530,7 +531,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   if (CV) { // 평상복: 목이 둥근 셔츠와 허리띠
     P(c, JK, [[-4.4 + lean, ty + .5], [-1 + lean, ty - .5], [5 + lean, ty - .3], [5.7 + lean * .5, ty + 6], [5, hy + 1], [-4.2, hy + 1]]); R(c, JK[2], -3.6 + lean * .3, hy - .6, 8.4, .6); L(c, JK[2], lean + .6, ty + 4, lean * .5 - .6, hy - 1.5, .5); L(c, JK[0], 4.4 + lean * .8, ty + 1.5, 4.8 + lean * .4, ty + 7, .5); R(c, JK[2], -.6 + lean, ty - .4, 3.6, .7); R(c, '#33271d', -4, hy + .6, 9, 1.4); R(c, '#c9b06a', 2.6, hy + .7, 1.5, 1.2);
   } else {
-  const sack = o.tool && Gear.isBag(o.tool); if (o.tool) Gear.onBack(c, o.tool, lean, ty, hy); if (!sack) { P(c, PC, [[-7 + lean, ty + 2.5], [-6 + lean, ty + 1.5], [-3.5 + lean, ty + 1.5], [-3.5 + lean * .3, hy - 1.5], [-6.5 + lean * .3, hy - 2]]); R(c, '#d5d9df', -7 + lean, ty + 3, .5, 2.5); R(c, PC[2], -6.5 + lean * .7, ty + 6, 3, .5); } /* 가방을 멨으면 등의 장비 주머니는 가려진다 */
+  const sack = o.tool && Gear.isBag(o.tool); if (o.tool) Ink.as(Gear.isBag(o.tool) ? 2 : 1, () => Gear.onBack(c, o.tool, lean, ty, hy)); if (!sack) { P(c, PC, [[-7 + lean, ty + 2.5], [-6 + lean, ty + 1.5], [-3.5 + lean, ty + 1.5], [-3.5 + lean * .3, hy - 1.5], [-6.5 + lean * .3, hy - 2]]); R(c, '#d5d9df', -7 + lean, ty + 3, .5, 2.5); R(c, PC[2], -6.5 + lean * .7, ty + 6, 3, .5); } /* 가방을 멨으면 등의 장비 주머니는 가려진다 */
   P(c, JK, [[-4 + lean, ty], [5 + lean, ty - .5], [5.5 + lean * .5, ty + 6], [5, hy + 1.5], [-4, hy + 1.5]]);
   P(c, PC, [[-4.5 + lean, ty + 2], [-3 + lean, ty], [-1 + lean, ty], [0 + lean, ty + 2], [2.5 + lean, ty + 2], [3 + lean, ty], [4.5 + lean, ty - .5], [6 + lean, ty + 2], [6 + lean * .5, ty + 6], [5.5, hy - 1], [-4.5, hy - 1]]);
   R(c, '#7c838f', -2.5 + lean, ty, 1.5, .5); R(c, '#7c838f', 3 + lean, ty, 1.5, .5); for (let i = 0; i < 4; i++) { const y = ty + 3.5 + i * 1.8, x = lean * (.9 - i * .2); R(c, PC[2], -4 + x, y + .5, 9.5, .5); for (let j = 0; j < 4; j++) R(c, '#767d89', -3.5 + x + j * 2.4, y, 1.5, .5); } // 몰리 끈
@@ -546,8 +547,8 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   const head = c => copHead(c, hx, y, see, KT);
   const gaze = L0.mag && !(o.act === 'tac') ? [lx, ly - 3] : at(4, 3), turnH = .3 * load + nod + see * (1 - load) * clamp(Math.atan2(gaze[1] - y - 3, gaze[0] - hx - 3) * .5, -.2, .5);
   if (Math.abs(turnH) > .02) { // 장전할 때는 장전구를, 잔탄을 확인할 때는 탄창을, 조준할 때는 조준점을 본다. 따로 그려 통째로 돌려야 틈이 생기지 않는다
-    let h = HEAD; if (c.ink) { h = HEADINK ||= new Ink.Brush(24, 24); h.wipe(); } else { h.setTransform(HD, 0, 0, HD, 0, 0); h.clearRect(0, 0, 24, 24); } // 먹(ink.js)으로 그릴 때 HEAD를 쓰면 처음 읽은 머리가 계속 나온다
-    h.translate(12 - hq(hx), 16 - hq(y + 7)); head(h); c.save(); c.translate(hq(hx), hq(y + 7)); c.rotate(turnH); blit(c, c.ink ? { width: h.w, height: h.h, px: { w: h.w, h: h.h, d: h.d } } : h.canvas, -12, -16); c.restore();
+    let h = HEAD; if (c.ink) { h = HEADINK ||= new Ink.Brush(24, 24); h.m = c.m ? h.mm ||= new Uint8Array(h.w * h.h) : null; h.wipe(); } else { h.setTransform(HD, 0, 0, HD, 0, 0); h.clearRect(0, 0, 24, 24); } // 먹(ink.js)으로 그릴 때 HEAD를 쓰면 처음 읽은 머리가 계속 나온다
+    h.translate(12 - hq(hx), 16 - hq(y + 7)); head(h); c.save(); c.translate(hq(hx), hq(y + 7)); c.rotate(turnH); blit(c, c.ink ? { width: h.w, height: h.h, px: { w: h.w, h: h.h, d: h.d, m: h.m } } : h.canvas, -12, -16); c.restore();
   } else head(c);
   copNeck(c, hx, y, KT);
   // 총과 앞팔

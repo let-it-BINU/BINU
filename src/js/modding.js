@@ -2,7 +2,7 @@
 // 작전 준비와 캠페인(raid.js), 방어의 상점(shop.js)이 함께 쓴다. 부르는 쪽은 host를 넘긴다
 // host: { type: 지금 총, guns: [{ type, t }], set(type), m: 단 부착물, need: 비울 수 없는 자리, std: 처음부터 달려 있는 부착물, own(slot, q): 이미 가졌는가, coins: 가진 코인(없으면 값을 받지 않는다), put(slot, id), spec(type, m) → { d, fx }, foot: 아래에 적는 글, done, back(), reset(), msg: 잠깐 띄우는 글, clock: 오른쪽 위의 글 }
 const Modding = (() => {
-  const BW = 66, BH = 42, CAT = { sight: 1, barrel: 2, guard: 2, muzzle: 1, fore: 1, laser: 1, grip: 2, stock: 2, mag: 0, ammo: 0 }, CNAME = ['필수 부품', '기능 부품', '장비 부품'], CCOL = ['#4a9be8', '#e8edf2', '#7ee06a'], LINE = ['rgba(74,155,232,.75)', 'rgba(214,220,230,.6)', 'rgba(126,224,106,.65)'];
+  const BW = 66, BH = 42, CAT = { mount: 2, sight: 1, barrel: 2, guard: 2, muzzle: 1, fore: 1, laser: 1, grip: 2, stock: 2, mag: 0, ammo: 0 }, CNAME = ['필수 부품', '기능 부품', '장비 부품'], CCOL = ['#4a9be8', '#e8edf2', '#7ee06a'], LINE = ['rgba(74,155,232,.75)', 'rgba(214,220,230,.6)', 'rgba(126,224,106,.65)'];
   // 붙는 점: 큰 그림(drawGunBig)의 자리. 새 총을 더하면 여기에도 적는다. 없으면 MOUNT의 자리를 쓴다. low: 칸을 총 아래에 놓는 자리
   const LOW = ['grip', 'mag', 'ammo', 'fore', 'guard'], AT = {
     rifle: { b115: { muzzle: [236, 16], barrel: [216, 16] }, b103: { muzzle: [224, 16], barrel: [209, 16] }, barrel: [236, 16], guard: [178, 21], sight: [98, 7], muzzle: [268, 16], fore: [154, 25], laser: [186, 16], grip: [75, 48], stock: [36, 17], mag: [122, 56], ammo: [114, 18] },
@@ -21,7 +21,7 @@ const Modding = (() => {
     m45: { sight: [14, 0], muzzle: [127, 10], laser: [100, 29], grip: [14, 58], mag: [0, 92], ammo: [54, 6], low: ['mag', 'grip', 'laser'] },
     pistol: { sight: [12, 0], muzzle: [121, 8], laser: [104, 24], grip: [24, 52], mag: [14, 80], ammo: [58, 7], low: ['mag', 'grip', 'laser'] }
   };
-  const lowOf = t => (AT[t] && AT[t].low) || LOW, atOf = (t, s, m) => (s === 'barrel' && m && m.guard === 'ris2' && m.barrel && [m.barrel === 'b115' ? 224 : 226, 16]) || (s === 'barrel' && m && m.guard && !m.barrel && [255, 16]) || (m && m.barrel && AT[t] && AT[t][m.barrel] && AT[t][m.barrel][s]) || (s === 'mag' && m && m.mag === 'soft' && [131, 56]) || (AT[t] && AT[t][s]) || (MOUNT[t] && MOUNT[t][SEAT[s]]) || [100, 20], spot = (t, s, m) => { const k = s === 'laser' && m.laser && lzGun(t) && (LZDEV[m.laser] || 'lamp'); if (!k) return atOf(t, s, m); const r = lzOn(t, m, 'top') === k ? 'top' : 'side', [x, y] = lzAt(t, k, r, m); return [x, r === 'top' ? y - 6 : y]; }, can = (t, s) => MODS[t][s].length > 0;
+  const lowOf = t => (AT[t] && AT[t].low) || LOW, atOf = (t, s, m) => s === 'mount' ? [MOUNT[t].sight[0] - 18, MOUNT[t].sight[1] + 1] : (s === 'barrel' && m && m.guard === 'ris2' && m.barrel && [m.barrel === 'b115' ? 224 : 226, 16]) || (s === 'barrel' && m && m.guard && !m.barrel && [255, 16]) || (m && m.barrel && AT[t] && AT[t][m.barrel] && AT[t][m.barrel][s]) || (s === 'mag' && m && m.mag === 'soft' && [131, 56]) || (AT[t] && AT[t][s]) || (MOUNT[t] && MOUNT[t][SEAT[s]]) || [100, 20], spot = (t, s, m) => { const k = s === 'laser' && m.laser && lzGun(t) && (LZDEV[m.laser] || 'lamp'); if (!k) return atOf(t, s, m); const r = lzOn(t, m, 'top') === k ? 'top' : 'side', [x, y] = lzAt(t, k, r, m); return [x, r === 'top' ? y - 6 : y]; }, can = (t, s) => MODS[t][s].length > 0;
   let open = '', show = [true, true, true], host = null, pose = null, sleep = 0; // open: 펼친 자리, show: 종류마다 보이는가, pose: 총이 놓인 자리(부드럽게 옮긴다)
   // ---------- 그림 ----------
   const GW = 380, GHH = 190, OX = 44, OY = 44, guns = new Map(), icons = new Map(); // 총을 작은 그림판에 한 번 그리고 크게 옮긴다
@@ -53,7 +53,7 @@ const Modding = (() => {
     } return out;
   }
   const textW = s => { cx.save(); cx.font = '10px G9'; const w = Math.ceil(cx.measureText(s).width); cx.restore(); return w; };
-  const items = h => { const l = MODS[h.type][open]; return h.need.includes(open) ? l : [null, ...l]; }, live = h => { if (open && !(can(h.type, open) && slotOn(h.type, h.m, open))) open = ''; };
+  const items = h => { const l = MODS[h.type][open].filter(q => open !== 'sight' || sightOk(h.type, h.m, q.id)); return h.need.includes(open) ? l : [null, ...l]; }, live = h => { if (open && !(can(h.type, open) && slotOn(h.type, h.m, open))) open = ''; };
   const gapOf = l => l.length > 8 ? 2 : 4; // 칸이 아홉이면 사이를 좁혀 화면 안에 둔다
   function panel(h) { const q = boxes(h).find(b => b.s === open), l = items(h), w = Math.max(l.length * (BW + gapOf(l)) + 4, 200, ...l.map(q => q ? textW(partText(h.type, open, q, h.m)) + 14 : 0)); return { l, low: q.low, w, h: BH + 32 + rows(h), x: Math.round(clamp(q.x + BW / 2 - w / 2, q.low ? 180 : 8, 632 - w)), y: q.low ? 230 : 60 }; }
   // ---------- 자리 옮기기(slide.js) ----------

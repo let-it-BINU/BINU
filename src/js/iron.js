@@ -31,4 +31,4 @@ const IRON = {
     q.P(c, GUNK, [[292, 107], [296, 88], [308, 74], [346, 74], [359, 88], [360, 107]]); q.P(c, ['#8b9099', '#5b5f68', '#3b3e45', '#2b2d33'], [[295, 105], [299, 89], [310, 77], [345, 77], [356, 89], [357, 105]]); q.O(c, GUNK, 326, 91, 12, 9.5); q.O(c, '#a9b0bb', 326, 91, 8, 6.6); q.O(c, '#2b2d33', 327, 91, 3); q.L(c, '#b4b9c2', 311, 78, 344, 78); q.pin(c, 350, 98);
   }
 };
-const ironBig = (c, g, k = g.type) => { if (!opticOn(g.mods)) bigDraw(c, k + 'iron', IRON[k]); }; // 총몸을 그린 바로 뒤에 부른다
+const ironBig = (c, g, k = g.type) => { if (!ironOff(g.type, g.mods)) bigDraw(c, k + 'iron', IRON[k]); }; // 총몸을 그린 바로 뒤에 부른다

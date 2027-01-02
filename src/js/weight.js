@@ -38,7 +38,7 @@ const PARTG = {
   mk14: { muzzle: { can: 550 }, mag: { ext: 1320 } }, // SIG SLX762 19.4온스를 빌림, 채운 D-50 4.5파운드
   g28: { guard: { mlok: -180 }, stock: { slim: -120 }, muzzle: { can: 550 }, mag: { short: -270 } }, // ~핸드가드, ~개머리판
   mp5: { muzzle: { can: 370 }, stock: { pad: 80, fix: -60 }, grip: { ergo: 25 }, mag: { ext: 700 } }, // B&T 기관단총용 370g. 나머지는 ~
-  k2: { guard: { c1: 180, grunt: 160 }, muzzle: { can: 480 }, stock: { c1: 60 }, mag: { ext: 790 } }, k1: { guard: { ris: 190, opc: 140 }, muzzle: { can: 480 }, mag: { ext: 790 } }, // K2C1은 3.6kg. Grunt 358g에서 폴리머 덮개 ~200g을 뺌. ~OPC. ~나머지
+  k2: { guard: { c1: 180, grunt: 160 }, muzzle: { can: 480 }, stock: { c1: 60 }, grip: { advk: 15 }, mag: { ext: 790 } }, k1: { grip: { advk: 15 }, guard: { ris: 190, opc: 140 }, muzzle: { can: 480 }, mag: { ext: 790 } }, // K2C1은 3.6kg. Grunt 358g에서 폴리머 덮개 ~200g을 뺌. ~OPC. ~나머지
   g3: { guard: { ras: 250 }, muzzle: { can: 550 }, stock: { a4: 320 }, mag: { ext: 1320 } }, // G3A4는 4.7kg. 드럼은 Mk.14의 것을 빌림
   mk17: { muzzle: { can: 550 }, stock: { ssr: 560 }, mag: { ext: 150 } }, // ~
   ump: { muzzle: { can: 480 }, mag: { short: -330 } }, // ~
@@ -52,7 +52,7 @@ const PARTG = {
 };
 // ---------- 개머리판: 개머리판의 무게와, 총마다의 [기본 개머리판, AR 개머리판을 달 때 더하는 관과 어댑터] ----------
 const STOCKG = { m4: 215, crane: 346, prs: 788, slk: 221, moe: 238, pt1: 522, pt3: 550, sl: 479 }, ARTUBE = ['m4', 'crane', 'prs', 'slk', 'moe']; // SOPMOD 12.2온스, PRS 27.8온스, SL-K 7.8온스, MOE 8.4온스, PT-1 18.4온스, SL 16.9온스. ~M4
-const STOCKBASE = { k1: [330, 180], rifle: [215, 0], mcx: [454, 230], m7: [454, 230], mk14: [346, 0], g28: [450, 0], m249: [600, 110], ak74: [380, 200], ks12: [420, 0] }; // ~
+const STOCKBASE = { k1: [330, 180], k2: [450, 210], rifle: [215, 0], mcx: [454, 230], m7: [454, 230], mk14: [346, 0], g28: [450, 0], m249: [600, 110], ak74: [380, 200], ks12: [420, 0] }; // ~
 function partG(t, s, id, m = {}) { // 이 부착물을 달면 늘어나는 무게. 적지 않은 것은 undefined
   if (!id) return 0; if (s === 'guard' && t === 'rifle' && m.barrel) return { mk16: 81, ris2: 138 }[id]; // 짧은 총열에는 짧은 핸드가드: Mk16 9.3인치 11.74온스, ~RIS II 9.5인치
   if (s === 'fore' && (t === 'mcx' || t === 'm7' || MLOKED[t] && m.guard === MLOKED[t])) { const g = { ang: 34, rvg: 40, kag: 27 }[id]; if (g) return g; } // AFG M-LOK 1.2온스, MVG 1.4온스, KAG M-LOK 0.95온스

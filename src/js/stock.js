@@ -13,7 +13,7 @@ const STOCKS = {
   mcx: { '': { lo: -2, hi: 2, front: 42, art: c => { V(c, ['#6a6f79', '#3b3e46', '#24262b', '#17181b'], 26, 14.5, 17, 7.5); R(c, '#8d939f', 26, 15, 17, .5); }, small: 41 }, ...tubeS('sl slk moe', { ...TAR, seam: 50, tube: [51, 13.5, 7.5, TUBEC], small: 50 }) },
   m7: { ...tubeS(' crane slk moe', { ...TAR, front: 55.5, art: c => m7Tube(c), hand: [14.8, 9.5, ['#c0a070', '#86693f', '#3d2d18']], small: 56.5 }) }, g28: { ...tubeS(' slim slk moe', { ...TAR, tube: [56, 14.5, 8, TUBEC], small: 54 }) },
   mk14: { '': { lo: -2, hi: 1, seam: 36, y0: 18, small: 41 }, ...tubeS('crane slk moe', { ...TAR, tube: [44, 24, 7.5, TUBEC], small: 43 }) },
-  k2: { c1: { ...TAR, seam: 57, art: c => k2C1Tube(c), hand: [15.5, 8.5, ['#6d6b55', '#4f4d3c', '#29281f']], small: 57 } }, k1: { '': { lo: -1, hi: 3, mm: 37, small: 55 }, ...tubeS('crane slk moe', { ...TAR, tube: [54, 14.5, 8, TUBEC], small: 54 }) },
+  k2: { c1: { ...TAR, seam: 57, art: c => k2C1Tube(c), hand: [15.5, 8.5, ['#6d6b55', '#4f4d3c', '#29281f']], small: 57 }, ...tubeS('crane slk moe', { ...TAR, tube: [56, 13, 8, TUBEC], small: 56 }) }, k1: { '': { lo: -1, hi: 3, mm: 37, small: 55 }, ...tubeS('crane slk moe', { ...TAR, tube: [54, 14.5, 8, TUBEC], small: 54 }) },
   g3: { a4: { lo: 0, hi: 2, mm: 75, seam: 55, small: 55 } }, mk17: { '': { lo: -2, hi: 3, mm: 12.7, parts: [c => scRear(c), c => scCase(c)], hand: [12.5, 15.5, ['#c9a473', '#a68157', '#765a3b']], small: 29 } },
   mp5: { ...tubeS(' pad', { lo: 0, hi: 2, mm: 70, seam: 40, small: 30 }) }, m1014: { ...tubeS(' pad', { lo: 0, hi: 2, slope: -.6, small: 52 }) },
   m249: { para: { lo: 0, hi: 1, mm: 100, seam: 36, under: true, small: 36 }, ...tubeS('crane slk moe', { ...TAR, tube: [68, 16, 7.5, TUBEC], small: 60 }) },

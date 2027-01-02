@@ -91,7 +91,7 @@ function move(e, dt) {
 const bump = (x, y = 0, r = 0) => { const v = G.p.v; v.vx += x; v.vy += y; v.vr += r; };
 function motion(dt, dir) {
   const p = G.p, v = p.v, da = clamp(p.aim - v.aim, -.08, .08); v.aim = p.aim; v.vy += da * p.face * 60; // 조준을 옮기면 총이 조금 늦게 따라온다
-  for (const [a, b, k, c] of [['x', 'vx', 520, 27], ['y', 'vy', 460, 24], ['r', 'vr', 430, 23]]) { v[b] += (-k * v[a] - c * v[b]) * dt; v[a] += v[b] * dt; }
+  for (const [a, b, k, c] of [['x', 'vx', 520, 27], ['y', 'vy', 460, 24], ['r', 'vr', 430, 23]]) { v[b] += (-k * v[a] - c * v[b]) * dt; v[a] += v[b] * dt; if (Math.abs(v[a]) < .01 && Math.abs(v[b]) < .2) v[a] = v[b] = 0; } // 다 가라앉으면 멎는다
   const run = Math.abs(p.vx) > 8 ? Math.sign(p.vx) * p.face : 0, want = (p.sprint ? formOf(cur()) === 'pistol' ? 4.5 : 3.5 : p.crouch > .5 ? 2 : run * (p.focus > .5 ? .5 : 1.2)) + (p.sprint ? 0 : p.hip * 1.2) - p.hurt * 3.5; p.lean += (want - p.lean) * Math.min(1, dt * 11); // 달리면 앞으로, 뒷걸음이면 뒤로 기운다
 }
 const BUMP = { magIn: [0, -95, -.5], magOut: [0, 45, .25], tap: [0, -110, -.7], back: [70, 0, -.3], fwd: [-75, 0, .5], lock: [40, 0, -.3], slap: [-35, 130, .8], shellIn: [0, -60, -.4], dual: [0, -50, 0] };
@@ -591,7 +591,7 @@ function hudGun(c) {
 }
 function hudHand(c) { // 오른쪽: 왼손
   const g = cur(), v = g.inv;
-  R(c, '#1b1e27', 430, PY + 5, 68, 60); T(c, g.d.belt && g.peek ? '탄통' : '왼손', 434, PY + 17, '#8790a3'); const hm = g.peek || v.hand; if (hm) { c.save(); c.beginPath(); c.rect(430, PY + 19, 68, 46); c.clip(); if (g.mods.mag === 'pmag') { c.translate(456, PY + 34.5); c.scale(.58, .58); } else { c.translate(458, PY + (g.fam === 'pistol' ? 26 : 23)); c.scale(.62, .62); } /* PMAG는 총 속에 드는 목까지 그려 길다 */ if (KIT[g.type] && KIT[g.type].neck && (!g.mods.mag || g.mods.mag === 'spring')) c.translate(0, KIT[g.type].neck); drawMag(c, g.type, hm.n, g.d.cap, true, g.mods.mag, g.mods.ammo); c.restore(); } else if (g.mot === 'hand') T(c, g.isTube && !g.semi ? '펌프질' : '당기는 중', 434, PY + 42, '#cfd6e2'); else if (g.act) T(c, g.act.label, 433, PY + 42, '#cfd6e2', 9); else T(c, '비어 있음', 434, PY + 42, '#4d5464');
+  R(c, '#1b1e27', 430, PY + 5, 68, 60); T(c, g.d.belt && g.peek ? '탄통' : '왼손', 434, PY + 17, '#8790a3'); const hm = g.peek || v.hand; if (hm) { c.save(); c.beginPath(); c.rect(430, PY + 19, 68, 46); c.clip(); if (g.mods.mag === 'pmag') { c.translate(456, PY + 34.5); c.scale(.58, .58); } else { c.translate(458, PY + (g.fam === 'pistol' ? 26 : 23)); c.scale(.62, .62); } /* PMAG는 총 속에 드는 목까지 그려 길다 */ c.translate(0, magNeck(g.type, g.mods.mag)); drawMag(c, g.type, hm.n, g.d.cap, true, g.mods.mag, g.mods.ammo); c.restore(); } else if (g.mot === 'hand') T(c, g.isTube && !g.semi ? '펌프질' : '당기는 중', 434, PY + 42, '#cfd6e2'); else if (g.act) T(c, g.act.label, 433, PY + 42, '#cfd6e2', 9); else T(c, '비어 있음', 434, PY + 42, '#4d5464');
   if (g.act) { R(c, '#0b0d12', 433, PY + 59, 62, 4); R(c, '#ffcf6b', 433, PY + 59, 62 * g.act.t / g.act.dur, 4); }
 }
 function hudPouch(c) { // 주머니

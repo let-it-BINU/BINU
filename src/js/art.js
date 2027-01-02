@@ -210,8 +210,7 @@ function magShape(c, type, kind, n, am = 'r') {
     P(c, ['#b3a299', '#8a7a72', '#6b5d56'], body); for (let i = 0; i < 7; i++) { const y = -.5 + i, x = 3 + Math.max(0, y - 2) * .22, on = i / 7 < n / 30; R(c, on ? '#e3b45c' : '#5d5049', x, y, 1.5, .5); if (on) R(c, tip[1], x + 1.5, y, .5, .5); R(c, '#5a4c45', x - .5, y + .5, 3, .5); }
     L(c, '#dccfc7', 2.3, -1.5, 2.4, 2.5, .5); L(c, '#dccfc7', 2.4, 2.5, 3.4, 7, .5); L(c, '#40362f', 5.3, -1.5, 5.4, 2, .5); L(c, '#40362f', 5.4, 2, 6.5, 6.8, .5); R(c, '#cbbdb4', 2, -2, 3.5, .5); P(c, ['#5d616a', '#17181b'], [[2.9, 7.2], [7, 6.6], [7.2, 7.6], [3.1, 8.3]]); return;
   }
-  // STANAG: 앞으로 휜 회색 알루미늄, 세로 골 두 줄
-  P(c, ['#9a9fa8', '#6a6e76', '#43464d'], body); L(c, '#c9ced6', 2.3, -1.5, 2.4, 2.5, .5); L(c, '#c9ced6', 2.4, 2.5, 3.4, 7, .5); for (const x of [3.3, 4.6]) { L(c, '#24262b', x, -.5, x + .1, 2.5, .5); L(c, '#24262b', x + .1, 2.5, x + 1, 6.5, .5); } L(c, '#8d929b', 4, -.5, 4.1, 2.5, .5); L(c, '#8d929b', 4.1, 2.5, 5, 6.5, .5); R(c, '#d3d8df', 2, -2, 3.5, .5); R(c, '#2e3035', 2, -1, 3.5, .5); P(c, ['#5d616a', '#1c1d21'], [[3, 7.2], [6.9, 6.7], [7, 7.4], [3.1, 8]]);
+  { const o = bigDraw(null, 'stanagSmall' + (n > 0) + am, b => kdStanag(b, n > 0 ? 30 : 0, false, '', am)), G = kitMap('rifle'); kitShrink(c, o.img, G.x(M4MAG[0] - o.x0), G.y(M4MAG[1] - 48) - 1.3, G.r, 1.37); } // STANAG: 큰 그림을 줄인다(kit.js)
 }
 function magSprite(type, kind, n, am) { // 어두운 테두리를 두른 탄창 한 개
   if (/^m249/.test(type)) n = 0;
@@ -609,6 +608,8 @@ function pmag(c, n, am) {
 }
 const n0 = (n, e) => e ? 6 : 3; // 잔탄 확인창 한 칸의 발수
 const TIPC = { r: '#c0713f', ap: '#30333a', hp: '#f0c8a8' }; // 잔탄 확인창에 보이는 탄두의 색
+const M4MAG = [108.5, 39.5]; // M4A1의 STANAG 탄창이 꽂히는 자리: 삽입구의 앞뒤 가운데, 아래 끝
+const magNeck = (type, kind) => kind && kind !== 'spring' ? 0 : type === 'rifle' ? 13.5 : KIT[type] && KIT[type].neck || 0; // 총 속에 드는 목까지 그리는 탄창: 원점 위로 나온 길이
 function drawMag(c, type, n, cap, open, kind, am = 'r') { // open: 손에 든 탄창은 잔탄 확인창이 보인다. kind: 탄창 파츠, am: 탄종
   if (KIT[type] && KIT[type].mag) KIT[type].mag(c, n, cap, open, kind, am); else if (type === 'pistol') { gxMag(c, n, cap, open, kind, am);
   } else if (type === 'mp5') { // MP5: 앞으로 휜 30발 탄창. 50발 드럼은 아래에 둥근 통이 달린다
@@ -650,12 +651,7 @@ function drawMag(c, type, n, cap, open, kind, am = 'r') { // open: 손에 든 �
     for (let i = 0; i < 10; i++) { const y = 5 + i * 3.6, x = 3.5 + sh(y), on = i * 3 < n; R(c, on ? '#4a3d35' : '#5d5049', x, y - .5, 17.5, 3.5); if (on) { V(c, ['#e3bb6c', '#8f6528'], x + .5, y, 12, 2.5); R(c, { r: '#a9683c', ap: '#26272b', hp: '#d9ae90' }[am], x + 12.5, y + .5, 3.5, 1.5); } } // 비치는 탄. 세 발에 한 칸
     c.save(); c.globalAlpha = open ? .16 : .34; P(c, '#8a7a72', Q); c.restore(); for (let i = 0; i < 5; i++) { const y = 8.5 + i * 7, k = sh(y); L(c, '#40362f', 2 + k, y, 22 + k, y - 1, .5); L(c, '#b8a79e', 2 + k, y + .5, 22 + k, y - .5, .5); L(c, 'rgba(48,40,36,.75)', 4 + k, y + 5, 20 + k, y + 1, .5); } L(c, '#40362f', 12, 4, 12.5, 14, .5); L(c, '#40362f', 12.5, 14, 17, 41, .5); // 엇갈린 갈빗대
     L(c, '#c9bab1', .5, 1, 1.5, 17, .5); L(c, '#c9bab1', 1.5, 17, 6.5, 43.5, .5); L(c, '#30272a', 22.5, 2, 22.8, 13, .5); L(c, '#30272a', 22.8, 13, 27.5, 40, .5); V(c, ['#a5968e', '#64574f'], 0, 0, 23, 2.5); P(c, ['#53565e', '#2a2c31', '#17181b'], [[4.5, 44], [29, 39.5], [30.5, 43.5], [6, 48]]); L(c, '#8d939f', 5.5, 44.5, 28.5, 40.5, .5); if (n > 0) round(c, 1, -4, 23, am);
-  } else if (!kind) { // STANAG: 검정 30발 탄창. 앞으로 휘고, 옆면에 긴 세로 골이 세 줄 있다
-    const Q = ['#8b9099', '#5c6068', '#43464d', '#2e3035'], bend = y => y < 15 ? y * .03 : .45 + (y - 15) * .19; P(c, Q, [[0, 0], [23, 0], [23.3, 14], [27, 37], [5.5, 41.5], [1, 17]]);
-    for (const x of [3.5, 10, 16.5]) for (let y = 6; y < 38 - x * .15; y += .5) { const X = hq(x + bend(y)); R(c, '#17181c', X, y, 1, .5); R(c, '#33353b', X + 1, y, 2, .5); R(c, '#a5aab3', X + 3, y, .5, .5); } for (let y = 6; y < 37; y += .5) R(c, 'rgba(230,236,246,.16)', hq(8 + bend(y)), y, 1, .5); // 길게 눌러 찍은 골과 번들거리는 면
-    L(c, '#c5cad3', .5, 1, 1.5, 17, .5); L(c, '#c5cad3', 1.5, 17, 6, 40.5, .5); L(c, '#121317', 22.5, 2, 22.8, 14, .5); L(c, '#121317', 22.8, 14, 26.5, 36.5, .5); R(c, '#c5cad3', 0, 0, 23, .5); R(c, '#17181c', 0, 2.5, 23, .5); R(c, '#7e828a', 0, 3, 23, .5); for (let i = 0; i < 8; i++) R(c, 'rgba(200,206,218,.45)', 4 + hash(i) * 18, 8 + hash(i + 7) * 26, 1.5, .5);
-    P(c, '#0c0d10', [[4.2, 40.8], [28, 36], [29, 38.5], [5.2, 44.8]]); P(c, ['#8b9099', '#3a3d43', '#1f2024'], [[4.7, 41.5], [28, 36.7], [28.5, 38.4], [5.6, 44]]); L(c, '#b0b5be', 5, 41.7, 27.8, 37, .5); L(c, '#17181c', 10, 42, 24, 39, .5); if (n > 0) round(c, 1, -4, 23, am); // 밑판
-    if (open) for (let i = 0; i < 4; i++) { const y = 6 + i * 8.5, x = 11 + Math.max(0, y - 14) * .17, on = i * 8 < n; R(c, '#0c0d0f', x - .5, y - .5, 4, 4); if (on) { V(c, ['#fbe09a', '#a8752c'], x, y, 3, 3); } } // 잔탄을 보는 구멍
+  } else if (!kind) { kdStanag(c, n, open, kind, am); // STANAG 30발: 5.56mm 총이 모두 같은 그림을 쓴다(k2.js). 원점은 삽입구의 끝이고 위의 13.5칸은 총 속에 든다
   } else if (kind === 'ext') { // 60발 드럼 탄창(PMAG D-60): 옆모습 사진에서 잰 점을 30분의 1로 줄여 그린다. 앞으로 기운 넓은 통, 위아래의 두꺼운 테, 앞쪽의 장전 손잡이
     const X = x => hq((x - 125) / 30), Y = y => hq(8 + (y - 200) / 30), F = (a, l) => P(c, a, l.map(([x, y]) => [X(x), Y(y)])), S = (a, x, y, u, v) => L(c, a, X(x), Y(y), X(u), Y(v), .5);
     P(c, ['#5d626d', '#454952', '#3a3e47', '#33363e'], [[0, 0], [23, 0], [23.6, 7.5], [24.5, 12], [2, 16], [1.5, 14], [0, 13]]); R(c, '#9aa0ac', 0, 0, 23, .5); L(c, '#8d939f', .5, 1, .5, 12, .5); L(c, '#17181c', 22.5, 1, 23, 7, .5); R(c, '#1d1f24', 1, 2.5, 21, .5); // 목
@@ -848,7 +844,7 @@ function drawGunBig(c, g, x, y, kickX = 0) {
   if (!Art.ok) buildArt();
   const gm = g.mods, kindM = gm.mag, rk = gm.ammo || 'r', s = g.slide, a = g.act, k = a ? Math.min(1, a.t / a.dur) : 0, held = (g.mot === 'hand' || g.checking) && s > .02, tap = a && a.name === 'tap' ? Math.sin(k * 3.14) * 5 : 0;
   const sl = a && a.name === 'seal' ? sealAt(g.type, k, (x, y) => [x, y], [0, 0]) : null, nudge = sl ? sl.hit * (g.fam === 'shotgun' ? 5 : 4) : 0, press = sl ? sl.press : 0; // 폐쇄 확인: 친 방향으로 총이 밀린다
-  c.save(); c.translate(Math.round(x - kickX + nudge), Math.round(y - tap - (g.type === 'shotgun' ? nudge * .8 : 0))); if (sl) { c.translate(100, 30); c.rotate(sl.hit * (g.type === 'shotgun' ? -.012 : .012)); c.translate(-100, -30); } // 탄창 밑을 치면 총이 살짝 튄다
+  c.save(); c.translate(Math.round(x) + Math.round(nudge - kickX), Math.round(y - tap - (g.type === 'shotgun' ? nudge * .8 : 0))); if (sl) { c.translate(100, 30); c.rotate(sl.hit * (g.type === 'shotgun' ? -.012 : .012)); c.translate(-100, -30); } // 탄창 밑을 치면 총이 살짝 튄다
   const tac = a && a.name === 'tac' ? k : -1, seg = (a0, b0, t = tac) => ease(clamp01((t - a0) / (b0 - a0))), oldN = g.swapOld === null ? (g.mag ? g.mag.n : 0) : g.swapOld;
   const pair = drawM => { // 전술 재장전: 헌 탄창이 내려가 옆으로 빠지고, 새 탄창이 그 자리로 올라간다
     for (const [n, dx, dy] of [[oldN, -seg(.34, .5) * 36, seg(.12, .4) * 62], [g.inv.hand ? g.inv.hand.n : 0, 36 - seg(.4, .54) * 36, 62 - seg(.52, .8) * 62]]) { c.save(); c.translate(Math.round(dx), 0); drawM(n, dy); c.restore(); }
@@ -897,7 +893,7 @@ function drawGunBig(c, g, x, y, kickX = 0) {
     const hx = hq(146.5 - s * 26 + nudge * .4); P(c, '#0b0c0f', [[hx - 2.5, 11.5], [hx - 1, 10], [hx + 2, 10], [hx + 3, 11.5], [hx + 3, 15], [hx + 1.5, 16.5], [hx - 1.5, 16.5], [hx - 2.5, 15]]); P(c, ['#ffffff', '#c5cad3', '#7f8591', '#454952'], [[hx - 2, 12], [hx - .5, 10.5], [hx + 1.5, 10.5], [hx + 2.5, 12], [hx + 2.5, 14.5], [hx + 1, 16], [hx - 1, 16], [hx - 2, 14.5]]); R(c, '#24262c', hx, 11.8, 1, 2.6); R(c, '#eef1f5', hx - .5, 11.5, .5, 2.5); // 장전 손잡이
     c.save(); c.translate(akX(325), akY(67)); c.rotate({ safe: 0, auto: .17, semi: .33 }[g.mode]); P(c, '#0c0d10', [[-3, -2.5], [0, -3.2], [24.5, -6], [26.5, -4.5], [26, -2.5], [2.5, 2.5], [-1, 3], [-3, 1.5]]); P(c, ['#a5aab3', '#6c7078', '#43464d'], [[-2.5, -2], [0, -2.6], [24.5, -5.4], [25.8, -4.3], [25.4, -3], [2, 2], [-1, 2.4], [-2.5, 1]]); L(c, '#dfe4ec', 1, -2.3, 24, -5, .5); pin(c, 0, 0, 1.7); c.restore(); // 오른쪽 옆면의 긴 조정간. 위가 안전, 가운데가 연발, 아래가 단발
   } else if (g.fam === 'rifle') {
-    const drawM = (n, o) => { c.save(); if (kindM === 'pmag') { c.beginPath(); c.rect(40, 27, 88, 14.5); c.rect(40, 41.5, 140, 400); c.clip(); } /* 총 속에 든 긴 목이 배출구나 삽입구 앞으로 비치지 않게 */ c.translate(107 + hq(o * .12), hq(38 + o)); drawMag(c, g.type, n, g.d.cap, o > 20, kindM, rk); c.restore(); };
+    const own = g.type === 'rifle' && !kindM, drawM = (n, o) => { c.save(); if (own || kindM === 'pmag') { c.beginPath(); c.rect(40, 27, 88, 14.5); c.rect(40, 41.5, 140, 400); c.clip(); } /* 총 속에 든 긴 목이 배출구나 삽입구 앞으로 비치지 않게 */ c.translate((own ? M4MAG[0] : 107) + hq(o * .12), hq((own ? M4MAG[1] : 38) + o)); drawMag(c, g.type, n, g.d.cap, o > 20, kindM, rk); c.restore(); };
     const bx = 128 - s * 24, R4 = g.type === 'rifle'; if (!R4) mcxBolt(c, g, s, rk); else { R(c, '#08090c', 102, 13, 26, 12); c.save(); c.beginPath(); c.rect(102, -20, 26, 60); c.clip();
     if (g.mag && g.mag.n > 0 && g.mag.seated && s > .5) round(c, 105, 17.5, 21, rk);
     if (ch && s < .98) round(c, bx + 3, 15, 22, rk); if (g.jam === 'feed') round(c, 107, 16.5, 18, rk); if (g.jam === 'double') { round(c, 113, 13, 20, rk); round(c, 107, 17, 20, rk); }

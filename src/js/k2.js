@@ -12,7 +12,7 @@ function kdStanag(c, n, open, kind, am) {
   if (n > 0) round(c, .5, -17, 20, am); else R(c, '#50545c', 2, -14, 16, .5);
   if (open) for (let i = 0; i < 4; i++) { const v = .3 + i * .18, x = hq(X(.5, v)), y = hq(Y(.5, v)), on = i * 8 < n; R(c, '#0c0d0f', x - .5, y - .5, 4, 4); if (on) V(c, ['#fbe09a', '#a8752c'], x, y, 3, 3); } // 잔탄을 보는 구멍
 }
-const kdMag = (k, dx = 0) => (c, n, cap, open, kind, am) => { const draw = () => !kind || kind === 'spring' ? kdStanag(c, n, open, kind, am) : (c.translate(dx, kind === 'ext' ? -5 : 0), drawMag(c, 'rifle', n, cap, open, kind, am)); c.save(); if (k === 1) draw(); else grown(c, k, draw); c.restore(); }; // M4A1과 함께 쓰는 탄창
+const kdMag = (k, dx = 0, k2 = k, dy = 0) => (c, n, cap, open, kind, am) => { const own = !kind || kind === 'spring', z = own ? k : k2, draw = () => own ? kdStanag(c, n, open, kind, am) : (c.translate(dx, kind === 'ext' ? -5 : dy), drawMag(c, 'rifle', n, cap, open, kind, am)); c.save(); if (z === 1) draw(); else grown(c, z, draw); c.restore(); }; // M4A1과 함께 쓰는 탄창. dx, k2: M4A1의 그림을 빌리는 PMAG와 드럼을 그 총의 삽입구에 맞추는 자리와 크기, dy: PMAG의 어깨 테를 삽입구의 끝에 대는 높이
 function kdRis(c, t, x0, x1) { // K2C1의 레일 핸드가드. 점은 K2C1 사진의 것이고 x0(앞)에서 x1(뒤)까지다
   const S = { ...KDO, k: MOUNT[t].mm * K2MM, mm: MOUNT[t].mm }, q = kitPen(S, c), { B: b, line, shape } = q; shape(KDA, [[x0, 99], [x0 + 7, 94], [x1, 94], [x1, 133], [x0 + 7, 133], [x0, 129]]); q.rail(x1, x0 + 7, 88.5);
   for (let i = 0; i < 5; i++) { const x = x1 - 20 - i * 15; shape(['#1b1c20', '#0e0f11'], [[x, 106], [x + 7, 97], [x + 13, 97], [x + 6, 106]], .4); } for (let i = 0; i < 4; i++) shape(['#1b1c20', '#0e0f11'], [[x1 - 18 - i * 15, 120], [x1 - 9 - i * 15, 120], [x1 - 11 - i * 15, 127], [x1 - 20 - i * 15, 127]], .4); // 뒤쪽의 비스듬한 구멍
@@ -120,7 +120,7 @@ const kdHandle = (X, Y, go, r, f, e = 0) => (q, c, g, h, s) => {
   dot(KITK, r + .5); dot(['#5d6069', '#383a41', '#1e1f23'], r); dot('#101114', r * .68); dot(['#1b1c20', '#3b3d44', '#5d6069'], r * .46, .25); R(c, '#9298a3', x - r * .55, Y - r + .5, r * .9, .5); // 머리와 가운데의 움푹한 자리
 };
 const KDBOLT = ['#a5a39c', '#8a8882', '#6d6b66', '#53514d', '#3a3937']; // 인산염 처리를 한 노리쇠뭉치
-kitGun('k2', { can: 5, k: .127, x0: 325, y0: 180, body: k2Body, vary: m => mitsOf('k2', m) ? 'G' : k2Rail(m) ? 'R' : '', mag: kdMag(.3 / .328, -1.5), ext: 60, magAt: [114.5, 33], neck: 12.5, magW: 20, magH: 40, lean: .1, go: 60, lip: 38, trig: [99.5, 30], port: [114.5, 12.5, 19, 4], round: 18, run: 31, bolt: KDBOLT, sel: [90.5, 24.5], selEnd: true, own: ['c1', 'advk'], tube: [56, 13, 8], adapter: k2Adapter,
+kitGun('k2', { can: 5, k: .127, x0: 325, y0: 180, body: k2Body, vary: m => mitsOf('k2', m) ? 'G' : k2Rail(m) ? 'R' : '', mag: kdMag(.3 / .328, -1.5), ext: 60, magAt: [114.5, 33], neck: 12.5, magW: 20, magH: 40, lean: .1, go: 60, lip: 38, trig: [99.5, 30], port: [114.5, 12.5, 19, 4], round: 18, run: 31, bolt: KDBOLT, sel: [90.5, 24.5], selEnd: true, own: ['c1', 'advk'], adapter: k2Adapter,
   pts: { mag: [130, 56], ammo: [124, 14], stock: [14, 26], grip: [76, 46], guard: [170, 18] }, hud: g => [g.mods.muzzle ? 120 : 140, g.mods.sight ? 28 : 21, .5], handle: kdHandle(131.5, 6.5, 31, 2.5, 12.5), over: true, knob: 1, pull: [131.5, 31, 6.5] });
 MODBIG.k2.stock = k2Stock; MODBIG.k2['stock.c1'] = k2C1Stock; MODBIG.k2.grip = c => kdGrip(c, 'k2'); MODBIG.k2['grip.advk'] = advkGrip('k2', 130, 264, .035); MODBIG.k2['muzzle.can'] = c => realCan(c, 'nt4', 271, 9, 49, 14);
 // ---------- K1A ----------
@@ -157,6 +157,6 @@ function k1Adapter(c) { // K1A의 철사 개머리판을 뺀 자리에 끼우는
   const a = X(422.5), b = Y(408); R(c, KITK, a - 1, b - 1, 2, 2); R(c, '#8f887c', a - .5, b - .5, 1, 1); // 옆의 고정 나사
 }
 IRON.k1 = c => kdHump(c, 'k1'); MOUNT.k1.under = kdUnder('k1');
-kitGun('k1', { can: 3.7, k: .1169, x0: 338, y0: 184, body: k1Body, vary: m => mitsOf('k1', m) ? 'O' : k2Rail(m) ? 'R' : '', mag: kdMag(1, -2.5), ext: 60, magAt: [115.7, 34.5], neck: 13.5, magW: 22, magH: 43, lean: .1, go: 62, lip: 42, trig: [99.5, 33], port: [115.5, 13.5, 21, 4], round: 20, run: 31, bolt: KDBOLT, sel: [90, 27.5], selEnd: true, own: ['advk'], tube: [54, 14.5, 8], adapter: k1Adapter,
+kitGun('k1', { can: 3.7, k: .1169, x0: 338, y0: 184, body: k1Body, vary: m => mitsOf('k1', m) ? 'O' : k2Rail(m) ? 'R' : '', mag: kdMag(1, -2.5), ext: 60, magAt: [115.5, 34.5], neck: 13.5, magW: 22, magH: 43, lean: .1, go: 62, lip: 42, trig: [99.5, 33], port: [115.5, 13.5, 21, 4], round: 20, run: 31, bolt: KDBOLT, sel: [90, 27.5], selEnd: true, own: ['advk'], adapter: k1Adapter,
   pts: { mag: [130, 58], ammo: [126, 15], stock: [4, 32], grip: [74, 52], guard: [172, 18] }, hud: g => [g.mods.muzzle ? 132 : 142, g.mods.sight ? 28 : 21, .5], handle: kdHandle(129.5, 7, 31, 2.75, 13, 1), over: true, knob: 1, pull: [129.5, 31, 7] });
 MODBIG.k1.stock = k1Stock; MODBIG.k1.grip = c => kdGrip(c, 'k1'); MODBIG.k1['grip.advk'] = advkGrip('k1', 114, 306, .055); MODBIG.k1['muzzle.can'] = c => realCan(c, 'nt4', 229, 9, 54, 14);

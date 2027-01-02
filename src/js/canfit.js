@@ -19,14 +19,14 @@ const CANS = {
   osprey: { guns: ['m45'], mm: [205, 44.5], draw: canMade(c => MODBIG.m45['muzzle.can'](c), 127, 10, MOUNT.m45.mm) },
   bt45: { guns: ['ump'], mm: [209, 45], draw: canReal('bt45', [209, 45]) }
 };
-const CANX = { rifle: 253, m249: 287, mcx: 219, k2: 271, k1: 229, mk14: 256, g28: 242, g3: 262, mk17: 268, hk416: 253, pistol: 125, m17: 127, mp5: 177.5, apc9: 212, mp9: mpX(1391), m45: 133, ump: 203 }; // 소음기의 뒤 끝. 소염기를 덮어 문다
+const CANX = { rifle: 259.5, m249: 287, mcx: 219, k2: 271, k1: 229, mk14: 256, g28: 242, g3: 262, mk17: 268, hk416: 253, pistol: 125, m17: 127, mp5: 177.5, apc9: 212, mp9: mpX(1391), m45: 133, ump: 203 }; // 소음기의 뒤 끝. 소염기를 덮어 문다
 const canOf = (t, id) => id === 'can' ? Object.keys(CANS).find(k => CANS[k].guns.includes(t)) || GUNS[t].ammo : id.slice(4); // 부착물 이름에서 제품으로. 표에 없는 것(산탄총, AK)은 구경마다 하나뿐이다
 const canSame = (t, id) => { const p = canOf(t, id); return Object.keys(MODS).filter(u => GUNS[u] && GUNS[u].ammo === GUNS[t].ammo).map(u => [u, MODS[u].muzzle.find(q => isCan(q.id) && canOf(u, q.id) === p)]).filter(q => q[1]).map(([u, q]) => [u, 'muzzle.' + q.id]); }; // 같은 소음기를 다는 모든 [총, 부착물]
 const canOwned = (t, slot, id, has) => slot === 'muzzle' && id === 'warden' ? WARDENS.some(u => has(u, 'muzzle.warden')) /* 구경이 달라도 한 제품이다 */ : slot === 'muzzle' && isCan(id) && canSame(t, id).some(([u, k]) => has(u, k)); // has(총, 부착물): 그 총의 것으로 샀는가
 const canScrew = (c, t) => { if (t !== 'pistol' && t !== 'm45') return; const [x, y] = MOUNT[t].muzzle, Y = t === 'pistol' ? 3 : 5.5; V(c, SLIDE, x, Y, 7, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', x + 1 + i * 1.3, Y, .5, 9.5); }; // 권총의 나사 총열
 const canEnd = (t, id) => (id === 'can' && (t === 'pistol' || t === 'm45') ? MOUNT[t].muzzle[0] /* 나사 총열까지 잰 길이 */ : CANX[t]) + CANS[canOf(t, id)].mm[0] * MOUNT[t].mm; // 큰 그림에서 소음기의 앞 끝
 const canHand = t => MOUNT[t].kind === 'side' ? .062 : MOUNT[t].mm * kitMap(t).r; // 손에 든 그림에서 1mm의 칸 수. 권총은 작은 그림의 배율이 따로라 장총의 것을 쓴다
-const canBack = t => MOUNT[t].muzzle[2] + (CANX[t] - MOUNT[t].muzzle[0]) * kitMap(t).r; // 손에 든 그림에서 뒤 끝
+const canBack = t => t === 'rifle' ? 29 /* 손으로 그린 소염기의 뒤 끝 */ : MOUNT[t].muzzle[2] + (CANX[t] - MOUNT[t].muzzle[0]) * kitMap(t).r; // 손에 든 그림에서 뒤 끝
 function canSmall(c, t, id, m) { // 손에 든 그림
   const M = MOUNT[t], r = canHand(t), p = canOf(t, id), [L, D] = CANS[p].mm, cut = t === 'rifle' || t === 'hk416' ? m4Cut(m)[1] : t === 'm17' && m.barrel === 'm18' ? .9 : 0, h = Math.max(2.4, D * r), x = canBack(t) - cut, tan = p === 'fnqd' ? [.12, CANT, '#e6d3ab'] : p === 'qd762' ? [.15, ['#c9c0b2', '#8d8578', '#4a443b'], '#e6dfd2'] : [.14];
   can2(c, x, M.muzzle[3] - h / 2 + (p === 'osprey' ? .5 : 0), L * r, h, ...tan);
@@ -35,7 +35,7 @@ for (const t in CANX) MODS[t].muzzle = MODS[t].muzzle.slice(); // K1A와 K2처�
 for (const p in CANS) { const S = CANS[p], from = S.guns[0], q = MODS[from].muzzle.find(q => q.id === 'can');
   for (const t in CANX) if (GUNS[t].ammo === GUNS[from].ammo && !S.guns.includes(t)) { const id = 'can-' + p, B = MODBIG[t], k = 'muzzle.' + id, y = t === 'm17' ? 9 : MOUNT[t].muzzle[1];
     MODS[t].muzzle.push({ ...q, id }); B[k] = c => { canScrew(c, t); S.draw(c, CANX[t], y, MOUNT[t].mm); }; (SMALLX[t] = SMALLX[t] || {})[k] = (c, m) => canSmall(c, t, id, m); PARTG[t].muzzle[id] = PARTG[from].muzzle.can; }
-  if (['nt4', 'rotex', 'fnqd', 'srd9'].includes(p)) for (const t of S.guns) { MODBIG[t]['muzzle.can'] = c => S.draw(c, CANX[t], MOUNT[t].muzzle[1], MOUNT[t].mm); CANLEN[t] = canTip(t, 'can'); } // 실물의 치수로 다시 그린다
+  if (['qdc', 'nt4', 'rotex', 'fnqd', 'srd9'].includes(p)) for (const t of S.guns) { MODBIG[t]['muzzle.can'] = c => S.draw(c, CANX[t], MOUNT[t].muzzle[1], MOUNT[t].mm); CANLEN[t] = canTip(t, 'can'); if (FITCAN.includes(t)) (SMALLX[t] = SMALLX[t] || {})['muzzle.can'] = (c, m) => canSmall(c, t, 'can', m); } // 실물의 치수로 다시 그린다
 }
 function canTip(t, id) { return canBack(t) + CANS[canOf(t, id)].mm[0] * canHand(t) - MUZZLE[t][0]; } // 총구에서 소음기 끝까지(손에 든 그림)
 const canLen = (t, id) => id === 'can' ? CANLEN[t] : id === 'warden' ? wardTip(t) : canTip(t, id);

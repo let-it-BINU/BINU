@@ -100,7 +100,7 @@ function scoutBig(c, mm, X, Y, base) { // 슈어파이어 M600 스카우트 라�
 const LZSIDE = {}; function lzAt(t, kind, rail, m) { // 그 레일에 다는 자리 [가운데 x, y]. 윗레일의 y는 레일의 윗면, 오른쪽은 기기의 가운데
   const M = MOUNT[t], al = onAlpha(m) && isAk(t), len = LZLEN[kind] * M.mm; if (rail === 'top') { const x = M.top[0] + (al ? 16 : onZen(m) && isAk(t) ? 14 : mitsOf(t, m) ? mitsOf(t, m).top[0] : 0) + 1, y = M.top[1] + (al ? 1.5 : onZen(m) && isAk(t) ? -1.5 : mitsOf(t, m) ? mitsOf(t, m).top[1] : rasUp ? -2.5 : 0); return kind === 'lamp' ? [x + (LZLEN.lamp - LZLEN.peq) / 2 * M.mm, y] : [x, y]; }
   if (kind === 'lamp') return t === 'mp5' ? LZDEV[m.laser] ? [163, 32.5] : [166, 18] : [M.side[0] + (mitsOf(t, m) ? mitsOf(t, m).lamp : 0), M.side[1] + ((mitsOf(t, m) || {}).sideY || 0)]; if (t === 'mp5') return [156, 15.5];
-  const r = LZSIDE[t] = LZSIDE[t] || RAILS[t]({}).side, h = len * .32; return [r[1] - r[0] > h * 2 ? clamp(M.side[0] - 5, r[0] + h, r[1] - h) : (r[0] + r[1]) / 2, M.side[1] + ({ ks12: 6, mp9: 9 }[t] || 0) + ((mitsOf(t, m) || {}).sideY || 0)]; // 옆 레일이 높은 두 총은 윗레일의 것을 가리지 않게 낮춰 단다
+  const r = LZSIDE[t] = LZSIDE[t] || RAILS[t]({}).side, h = len * .32; return [r[1] - r[0] > h * 2 ? clamp(M.side[0] - 5, r[0] + h, r[1] - h) : (r[0] + r[1]) / 2, M.side[1] + ({ ks12: 6, mp9: 9 }[t] || 0) + (t === 'rifle' ? risDown(m) / 2 : 0) + ((mitsOf(t, m) || {}).sideY || 0)]; // 옆 레일이 높은 두 총은 윗레일의 것을 가리지 않게 낮춰 단다
 }
 function laserBig(t, c, id, m) {
   const M = MOUNT[t], q = { ...m, laser: id }, one = (rail, kind) => { const [x, y] = lzAt(t, kind, rail, q); if (rail === 'top') { if (M.rest) M.rest(c, true); kind === 'lamp' ? scoutBig(c, M.mm, x, y - 21 * M.mm, y) : LZDRAW[kind].side(c, M.mm, x, y); } else kind === 'lamp' ? scoutBig(c, M.mm, x, y) : LZDRAW[kind].top(c, M.mm, x, y); };

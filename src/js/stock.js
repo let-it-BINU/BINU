@@ -6,21 +6,22 @@
 //   parts가 함수 하나이면 (c, 칸)을 받아 그 자리의 모습을 통째로 그린다. 손에 든 그림도 그것을 줄여 쓴다(f5.js)
 //   front: 이음매(seam) 없이 통째로 움직이는 개머리판의 앞 끝 x
 //   art: 총에 고정된 튜브를 통째로 그리는 함수. 개머리판이 물러난 만큼만 드러난다(개머리판 그림에는 튜브를 넣지 않는다). hand: 손에 든 그림에서 그 튜브의 [윗변 y, 높이, 색]
+//   buf: AR의 스톡튜브를 쓰는 개머리판(tube.js). true는 함께 쓰는 관이고, 함수는 그 총의 관이다. self: 손에 든 그림도 제 함수가 길이에 맞춰 그린다(buf도 그렇다)
 //   tube: [앞 끝 x, 윗변 y, 높이, 색] 늘렸을 때 드러나는 관. slope: 관이 기운 만큼 오르내린다. small: 손에 든 그림에서 자르는 곳(큰 그림의 x)
 const PT1ROD = { lo: -3, hi: 0, tube: [7, 17, 9, ['#2d3037', '#747a86', '#3b3e46', '#17181c', '#4a4e57', '#25272d']] };
-const TUBEC = ['#747a86', '#a1a7b2', '#565b65', '#3b3e46', '#25272d'], TAR = { lo: -5, hi: 0 }, tubeS = (l, q) => Object.fromEntries(l.split(' ').map(k => [k, q]));
+const TAR = { lo: -5, hi: 0, buf: true }, TAR6 = { lo: -3, hi: 2, buf: true }, /* TAR: 끝까지 줄인 것이 기본 자리. TAR6: 두 칸 늘린 것이 기본 자리(M4A1, MCX) */ tubeS = (l, q) => Object.fromEntries(l.split(' ').map(k => [k, q]));
 const STOCKS = {
-  rifle: { '': { ...TAR, small: 57 }, ...tubeS('crane slk moe', { ...TAR, small: 57 }) },
-  mcx: { '': { lo: -2, hi: 2, front: 42, art: c => { V(c, ['#6a6f79', '#3b3e46', '#24262b', '#17181b'], 26, 14.5, 17, 7.5); R(c, '#8d939f', 26, 15, 17, .5); }, small: 41 }, ...tubeS('sl slk moe', { ...TAR, seam: 50, tube: [51, 13.5, 7.5, TUBEC], small: 50 }) },
-  m7: { ...tubeS(' crane slk moe', { ...TAR, front: 55.5, art: c => m7Tube(c), hand: [14.8, 9.5, ['#c0a070', '#86693f', '#3d2d18']], small: 56.5 }) }, g28: { ...tubeS(' slim slk moe', { ...TAR, tube: [56, 14.5, 8, TUBEC], small: 54 }) },
-  mk14: { '': { lo: -2, hi: 1, seam: 36, y0: 18, small: 41 }, ...tubeS('crane slk moe', { ...TAR, tube: [44, 24, 7.5, TUBEC], small: 43 }) },
-  k2: { c1: { ...TAR, seam: 57, art: c => k2C1Tube(c), hand: [15.5, 8.5, ['#6d6b55', '#4f4d3c', '#29281f']], small: 57 }, ...tubeS('crane slk moe', { ...TAR, tube: [56, 13, 8, TUBEC], small: 56 }) }, k1: { '': { lo: -1, hi: 3, mm: 37, small: 55 }, ...tubeS('crane slk moe', { ...TAR, tube: [54, 14.5, 8, TUBEC], small: 54 }) },
+  rifle: { ...tubeS(' crane slk moe', TAR6) },
+  mcx: { '': { lo: -2, hi: 2, front: 42, art: c => { V(c, ['#6a6f79', '#3b3e46', '#24262b', '#17181b'], 26, 14.5, 17, 7.5); R(c, '#8d939f', 26, 15, 17, .5); }, small: 41 }, ...tubeS('sl slk moe', { ...TAR6, buf: c => mcxAdapter(c) }) },
+  m7: { ...tubeS(' crane slk moe', { lo: -5, hi: 0, front: 55.5, art: c => m7Tube(c), self: true }) }, g28: { ...tubeS(' slim slk moe', TAR) },
+  mk14: { '': { lo: -2, hi: 1, seam: 36, y0: 18, small: 41 }, ...tubeS('crane slk moe', TAR) },
+  k2: { c1: { lo: -5, hi: 0, seam: 57, art: c => k2C1Tube(c), hand: [15.5, 8.5, ['#6d6b55', '#4f4d3c', '#29281f']], small: 57 }, ...tubeS('crane slk moe', TAR) }, k1: { '': { lo: -1, hi: 3, mm: 37, small: 55 }, ...tubeS('crane slk moe', TAR) },
   g3: { a4: { lo: 0, hi: 2, mm: 75, seam: 55, small: 55 } }, mk17: { '': { lo: -2, hi: 3, mm: 12.7, parts: [c => scRear(c), c => scCase(c)], hand: [12.5, 15.5, ['#c9a473', '#a68157', '#765a3b']], small: 29 }, f5: { lo: -2, hi: 2, mm: 14, parts: (c, n) => f5Draw(c, n) } },
-  hk416: { '': { ...TAR, front: 66, art: c => hkTube(c), hand: [11.5, 8.8, ['#8a8d90', '#3e4043', '#26272a']], small: 66 }, ...tubeS('crane slk moe', { ...TAR, tube: [66, 12, 8, TUBEC], small: 66 }) },
+  hk416: { ...tubeS(' crane slk moe', { ...TAR, buf: c => hkTube(c) }) },
   mp5: { ...tubeS(' pad', { lo: 0, hi: 2, mm: 70, seam: 40, small: 30 }) }, m1014: { ...tubeS(' pad', { lo: 0, hi: 2, slope: -.6, small: 52 }) },
-  m249: { para: { lo: 0, hi: 1, mm: 100, seam: 36, under: true, small: 36 }, ...tubeS('crane slk moe', { ...TAR, tube: [68, 16, 7.5, TUBEC], small: 60 }) },
-  ak74: { ...tubeS('crane slk moe', { ...TAR, small: 58 }), pt1: { ...PT1ROD, seam: 6.5, small: 6 }, pt3: { lo: -3, hi: 2, seam: 53, small: 47 } },
-  ks12: { ...tubeS(' m4 sl crane slk moe', { ...TAR, small: 50 }), pt1: { ...PT1ROD, tube: [3, 17.5, ...PT1ROD.tube.slice(2)], seam: 2.5, small: 2 }, pt3: { lo: -3, hi: 2, seam: 48, small: 43 } }
+  m249: { para: { lo: 0, hi: 1, mm: 100, seam: 36, under: true, small: 36 }, ...tubeS('crane slk moe', TAR) },
+  ak74: { ...tubeS('crane slk moe', TAR), pt1: { ...PT1ROD, seam: 6.5, small: 6 }, pt3: { lo: -3, hi: 2, seam: 53, small: 47 } },
+  ks12: { ...tubeS(' m4 sl crane slk moe', TAR), pt1: { ...PT1ROD, tube: [3, 17.5, ...PT1ROD.tube.slice(2)], seam: 2.5, small: 2 }, pt3: { lo: -3, hi: 2, seam: 48, small: 43 } }
 };
 const stockOf = (t, m) => STOCKS[t] && STOCKS[t][m && m.stock || ''], stockN = (t, m) => { const q = m && m.at && m.at.stock && stockOf(t, m); return q ? clamp(Math.round(+m.at.stock) || 0, q.lo, q.hi) : 0; }; // 지금 칸
 const stockRow = (t, m) => { const q = stockOf(t, m); return q && { lo: q.lo, hi: q.hi, by: 1, n: stockN(t, m), mm: q.mm || 16.5 }; };

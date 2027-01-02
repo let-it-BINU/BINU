@@ -2,7 +2,7 @@
 // 하늘이 트인 곳에만 내린다: TOP[x]는 그 세로줄에서 비가 떨어져 닿는 높이(땅이나 지붕). 빗줄기, 튀는 물, 사람이 비를 맞는지, 소리를 모두 이것 하나로 정한다
 // 빗줄기는 그림 없이 자리와 시각에서 바로 셈해 한 번에 긋는다(층마다 stroke 한 번). 조명을 곱하기 전에 그려 밤에는 불빛 아래의 비만 밝게 보인다
 const Rain = (() => {
-  const CELL = 4, WIND = .2, EAR = { out: .62, home: .2, deep: .03 }; // CELL: TOP 한 칸의 폭, WIND: 떨어지는 1에 옆으로 밀리는 양, EAR: 빗소리의 크기(바깥, 실내, 지하)
+  const CELL = 4, WIND = .2, EAR = { out: .62, home: .24, pane: .46, leak: .09, deep: .07 }; // CELL: TOP 한 칸의 폭, WIND: 떨어지는 1에 옆으로 밀리는 양, EAR: 빗소리의 크기(실외, 실내, 창가나 지붕 바로 밑, 창으로 새어 드는 실외의 소리, 지하)
   const SEE = .85, SPOT = .8, GAP = [16, 42]; // 비를 맞는 곳에서 내가 보는 거리와 좀비가 알아보는 거리의 배율, 번개 사이의 초
   let on = false, TOP = null, pools = [], ear = 0, bolt = null, next = 20, t = 0; // ear: 바깥에 있는 정도(0~1), bolt: 번개 { t, far }
   const D = Array.from({ length: 420 }, (_, i) => [hash(i * 1.7 + .3), hash(i * 2.9 + 7.1), hash(i * 4.3 + 2.2)]), frac = v => v - Math.floor(v);
@@ -21,8 +21,13 @@ const Rain = (() => {
   // ---------- 번개와 소리 ----------
   const flash = () => bolt ? bolt.k * (bolt.t < .07 ? 1 : bolt.t < .13 ? .25 : Math.max(0, 1 - (bolt.t - .13) / .5)) : 0; // 번쩍, 잠깐 어두웠다가 다시 밝고 서서히 사라진다
   function tick(dt) {
-    if (!on || !G || !G.p) return; t += dt; ear += ((out(G.p.x, G.p.y) ? 1 : 0) - ear) * (1 - Math.exp(-dt * 5)); if (bolt && (bolt.t += dt) > bolt.late && !bolt.said) { bolt.said = true; Snd.thunder(bolt.k); } if (bolt && bolt.said && bolt.t > .7) bolt = null;
+    if (!on || !G || !G.p) return; t += dt; ear += ((out(G.p.x, G.p.y) ? 1 : 0) - ear) * (1 - Math.exp(-dt * 5)); hear(dt); if (bolt && (bolt.t += dt) > bolt.late && !bolt.said) { bolt.said = true; Snd.thunder(bolt.k); } if (bolt && bolt.said && bolt.t > .7) bolt = null;
     if (!bolt && (next -= dt) <= 0) { next = rand(...GAP); const k = rand(.35, 1); bolt = { t: 0, k, late: 2.6 - k * 2.1, said: false }; } // 밝게 칠수록 가까워 천둥이 금방 온다
+  }
+  let beds = [0, 0, 9000], pane = 0; // beds: [실외 소리의 크기, 실내 소리의 크기, 실내 소리에서 남기는 높이(Hz)], pane: 창이나 지붕에 가까운 정도
+  function hear(dt) { // 창에서 멀어질수록 작고 둔해진다
+    const p = G.p, low = deep(); let d = 999; if (!low && G.b.wins) for (const [x, y, w, h] of G.b.wins) if (y < p.y && y + h > p.y - 92) d = Math.min(d, Math.max(0, x - p.x, p.x - x - w)); const near = low ? 0 : Math.max(clamp(1 - (d - 20) / 200, 0, 1), p.y - top(p.x) < 110 ? .7 : 0); pane += (near - pane) * (1 - Math.exp(-dt * 4));
+    beds = [Math.max(EAR.out * Math.sqrt(ear), EAR.leak * pane), (low ? EAR.deep : EAR.home + (EAR.pane - EAR.home) * pane) * Math.sqrt(1 - ear), low ? 420 : 2600 + 9000 * pane];
   }
   const deep = () => !!(G && G.raid && G.p.y > G.b.floor + 8);
   // ---------- 색 ----------
@@ -53,5 +58,5 @@ const Rain = (() => {
   }
   const glow = (c, cam, cy) => { if (on) streaks(c, cam, cy, 190, 150, 560, 17, 'rgba(190,206,232,.13)', .5, true); }; // 조명 뒤에 덧그리는 옅은 비. 캄캄한 밤에도 비가 오는 줄은 보인다 (화면 좌표)
   const lift = a => { const f = flash(); return f > .01 ? a.map((v, i) => Math.min(255, Math.round(v + f * [110, 122, 150][i]))) : a; }; // 번개가 바깥을 밝힌다
-  return { begin, tick, back, ground, front, glow, out, tone, look, lift, flash, strike(k = 1) { bolt = { t: 0, k, late: .5, said: false }; }, see: (x, y) => out(x, y) ? SEE : 1, spot: (x, y) => out(x, y) ? SPOT : 1, hush: (x, y, lv) => lv < 3 && out(x, y) ? lv - 1 : lv, get on() { return on; }, get loud() { return on ? deep() ? EAR.deep : EAR.home + (EAR.out - EAR.home) * ear : 0; }, get ear() { return on ? ear : 0; }, top: x => (TOP || roofs(), top(x)) }; // hush: 바깥의 발소리와 말소리는 빗소리에 한 단계 묻힌다
+  return { begin, tick, back, ground, front, glow, out, tone, look, lift, flash, strike(k = 1) { bolt = { t: 0, k, late: .5, said: false }; }, see: (x, y) => out(x, y) ? SEE : 1, spot: (x, y) => out(x, y) ? SPOT : 1, hush: (x, y, lv) => lv < 3 && out(x, y) ? lv - 1 : lv, get on() { return on; }, get beds() { return beds; }, get ear() { return on ? ear : 0; }, top: x => (TOP || roofs(), top(x)) }; // hush: 바깥의 발소리와 말소리는 빗소리에 한 단계 묻힌다
 })();

@@ -1,4 +1,4 @@
-// BCM의 그립 둘: GUNFIGHTER Grip Mod 3(피스톨 그립)과 Kinesthetic Angled Grip(KAG, 전방 손잡이). T.REX ARMS의 제품 사진과 총에 단 사진의 점을 그대로 옮겼다
+// BCM의 그립 셋: GUNFIGHTER Vertical Grip Mod 3(짧은 수직 손잡이, 아래의 bvgBody), GUNFIGHTER Grip Mod 3(피스톨 그립)과 Kinesthetic Angled Grip(KAG, 전방 손잡이). T.REX ARMS의 제품 사진과 총에 단 사진의 점을 그대로 옮겼다
 // Gunfighter Grip: A2보다 덜 누운 몸통, 높이 감아 올라간 비버테일, 방아쇠울 밑을 메우는 앞 혀, 반달 모양 마개. AR 규격이라 AK에는 달지 않는다
 // KAG: 짧은 비탈과 멈춤턱. 손을 앞에서 비탈에 얹고 총을 당긴다. 피카티니용은 강철 집게가 옆에서 레일을 물고, M-LOK용은 집게 없이 핸드가드의 아랫면에 붙는다
 const GFG = { id: 'gfg', name: 'BCM Gunfighter Grip', price: 110, fx: { up: .89 } }, KAG = { id: 'kag', name: 'BCM Kinesthetic Angled Grip', price: 100, fx: { up: .9, burst: .86 } };
@@ -44,4 +44,23 @@ function kagBig(c, M, type) {
 const kagSmall = c => { P(c, BCMK, [[-2, .3], [4, .3], [4, 1.2], [1.6, 1.4], [.5, 2.2], [.8, 4], [-1.3, 3.6], [-1.3, 1.5]]); R(c, '#0c0d10', -.7, 1.6, .7, 1.4); R(c, '#9298a3', -1.5, .3, 5, .5); };
 for (const t of ['mcx', 'm7']) MODS[t].fore.push({ ...KAG, name: 'BCM KAG M-LOK' });
 SIZE['fore.kag'] = [70, 23]; addPart('fore', KAG, kagBig, kagSmall, { skip: ['shotgun', 'm1014'] }); addPart('grip', GFG, gfgBig, () => {}); // 손에 든 그립은 총마다의 그림이 색만 바꿔 그린다
-{ const B = MODBIG.g28, k = 'fore.kag', big = B[k], [x, y] = MOUNT.g28.fore; B[k] = (c, g) => { if (!g || !g.mods || g.mods.guard !== 'mlok') return big(c, g); c.save(); c.translate(x, y); grown(c, sizeOf(MOUNT.g28, k), () => kagLok(c)); c.restore(); }; } // 핸드가드를 바꾸면 M-LOK용으로 바뀐다. Mk16은 MCX의 그림을 쓰고(art.js), AK Alpha는 alpha.js가 바꾼다
+// Vertical Grip Mod 3: 주인이 준 사진 둘과 T.REX ARMS의 옆면 사진(피카티니 레일에 끼운 것, 총구가 오른쪽)에서 잰 점. 윗전부터 밑까지 445점이 실물 63.5mm(2.5인치), 윗전의 길이 360점이 51mm다
+// 넓은 윗전이 레일의 이를 양옆에서 감싸며 밀어 끼우는 꼴이라 집게가 따로 없다. M-LOK용은 생김새가 같고 윗면이 핸드가드의 아랫면에 바로 붙는다
+const BVG = { id: 'bvg', name: 'BCM Vertical Grip Mod 3', price: 115, fx: { up: .86, burst: .93 } }, BVK = 20.8 / 467 /* 검은 테두리까지 63.5mm */, bvPt = (x, y) => [(x - 465) * BVK, (y - 280) * BVK];
+function bvgBody(c) {
+  const Z = l => l.map(([x, y]) => bvPt(x, y)), p = (a, l) => P(c, a, Z(l)), l = (a, x, y, u, v, w = .5) => { const [[e, f], [g, h]] = Z([[x, y], [u, v]]); L(c, a, e, f, g, h, w); };
+  const S = [[287, 280], [643, 280], [646, 296], [642, 320], [624, 343], [611, 372], [606, 410], [609, 500], [622, 600], [634, 690], [634, 707], [616, 715], [380, 736], [363, 733], [358, 715], [350, 600], [340, 480], [333, 400], [326, 364], [309, 340], [290, 322], [284, 300]];
+  p('#08090b', S.map(([x, y]) => [x + (x < 465 ? -11 : 11), y + (y > 650 ? 11 : 0)])); p(['#5b606b', '#454952', '#3c4048', '#363a42', '#31343b', '#2d3037', '#282b31', '#24262c'], S);
+  l('#9298a3', 296, 290, 636, 290); l('#747a86', 290, 312, 320, 344); l('#17191d', 640, 318, 618, 348); l('#50545e', 330, 352, 606, 350); l('#14161a', 336, 362, 604, 360); // 손을 받치는 윗전
+  l('#747a86', 378, 400, 398, 690); l('#17191d', 580, 400, 604, 680); l('#565b65', 384, 722, 612, 703); // 앞뒤의 모서리와 밑전
+  for (let y = hq(bvPt(0, 372)[1]); y < bvPt(0, 704)[1]; y += 1) { const f = (y / BVK + 280 - 372) / 332, a = hq(bvPt(330 + f * 28, 0)[0]), b = hq(bvPt(608 + f * f * 26, 0)[0]); R(c, '#08090b', a - .5, y, 1.5, .5); R(c, '#858b97', a - .5, y + .5, 1, .5); R(c, '#08090b', b - 1.5, y, 2, .5); R(c, '#50545e', b - 1, y + .5, 1, .5); } // 앞뒤의 촘촘한 가로 골
+  const Q = [[374, 394], [388, 378], [544, 375], [563, 392], [579, 500], [597, 658], [586, 672], [402, 684], [388, 670]], W = Z(Q); p('#0c0d10', Q.map(([x, y]) => [x + (x < 480 ? -8 : 8), y + (y < 500 ? -8 : 8)])); p(['#2f3239', '#282b31', '#212328'], Q); // 얽은 옆면
+  const into = (x, y) => { let r = false; for (let i = 0, j = W.length - 1; i < W.length; j = i++) { const [a, b] = W[i], [d, e] = W[j]; if (b > y !== e > y && x < (d - a) * (y - b) / (e - b) + a) r = !r; } return r; };
+  for (let y = hq(W[2][1]), r = 0; y < W[7][1]; y += .5, r++) for (let x = hq(W[0][0]), i = 0; x < W[5][0]; x += .5, i++) { if (!into(x + .25, y + .25)) continue; const h = hash(i * 13 + r * 97 + 61), v = (i + (r >> 1) * 2 + (h > .6 ? 1 : 0)) % 4; if (v === 0) R(c, '#121317', x, y, .5, .5); else if (v === 1 && r % 2) R(c, h > .5 ? '#686d78' : '#4b4f59', x, y, .5, .5); }
+  if (!c.tight) { const [x, y] = bvPt(440, 398).map(hq); micro(c, 'BCM', x, y, '#8a909c'); }
+}
+function bvgBig(c, M, type) { if (type === 'mcx') c.translate(0, 3); if (type === 'm7') c.translate(0, .2); bvgBody(c); }
+const bvgSmall = c => { P(c, ['#5c616b', '#33363e', '#1d1f23'], [[-1.2, 0], [1.8, 0], [1.4, .9], [1.7, 3.4], [-.6, 3.4], [-.8, .9]]); R(c, '#14161a', 0, 1.3, 1, 1.6); R(c, '#858b97', -.7, 1.3, .5, 1.6); };
+for (const t of ['mcx', 'm7']) MODS[t].fore.push({ ...BVG, name: 'BCM VG Mod 3 M-LOK' });
+SIZE['fore.bvg'] = [63.5, 20.8]; addPart('fore', BVG, bvgBig, bvgSmall, { skip: ['shotgun', 'm1014'] });
+for (const [k, body] of [['fore.kag', kagLok], ['fore.bvg', bvgBody]]) { const B = MODBIG.g28, big = B[k], [x, y] = MOUNT.g28.fore; B[k] = (c, g) => { if (!g || !g.mods || g.mods.guard !== 'mlok') return big(c, g); c.save(); c.translate(x, y); grown(c, sizeOf(MOUNT.g28, k), () => body(c)); c.restore(); }; } // 핸드가드를 바꾸면 M-LOK용으로 바뀐다. Mk16은 MCX의 그림을 쓰고(art.js), AK Alpha는 alpha.js가 바꾼다

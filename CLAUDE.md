@@ -10,7 +10,7 @@
 ## 주인이 정한 것
 
 - 총기 조작은 극도로 자세해야 한다. 총과 부착물은 준 사진의 비율을 재서 그리고, 동작은 준 영상의 시간을 재서 맞춘다.
-- M-LOK 핸드가드 총(MCX, M7, Mk16을 단 M4A1, Geissele를 단 G28, Midwest AK Alpha를 단 AK-74M, KDG MREX를 단 Mk.17)은 AFG2가 아니라 Magpul AFG M-LOK을, RVG가 아니라 Magpul MVG를 쓴다. BCM KAG도 피카티니용과 M-LOK용을 핸드가드에 맞춰 쓴다. M-LOK 핸드가드에는 M-LOK 모델을 적용한다.
+- M-LOK 핸드가드 총(MCX, M7, Mk16을 단 M4A1, Geissele를 단 G28, Midwest AK Alpha를 단 AK-74M, KDG MREX를 단 Mk.17)은 AFG2가 아니라 Magpul AFG M-LOK을, RVG가 아니라 Magpul MVG를 쓴다. BCM KAG와 BCM Vertical Grip Mod 3도 피카티니용과 M-LOK용을 핸드가드에 맞춰 쓴다. M-LOK 핸드가드에는 M-LOK 모델을 적용한다.
 - AK 계열은 F로 탄창을 든 채 R 두 번이면 새 탄창으로 쳐서 가는 재장전을 한다. 안전일 때는 노리쇠를 움직일 수 없다.
 - Magpul MOE SL-K와 MOE 개머리판은 AR-15 계열과 스톡튜브를 쓸 수 있는 모든 총에 단다. 새 총이 스톡튜브를 쓰면 `MOUNT`에 `stock`을 적는다.
 - K2의 개머리판은 K2C1의 것과 K1A처럼 AR 개머리판으로 바꿀 수 있고, K1A와 K2에 AR 개머리판을 달면 스톡튜브 어댑터가 보여야 한다. K1A와 K2의 피스톨 그립은 MITS ADVK로 바꿀 수 있다. 두 총의 장전 손잡이는 머리가 윗총몸의 모서리에 걸치는 높이에 있다. 탄창은 두 총 모두 삽입구의 앞뒤 가운데에 꽂힌다(방아쇠울에 붙지 않는다). K2의 MITS Grunt 레일과 K1A의 MITS OPC 레일은 M-LOK 핸드가드이면서 조준경을 위한 윗레일까지 준다(마운트 없이 조준경을 단다, `grunt.js`의 `MITS`). K2C1 개머리판은 끝까지 줄이면 튜브가 보이지 않고, 늘리면 총에 붙은 튜브 하나만 이어져 보여야 한다. 늘어나는 개머리판의 그림에는 튜브를 함께 그리지 않는다. M7은 어느 개머리판을 달아도 황색 튜브 하나로 이어져야 한다. Mk.17의 기본 개머리판은 앞 덮개가 그대로 있고 어깨 쪽 몸통만 그 속에서 드나든다.

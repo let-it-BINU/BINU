@@ -149,12 +149,12 @@ function zlimb(c, z, part, a, b, e, w0, w1, sk, cloth, reach, shoe, p) { // reac
   const cut = z.cut && z.cut[part], hurt = ruin(z, part), seed = (z.seed || 0) * 10 + part.length + part.charCodeAt(3), low = cut === 'low', b1 = cut && !low ? lerp2(a, b, .72) : b, leg = part[0] === 'l', line = t => t < 1 ? lerp2(a, b, t) : lerp2(b, e, t - 1), wm = (w0 + w1) / 2, we = w1 * .72;
   seg(c, sk, a, b1, w0, wm); if (!cut) { seg(c, sk, b, e, wm * .95, we); if (!sk.ok) for (let i = 0; i < 5; i++) { const q = line(.3 + i * .36); R(c, hash(seed + i) > .5 ? GORE.dry : sk[2], q[0] + (hash(seed + i * 3) - .5) * w1 * .7, q[1], .5 + hash(seed + i) * 1, .5); } }
   const end = low ? lerp2(b, e, .38) : b1; if (low) seg(c, sk, b, end, wm * .95, wm * .85);
-  if (cloth) Ink.as(Ink.S.mat || 3, () => {
+  if (cloth) {
     const m = low ? Math.min(reach, 1.25) : cut ? .72 : reach, x = leg ? .7 : .6; seg(c, cloth, a, line(Math.min(1, m)), w0 + x, wm + x, p); if (m > 1) seg(c, cloth, b, line(m), wm + x, we + x + (leg ? .6 : .3), p);
     const h = line(m), f = (t, d, l) => { const q = line(t); L(c, cloth[2], q[0] - l, q[1], q[0] + l * .4, q[1] + d, .5); }; f(.3, 1, 1.2); if (m > 1) { f(.92, .5, 1.2); f(1.08, 1, 1); f(m - .2, .5, 1); } // 주름
     if (Math.abs(e[1] - a[1]) > 4) for (let i = 0; i < 4; i++) R(c, cloth[i % 2 ? 1 : 2], h[0] - we / 2 + i * .8, h[1], .5, .5 + hash(seed + i) * 1.6); // 해진 끝단
     if (cloth.ok); else if (leg && !cut) { const q = line(1); R(c, '#4b3f33', q[0] - .5, q[1] - .5, 1.5, .5); R(c, cloth[2], q[0], q[1] + .5, 1, .5); } else if (!cut && hash(seed) > .4) for (let i = 0; i < 5; i++) { const q = line(Math.max(.2, m - .1 - i * .07)); R(c, i % 2 ? GORE.dry : GORE.blood, q[0] - .5 + (hash(seed + i) - .5), q[1], 1, .5); } // 무릎의 흙, 소매의 피
-  });
+  }
   if (z.kit && part === 'armF' && (!cut || low)) { const q = line(.62), x = q[0] - 1.2, y = q[1] - 1.2; R(c, '#101114', x, y, 2.5, 2.5); R(c, '#dfe3e8', x + .5, y + .5, 1.5, .5); R(c, '#dfe3e8', x + .5, y + 1.5, .5, .5); R(c, '#c8443a', x + 1.5, y + 1.5, .5, .5); } // 소매의 부대 표지
   if (z.kit && part === 'legF' && !cut) { // 구조대: 무릎 보호대와 허벅지의 빈 권총집
     P(c, ['#4a4e57', '#23252b'], [[b[0] - .5, b[1] - 2], [b[0] + 2, b[1] - 1.5], [b[0] + 2, b[1] + 1], [b[0], b[1] + 1.5]]); R(c, '#807e72', b[0] + .5, b[1] - 1.5, 1, .5);

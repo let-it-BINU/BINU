@@ -69,7 +69,7 @@ const Snd = (() => {
     nade(k, x, v = 1) { k === 'swing' ? play('shove', { g: .5, x }) : play('nade.' + k, { g: { pin: .6, lever: .6, bounce: .55 }[k] * v, x, rev: .2, vary: .05 }); },
     thud(x = null) { play('thud', { g: .5, x }); }, bash(x) { play('bash', { g: .7, x, rev: .2 }); }, land() { play('run.' + floor(), { g: .6 }); play('thud', { g: .5 }); play('gear', { g: .8 }); }, door(x) { play('door', { g: .8, x, rev: .4 }); }, kick(x) { play('kick', { g: .95, x, rev: .2 }); }, shut(x) { play('shut', { g: .85, x, rev: .2 }); }, hatch(x) { play('hatch', { g: .95, x, rev: .25 }); }, heliDoor(x) { play('heliDoor', { g: 1.1, x, rev: .15, vary: .02 }); }, brake(x) { play('brake', { g: .7, x, rev: .3 }); }, cart(x) { play('cart', { g: .7, x, rev: .3 }); }, swing() { play('shove', { g: .55 }); play('gear', { g: 1 }); },
     step(sprint, crouch) { // 뛸 때는 두 발의 높이가 다르고, 네 걸음마다 숨을 내뱉는다
-      if (sprint) { const n = strides++; play('dash.' + floor(), { g: n % 2 ? .5 : .56, rate: n % 2 ? 1.05 : .96, rev: .24, vary: .04 }); play('gear', { g: .7, rev: .04 }); if (n % 4 === 3) play('breath', { g: .55, to: 'inside', rev: 0, rate: 1.7 }); return; }
+      if (sprint) { const n = strides++; play('dash.' + floor(), { g: n % 2 ? .5 : .56, rate: n % 2 ? 1.05 : .96, rev: .24, vary: .04 }); play('gear', { g: .7, rev: .04 }); if (n % 4 === 3 && !puff) play('breath', { g: .55, to: 'inside', rev: 0, rate: 1.7 }); return; }
       play('step.' + floor(), { g: crouch ? .1 : .24, rev: .18, vary: .07 }); if (Math.random() < .3) play('gear', { g: .35, rev: .04 });
     }, manStep(f, run) { // 생존자의 걸음은 그 사람이 있는 곳에서 들린다
       const n = f.sn = (f.sn || 0) + 1; play((run ? 'flee.' : 'step.') + floor(), { g: run ? .46 : .2, x: f.x, rate: (f.man.fem ? 1.12 : 1) * (n % 2 ? 1.04 : .97), rev: .24, vary: .05, far: run ? 240 : 140 }); if (run && n % 3 === 0) play('gasp', { g: .34, x: f.x, rate: f.man.fem ? 1.3 : 1, rev: .15, far: 170 });
@@ -128,11 +128,15 @@ const Snd = (() => {
     if (w.car && w.car.g > 0) { const q = on.engine = on.engine || loop('engine', 1, false); if (q) { ramp(q.v.gain, (.34 + .3 * w.car.k) * w.car.g / (1 + (Math.abs(w.car.x - ear) / 230) ** 2), .1); ramp(q.src[0].playbackRate, .82 + .55 * w.car.k, .15); ramp(q.pan.pan, clampN((w.car.x - ear) / 340, -.8, .8), .1); } else delete on.engine; } else if (on.engine) { on.engine.stop(); delete on.engine; } // 장갑차의 디젤 엔진
     if (!play_) return;
     if ((oneAt -= el) < 0) { oneAt = rr(...P.every); let r = Math.random() * P.one.reduce((s, q) => s + q[2], 0); const q = P.one.find(k => (r -= k[2]) < 0) || P.one[0]; if (w.calm !== undefined && (w.calm > .5 || q[0] === 'z.moan')) return; /* 시뮬레이션의 평화로운 때: 비명도 총소리도 없다 */ const o = play(q[0], { g: q[1], x: ear + (Math.random() < .5 ? -1 : 1) * rr(60, 340), far: 900, rev: .7, to: 'amb', lp: q[0] === 'z.moan' ? 800 : 0 }); if (!o) oneAt = 1; }
-    const p = w.p; if (p.hp < 40) { if ((heartAt -= el) < 0) { heartAt = .55 + p.hp / 75; play('heart', { g: .9 - p.hp / 70, to: 'inside', rev: 0, vary: .01 }); } } if (p.st < 45 || p.tired || p.up < 25) { if ((breathAt -= el) < 0) { breathAt = .62 + p.st / 130; const b = BANK.breath; if (b) play('breath', { g: 1.1 - p.st / 90, to: 'inside', rev: 0, vary: .05 }); } } // 지치면 숨이 가쁘고, 많이 다치면 심장 소리가 들린다
+    const p = w.p; if (p.hp < 40) { if ((heartAt -= el) < 0) { heartAt = .55 + p.hp / 75; play('heart', { g: .9 - p.hp / 70, to: 'inside', rev: 0, vary: .01 }); } } const q = huffAt(p, el); if (q) play(q[0], { g: q[1], to: 'inside', rev: .03, vary: .05 }); // 지치면 숨을 고르고, 많이 다치면 심장 소리가 들린다
   };
+  let puff = 0; function huffAt(p, el) { // 숨 고르기: 하체 스태미나가 절반 이하이면 들숨과 날숨을 번갈아 쉰다. 적을수록 크고 가쁘다(가장 지쳤을 때 한 번 오가는 데 1.1초, 영상과 같다). 상체가 지쳤을 때도 작게 쉰다. 돌려주는 값: [소리, 크기]
+    const k = Math.max(p.st <= 50 ? .25 + .75 * (1 - Math.max(0, p.st - 5) / 45) : 0, p.tired || p.up < 25 ? .35 : 0); if (!k) { puff = 0; breathAt = 0; return null; } if ((breathAt -= el) > 0) return null;
+    const out = puff === 1, T = 1.65 - .55 * k; puff = out ? 2 : 1; breathAt = T * (out ? .53 : .47) * rr(.95, 1.05); return [out ? 'huff.out' : 'huff.in', (out ? .16 + .36 * k : .09 + .15 * k) * rr(.88, 1.1)];
+  }
   S.start = start; S.mute = () => { muted = !muted; if (bus) bus.out.gain.setTargetAtTime(muted ? 0 : VOL * VOLS.all ** 1.5, ac.currentTime, .02); return muted; }; S.muted = () => muted;
   S.setVol = (k, v) => { VOLS[k] = v; if (!bus) return; const p = k === 'all' ? bus.out.gain : bus.vol[k].gain; p.setTargetAtTime(k === 'all' ? muted ? 0 : VOL * v ** 1.5 : lev(k), ac.currentTime, .02); };
   S.sample = k => { const [n, g] = { all: ['door', .8], gun: ['shot.pistol', .7], mech: ['magIn.pistol', .7], zom: ['z.moan', .6], world: ['door', .8], amb: ['far.thunder', .6], inside: ['heart', .9], ui: ['ui.slot', .8] }[k]; play(n, { g, to: k === 'all' ? 'world' : k, rev: .15, gap: .1, must: true }); }; // 크기를 바꿀 때 들려주는 본보기
-  S.debug = { BANK, IMP, mixer, get ac() { return ac; }, get bus() { return bus; }, get active() { return active; }, get amb() { return amb; } }; // 시험용
+  S.debug = { huffAt, BANK, IMP, mixer, get ac() { return ac; }, get bus() { return bus; }, get active() { return active; }, get amb() { return amb; } }; // 시험용
   prepare(); return S;
 })();

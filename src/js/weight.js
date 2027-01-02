@@ -19,9 +19,9 @@ const GUNG = {
 const PARTG = {
   all: {
     sight: { dot: 335, m68: 335, acog: 428, exps: 318, elcan: 660, razor: 710 + 204, t2: 94 + 85, night: 0, rmr: 34, ghost: 30 }, // 마운트까지. razor는 Geissele 마운트 7.2온스, t2는 UNITY FAST 마운트 3온스를 더한다. ~ghost
-    fore: { ang: 72, vert: 140, rvg: 74 }, // AFG2 2.53온스, RVG 2.6온스. ~KAC 수직 손잡이
+    fore: { ang: 72, vert: 140, rvg: 74, kag: 45 }, // AFG2 2.53온스, RVG 2.6온스, ~피카티니 KAG(강철 집게). ~KAC 수직 손잡이
     laser: { light: 136, beam: 213, both: 349, perst: 218, perstl: 354, ngal: 142, ngall: 278 }, // 조명 4.8온스, PEQ-15 7.5온스, Perst-4 7.7온스, NGAL 5온스
-    grip: { ergo: 42, miad: 62 }, // K2 2.9온스와 MIAD 3.6온스에서 기본 손잡이 ~40g을 뺌
+    grip: { ergo: 42, miad: 62, gfg: 28 }, // K2 2.9온스, MIAD 3.6온스, BCM Gunfighter 2.4온스에서 기본 손잡이 ~40g을 뺌
     mag: { spring: 0, pmag: 22 }, ammo: { ap: 0, hp: 0 }
   },
   rifle: { barrel: { b115: -155, b103: -217 }, guard: { mk16: 170, ris2: 250 }, muzzle: { can: 544 }, mag: { ext: 790 } }, // 총열은 지름 19mm 강철 1인치에 52g으로 셈. KAC RAS 8.9온스, Mk16 14.9온스, RIS II 17.7온스, QDC 19.2온스, 채운 D-60 44.4온스
@@ -44,7 +44,7 @@ const STOCKG = { m4: 215, crane: 346, prs: 788, slk: 221, moe: 238, pt1: 522, pt
 const STOCKBASE = { rifle: [215, 0], mcx: [454, 230], m7: [454, 230], mk14: [346, 0], g28: [450, 0], m249: [600, 110], ak74: [380, 200], ks12: [420, 0] }; // ~
 function partG(t, s, id, m = {}) { // 이 부착물을 달면 늘어나는 무게. 적지 않은 것은 undefined
   if (!id) return 0; if (s === 'guard' && t === 'rifle' && m.barrel) return { mk16: 81, ris2: 138 }[id]; // 짧은 총열에는 짧은 핸드가드: Mk16 9.3인치 11.74온스, ~RIS II 9.5인치
-  if (s === 'fore' && (t === 'mcx' || t === 'm7' || MLOKED[t] && m.guard === MLOKED[t])) { const g = { ang: 34, rvg: 40 }[id]; if (g) return g; } // AFG M-LOK 1.2온스, MVG 1.4온스
+  if (s === 'fore' && (t === 'mcx' || t === 'm7' || MLOKED[t] && m.guard === MLOKED[t])) { const g = { ang: 34, rvg: 40, kag: 27 }[id]; if (g) return g; } // AFG M-LOK 1.2온스, MVG 1.4온스, KAG M-LOK 0.95온스
   const own = (PARTG[t] || {})[s] || {}; if (id in own) return own[id]; if (s === 'stock') { const b = STOCKBASE[t]; return b && STOCKG[id] && STOCKG[id] - b[0] + (ARTUBE.includes(id) ? b[1] : 0); } return (PARTG.all[s] || {})[id];
 }
 const gunG = (t, m = {}) => MSLOT.reduce((n, s) => n + (partG(t, s, m[s], m) || 0), GUNG[t]); // 지금 단 것까지 모두 더한 무게

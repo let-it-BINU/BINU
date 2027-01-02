@@ -29,6 +29,7 @@ const PARTG = {
     fore: { ang: 72, vert: 140, rvg: 74, kag: 45, bvg: 54 }, // AFG2 2.53온스, RVG 2.6온스, BCM 수직 손잡이 1.9온스(두 규격 모두), ~피카티니 KAG(강철 집게). ~KAC 수직 손잡이
     laser: { light: 136, beam: 213, both: 349, perst: 218, perstl: 354, ngal: 142, ngall: 278 }, // 조명 4.8온스, PEQ-15 7.5온스, Perst-4 7.7온스, NGAL 5온스
     grip: { ergo: 42, miad: 62, gfg: 28 }, // K2 2.9온스, MIAD 3.6온스, BCM Gunfighter 2.4온스에서 기본 손잡이 ~40g을 뺌
+    muzzle: { warden: 221 }, // SureFire Warden 7.8온스
     mag: { spring: 0, pmag: 22 }, ammo: { ap: 0, hp: 0 }
   },
   rifle: { barrel: { b115: -155, b103: -217 }, guard: { mk16: 170, ris2: 250 }, muzzle: { can: 544 }, mag: { ext: 790 } }, // 총열은 지름 19mm 강철 1인치에 52g으로 셈. KAC RAS 8.9온스, Mk16 14.9온스, RIS II 17.7온스, QDC 19.2온스, 채운 D-60 44.4온스

@@ -1,7 +1,7 @@
 // 레일과 M-LOK 부착물의 자리 옮기기. 조준경, 전방 손잡이, 레이저와 조명을 레일의 홈 한 칸씩 앞뒤로 옮긴다. 명중률 같은 성능에는 영향이 없다
 // 저장: 단 부착물(mods)의 at = { sight, fore, laser }. 기본 자리에서 앞(+)뒤(-)로 옮긴 피카티니 홈의 수다. 없으면 기본 자리다
 // 한 칸: 피카티니는 홈의 간격 10.01mm(MIL-STD-1913), M-LOK은 20mm(피카티니 두 칸)
-const SLOTMM = 10.01, MLOKED = { rifle: 'mk16', g28: 'mlok', ak74: 'alpha', k2: 'grunt', k1: 'opc' }; // M-LOK 핸드가드의 이름. MCX와 M7은 언제나 M-LOK이다
+const SLOTMM = 10.01, MLOKED = { rifle: 'mk16', g28: 'mlok', ak74: 'alpha', k2: 'grunt', k1: 'opc', mk17: 'mrex' }; // M-LOK 핸드가드의 이름. MCX와 M7은 언제나 M-LOK이다
 const mlokOn = (t, m) => t === 'mcx' || t === 'm7' || !!MLOKED[t] && m.guard === MLOKED[t];
 // 레일이 놓인 구간 [뒤, 앞]. 큰 그림의 x. sight, top: 윗레일, side: 옆, fore: 아래. 적지 않은 자리는 옮길 수 없다(산탄총의 조명은 탄창관에 무는 고리라 레일이 아니다). 새 총을 더하면 여기에도 적는다
 const RAILS = {
@@ -11,7 +11,7 @@ const RAILS = {
   ak74: m => onAlpha(m) ? { sight: [79, 146], top: [170.5, 224.5], side: [165, 231], fore: [158, 231] } : onZen(m) ? m.guard === 'b30' ? { sight: [79, 146], top: [173, 231], side: [157, 236], fore: [174, 235] } : { sight: [79, 146], top: [173, 203], side: [157, 202], fore: [174, 202] } : ({ sight: [79, 146], top: [158, 206], side: [155, 206], fore: [155, 206] }), ks12: () => ({ sight: [79, 140], top: [190, 227], side: [190, 227], fore: [152, 224] }),
   g28: m => m.guard === 'mlok' ? { sight: [opticOn(m) ? 78 : 94, 235], top: [opticOn(m) ? 78 : 94, 235], side: [137, 236], fore: [163, 235] } : { sight: [opticOn(m) ? 78 : 94, 217], top: [opticOn(m) ? 78 : 94, 217], side: [134, 202], fore: [133, 199] },
   k2: m => mitsOf('k2', m) ? MITS.k2.rails : ({ sight: k2Rail(m) ? [78, 198] : [78, 140], top: [144, 198], side: [146, 198], fore: [147, 197] }), k1: m => mitsOf('k1', m) ? MITS.k1.rails : ({ sight: k2Rail(m) ? [76, 202] : [76, 144], top: [152, 199], side: [152, 199], fore: [152, 199] }),
-  g3: () => ({ sight: [80, 134], top: [158, 231], side: [157, 232], fore: [157, 232] }), mk17: m => ({ sight: opticOn(m) ? [71, 204] : [89, 200], top: [71, 204], side: [171, 204], fore: [151, 204] }),
+  g3: () => ({ sight: [80, 134], top: [158, 231], side: [157, 232], fore: [157, 232] }), mk17: m => ({ sight: opticOn(m) ? [71, 204] : [89, 200], top: [71, 204], side: [171, 204], fore: [151, 204], ...(mitsOf('mk17', m) ? MITS.mk17.rails : {}) }),
   ump: m => ({ sight: opticOn(m) ? [70, 149] : [87, 149], top: [87, 149], side: [154, 188], fore: [154, 188] }),
   apc9: m => ({ sight: opticOn(m) ? [76, 203] : [97, 180], top: [opticOn(m) ? 76 : 97, 204], side: [166, 207], fore: [162, 207] }), mp9: m => ({ sight: opticOn(m) ? [111, 200] : [120, 197], top: [opticOn(m) ? 111 : 120, 200], side: [160, 200] }), m249: m => ({ sight: [opticOn(m) ? 87 : 105, 143], top: [181, 214], side: [164, 190], fore: [157, 191] }), shotgun: () => ({ sight: [79.5, 125] }), m1014: () => ({ sight: [76, 127] })
 };

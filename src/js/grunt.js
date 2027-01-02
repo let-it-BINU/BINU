@@ -4,7 +4,8 @@
 const GRS = { k: .108, x0: -36, y0: 270.7, mm: .3 };
 // 달면 옮겨지는 부착물의 자리. sight: 조준경을 옮기는 [x, y], top: 윗레일의 레이저 [x, y], lamp: 옆의 조명 x, low: 핸드가드의 아랫면 y, ang: AFG M-LOK의 x, pin: 개조 화면에서 조준경을 가리키는 점, rails: slide.js의 구간
 const MITS = { k2: { id: 'grunt', sight: [5, 0], top: [24, 0], lamp: 7, low: 22.5, ang: 10, pin: [116, 4], rails: { sight: [102.5, 222], top: [102.5, 222], side: [152, 213], fore: [153, 213] } },
-  k1: { id: 'opc', sight: [-4, -1.8], top: [18, 1.2], lamp: 7, low: 23, ang: 6, pin: [112, 2], rails: { sight: [89, 141], top: [150.5, 209.5], side: [150, 216], fore: [149, 214] } } }, mitsOf = (t, m) => MITS[t] && m && m.guard === MITS[t].id ? MITS[t] : null;
+  k1: { id: 'opc', sight: [-4, -1.8], top: [18, 1.2], lamp: 7, low: 23, ang: 6, pin: [112, 2], rails: { sight: [89, 141], top: [150.5, 209.5], side: [150, 216], fore: [149, 214] } },
+  mk17: { id: 'mrex', sight: [0, 0], top: [0, 0], lamp: 8, sideY: 5, low: 22, ang: 35, dx: 21, pin: [103, 1], rails: { side: [167, 258], fore: [186, 255] } } }, mitsOf = (t, m) => MITS[t] && m && m.guard === MITS[t].id ? MITS[t] : null;
 const mitsSlot = ({ line, P: p, cut }) => (x, u, y, v, s = 8) => { const o = [[x, y], [u - s, y], [u, y + s * .9], [u, v], [x + s, v], [x, v - s * .9]]; p('#131417', o.map(([a, e], i) => [a + (i === 0 || i === 5 || i === 4 ? -5 : 5), e + (i < 3 ? -4 : 4)])); cut(o); line('#6a6e77', [[x + 4, v + 7], [u - 2, v + 7]]); }; // M-LOK 구멍: 모서리를 깎은 긴 구멍을 뚫는다
 function gruntGuard(c, alone) { // 총몸까지 그린 뒤에 부른다. alone: 개조 화면의 칸에 넣을 핸드가드만
   const q = kitPen(GRS, c), { B: b, line, shape } = q, A = ['#4d5057', '#3b3d43', '#2c2e33', '#212226'], W = ['#3a3c42', '#2a2c31', '#1c1d21'], HI = '#7b808a', LO = '#131417';
@@ -40,7 +41,7 @@ MODBIG.k2['guard.grunt'] = c => gruntGuard(c, true); MODBIG.k1['guard.opc'] = c 
 for (const t in MITS) { // 자리가 바뀌는 부착물: 조준경은 일체형 레일 위로, 전방 손잡이는 M-LOK용으로. 레이저와 조명의 자리는 laser.js의 lzAt
   const S = MITS[t], B = MODBIG[t], X = SMALLX[t], M = MOUNT[t], G = kitMap(t), at = (c, x, y, fn) => { c.save(); c.translate(x, y); fn(); c.restore(); }, on = (T, k, fn) => { const old = T[k]; if (old) T[k] = Object.assign((c, g) => mitsOf(t, T === B ? g && g.mods : g) ? fn(c, g, old) : old(c, g), old.box ? { box: old.box } : {}); };
   for (const q of MODS[t].sight) { const k = 'sight.' + q.id, [x, y] = S.sight; on(B, k, (c, g, old) => { const was = bare; bare = true; at(c, x, y, () => old(c, g)); bare = was; }); on(X, k, (c, m, old) => at(c, hq(x * G.r), hq(y * G.r), () => old(c, m))); } // 밑의 레일은 핸드가드와 한 몸이라 따로 그리지 않는다
-  const [x, y0, u] = M.fore, y = S.low, v = hq(G.y(y)); on(B, 'fore.ang', c => at(c, S.ang, y - 29, () => sized(c, 162, 29, M.mm / MOUNT.mcx.mm, () => MODBIG.mcx['fore.ang'](c)))); on(B, 'fore.rvg', c => at(c, x, y, () => grown(c, sizeOf(M, 'fore.rvg'), () => mvgBig(c)))); on(B, 'fore.kag', c => at(c, x, y, () => grown(c, sizeOf(M, 'fore.kag'), () => kagLok(c))));
-  on(B, 'fore.vert', (c, g, old) => { railJaw(c, x - 10, y, 20, 3, [.25, .75]); at(c, 0, y + 2.5 - y0, () => old(c, g)); }); // KAC 손잡이는 짧은 M-LOK 레일을 대고 문다
-  on(X, 'fore.ang', c => at(c, u - 13, v, () => afgMlok(c))); on(X, 'fore.rvg', c => at(c, u, v, () => mvgSmall(c))); for (const k of ['fore.vert', 'fore.kag']) on(X, k, (c, m, old) => at(c, 0, -1, () => old(c, m)));
+  const [x0, y0, u0] = M.fore, dx = S.dx || 0 /* 전방 손잡이를 옮기는 칸 */, x = x0 + dx, u = u0 + hq(dx * G.r), y = S.low, v = hq(G.y(y)); on(B, 'fore.ang', c => at(c, S.ang, y - 29, () => sized(c, 162, 29, M.mm / MOUNT.mcx.mm, () => MODBIG.mcx['fore.ang'](c)))); on(B, 'fore.rvg', c => at(c, x, y, () => grown(c, sizeOf(M, 'fore.rvg'), () => mvgBig(c)))); on(B, 'fore.kag', c => at(c, x, y, () => grown(c, sizeOf(M, 'fore.kag'), () => kagLok(c))));
+  on(B, 'fore.vert', (c, g, old) => { railJaw(c, x - 10, y, 20, 3, [.25, .75]); at(c, dx, y + 2.5 - y0, () => old(c, g)); }); // KAC 손잡이는 짧은 M-LOK 레일을 대고 문다
+  on(X, 'fore.ang', c => at(c, u - 13, v, () => afgMlok(c))); on(X, 'fore.rvg', c => at(c, u, v, () => mvgSmall(c))); for (const k of ['fore.vert', 'fore.kag']) on(X, k, (c, m, old) => at(c, hq(dx * G.r), -1, () => old(c, m)));
 }

@@ -40,7 +40,7 @@ const PARTG = {
   mp5: { muzzle: { can: 370 }, stock: { pad: 80, fix: -60 }, grip: { ergo: 25 }, mag: { ext: 700 } }, // B&T 기관단총용 370g. 나머지는 ~
   k2: { guard: { c1: 180, grunt: 160 }, muzzle: { can: 499 }, stock: { c1: 60 }, grip: { advk: 15 }, mag: { ext: 790 } }, k1: { grip: { advk: 15 }, guard: { ris: 190, opc: 140 }, muzzle: { can: 499 }, mag: { ext: 790 } }, // NT4 1파운드 1.6온스. K2C1은 3.6kg. Grunt 358g에서 폴리머 덮개 ~200g을 뺌. ~OPC. ~나머지
   g3: { guard: { ras: 250 }, muzzle: { can: 451 }, stock: { a4: 320 }, mag: { ext: 1320 } }, // 로텍스 15.9온스. G3A4는 4.7kg. 드럼은 Mk.14의 것을 빌림
-  mk17: { muzzle: { can: 550 }, stock: { ssr: 560 }, mag: { ext: 150 } }, // ~
+  mk17: { guard: { mrex: 220 }, muzzle: { can: 550 }, stock: { ssr: 560 }, mag: { ext: 150 } }, // ~ MREX는 나사까지 11온스, 떼어 내는 옆과 아래 레일을 ~90g으로 보고 뺌
   ump: { muzzle: { can: 480 }, mag: { short: -330 } }, // ~
   mp9: { muzzle: { can: 435 }, mag: { short: -140 } }, apc9: { muzzle: { can: 370 }, stock: { skel: -120 }, mag: { short: -140 } }, // B&T 자료 435g, 370g
   shotgun: { muzzle: { can: 975 }, fore: { syn: 0, vert: 90 }, laser: { light: 150, both: 220 }, grip: { pg: 30 }, stock: { pad: 90, kick: 180 }, mag: { ext: 205 } }, // 살보 12 34.4온스. 나머지는 ~

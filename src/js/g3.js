@@ -1,7 +1,7 @@
 // H&K G3A3: 롤러 지연식 7.62x51mm 소총. 오른쪽 면 사진(스웨덴의 G3A3인 Ak 4, 2230x746)을 1.28배로 키운 점이고, 전체 길이 1025mm에 맞춘다. 탄창은 G3A3의 다른 오른쪽 면 사진에서 쟀다
 const G3S = ['#6a6e76', '#585b63', '#494c53', '#3b3d43', '#2c2e33'], G3B = ['#4d5057', '#383a40', '#26282c', '#191a1d'], G3G = ['#74785a', '#666a4e', '#565a41', '#464935', '#363929'], G3GH = '#9a9f7c', G3GD = '#24271b';
 const g3Z = l => l.map(([x, y]) => [(x + 60) * 2.23 - 755, (y + 54) * 2.23 - 166]); // 개머리판을 잰 사진의 점
-const g3Rail = m => !!(m.fore || m.laser); // 전방 손잡이나 조명을 달면 민짜 핸드가드를 레일 핸드가드로 바꾼다
+const g3Rail = m => !!m.guard; // 레일 핸드가드를 달았는가
 function g3Mag(c, n, cap, open, kind, am) { // 강철 20발 탄창: 양쪽에 넓게 눌러 찍은 면과 두 줄의 세로 갈비. 50발은 아래에 둥근 통이 달린다
   const ST = ['#7b7f88', '#5d6169', '#494c53', '#34363c'], W = 22, H = 38, e = .1, at = (x, y) => [x + y * e, y]; if (n > 0) { c.save(); c.translate(1, -5); c.scale(1, 1.2); round(c, 0, 0, 20.5, am); c.restore(); } else P(c, ['#9298a3', '#43464d'], [[2, 0], [3.5, -2], [18, -2], [21, 0]]);
   const h = kind === 'ext' ? 17 : H; P(c, KITK, [at(-.5, -.5), at(W + .5, -.5), at(W + .5, h), at(-.5, h + 1)]); P(c, ST, [at(0, 0), at(W, 0), at(W, h - 1), at(0, h)]); R(c, '#b0b5be', 0, 0, W, 1);
@@ -58,6 +58,6 @@ function g3Under(c) { // 집게로 무는 조준경 받침
 }
 MOUNT.g3.under = c => { if (!bare) g3Under(c); };
 kitGun('g3', { k: .1117, x0: 375, y0: 190, body: g3Body, vary: m => g3Rail(m) ? 'R' : '', mag: g3Mag, ext: 50, magAt: [117.3, 24], magW: 22, magH: 38, lean: .1, go: 66, lip: 41, trig: [99.5, 31.5], port: [119, 7.6, 18, 4], round: 17, run: 17, fat: 1.05, bolt: ['#a5aab3', '#7d818a', '#5d616b', '#43464d', '#2f3137'], sel: [95.9, 24.8, { safe: 1.05, semi: .5, auto: -.05 }, 1, 3.9],
-  pts: { mag: [128, 48], ammo: [122, 11], stock: [14, 26], grip: [78, 46] }, own: ['a4'], can: 7, hud: g => [g.mods.muzzle ? 118 : 134, g.mods.sight ? 30 : 22, .5],
+  pts: { mag: [128, 48], ammo: [122, 11], stock: [14, 26], grip: [78, 46], guard: [212, 20] }, own: ['a4'], can: 7, hud: g => [g.mods.muzzle ? 118 : 134, g.mods.sight ? 30 : 22, .5],
   behind: hkKnob(201, 30, 2.5, 3, 4.5), pull: [201, 30, 1.5, true], strike: STRIKE.mp5 }); // 장전 손잡이의 자리는 왼쪽 면 사진에서 쟀다
-MODBIG.g3.stock = g3Stock; MODBIG.g3['stock.a4'] = g3A4; MODBIG.g3['muzzle.can'] = c => realCan(c, 'bt762', 276, 9, 55, 14);
+MODBIG.g3.stock = g3Stock; MODBIG.g3['stock.a4'] = g3A4; MODBIG.g3['muzzle.can'] = c => realCan(c, 'bt762', 262, 9, 55, 14);

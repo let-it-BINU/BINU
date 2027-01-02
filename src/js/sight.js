@@ -3,7 +3,7 @@ const SIGHT = { near: 42, half: .62, range: 250, lampHalf: .74, lampRange: 380, 
 const EYES = { a: 0, half: .62, range: 250, x: 0, y: 0, n: 72, d: [] }, vm = mk(VW / 4, VH / 4); // 지금 보이는 부채꼴. d: 광선마다 벽에 닿는 거리, vm: 그림자를 그리는 작은 화면
 const irOn = () => Nvg.lit(), lampOn = () => !!cur().fx.lamp && !irOn(), hasLaser = g => !!g.mods.laser;
 
-function lampUp(g, st) { if (!st.arena && g.mods.laser === undefined && !g.d.fixed) { g.mods.laser = 'light'; g.own.push('laser.light'); g.fit(); } return g; } // 스테이지에서는 총에 라이트가 달려 있다. 빈 글자('')면 일부러 뗀 것이라 그대로 둔다. 격리거점 방어에서는 상점에서 산다
+function lampUp(g, st) { if (!railed(g.type, g.mods)) g.mods.laser = ''; else if (!st.arena && g.mods.laser === undefined && !g.d.fixed) { g.mods.laser = 'light'; g.own.push('laser.light'); g.fit(); } return g; } // 스테이지에서는 총에 라이트가 달려 있다. 빈 글자('')면 일부러 뗀 것이라 그대로 둔다. 격리거점 방어에서는 상점에서 산다
 const lampWord = g => { const id = g.mods.laser, two = LZDEV[id] && LZLAMP[id], ir = irOn() ? '적외선 ' : '', w = two ? { both: '조명+레이저', laser: '레이저만', lamp: '조명만' }[RAIL.mode] : lzWord(id); return ir + w; }; // 지금 켜지는 것의 이름
 function railSet() { store.set('lamp', RAIL.on); store.set('lampmode', RAIL.mode); for (const q of owned()) q.fit(); G.lamped = true; Snd.slot(); }
 function toggleLamp() { // L 짧게: 켜고 끈다. 끈 동안에는 효과도 없다

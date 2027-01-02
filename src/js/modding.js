@@ -10,7 +10,7 @@ const Modding = (() => {
     mk14: { sight: [96, 8], muzzle: [262, 17], fore: [196, 32], laser: [208, 20], grip: [56, 54], stock: [0, 30], mag: [124, 52], ammo: [116, 18] },
     ak74: { sight: [112, 3], muzzle: [285, 16], guard: [204, 20], fore: [176, 24], laser: [198, 14], grip: [83, 46], stock: [28, 24], mag: [134, 56], ammo: [128, 13] },
     ks12: { sight: [100, 3], muzzle: [302, 15.5], fore: [178, 27], laser: [212, 11], grip: [80, 50], stock: [22, 24], mag: [136, 60], ammo: [128, 10] },
-    m249: { sight: [122, 5], muzzle: [292, 18], fore: [176, 38], laser: [190, 22], stock: [28, 28], mag: [139, 62], ammo: [132, 18], barrel: [246, 18], short: { sight: [113, 4], barrel: [228, 21], muzzle: [254, 18], fore: [172, 34], laser: [186, 26] } }, // short: 짧은 총열을 달았을 때 옮겨지는 자리. M4A1의 b115와 b103도 같다
+    m249: { sight: [122, 5], muzzle: [292, 18], fore: [176, 38], laser: [190, 22], guard: [212, 26], stock: [28, 28], mag: [139, 62], ammo: [132, 18], barrel: [246, 18], short: { sight: [113, 4], barrel: [228, 21], muzzle: [254, 18], fore: [172, 34], laser: [186, 26] } }, // short: 짧은 총열을 달았을 때 옮겨지는 자리. M4A1의 b115와 b103도 같다
     mp5: { sight: [102, 2], muzzle: [190, 16], fore: [152, 24], laser: [168, 17], grip: [82, 48], stock: [22, 18], mag: [128, 48], ammo: [113, 15] },
     m7: { sight: [98, 8], muzzle: [262, 24], fore: [180, 32], laser: [196, 24], grip: [82, 50], stock: [14, 26], mag: [127, 64], ammo: [124, 21] },
     g28: { sight: [98, 8], muzzle: [262, 21], guard: [214, 16], fore: [176, 29], laser: [190, 20], stock: [14, 26], mag: [121, 62], ammo: [116, 18] },
@@ -48,12 +48,12 @@ const Modding = (() => {
   }
   function boxes(h) { // 칸은 붙는 점의 차례대로 놓아 선이 서로 엇갈리지 않는다. 가운데로 갈수록 총에서 멀어지는 활 모양이다. 커서로 고르는 동안 흔들리지 않게 달지 않은 총을 기준으로 삼는다
     const t = h.type, b = gunOn(t, {}).b, k = 1.5, X = x => 322 + (x - (b[0] + b[2]) / 2) * k, out = []; for (const low of [false, true]) {
-      const l = MSLOT.filter(s => can(t, s) && lowOf(t).includes(s) === low).map(s => ({ s, x: 322 + (X(atOf(t, s)[0]) - 322) * 1.3 })).sort((a, b) => a.x - b.x), lo = (low ? 184 : 12) + BW / 2, hi = 628 - BW / 2, gap = BW + 10; for (let n = 0; n < 60; n++) { for (let i = 1; i < l.length; i++) { const o = gap - (l[i].x - l[i - 1].x); if (o > 0) { l[i].x += o / 2; l[i - 1].x -= o / 2; } } for (const q of l) q.x = clamp(q.x, lo, hi); }
+      const l = MSLOT.filter(s => can(t, s) && slotOn(t, h.m, s) && lowOf(t).includes(s) === low).map(s => ({ s, x: 322 + (X(atOf(t, s)[0]) - 322) * 1.3 })).sort((a, b) => a.x - b.x), lo = (low ? 184 : 12) + BW / 2, hi = 628 - BW / 2, gap = BW + 10; for (let n = 0; n < 60; n++) { for (let i = 1; i < l.length; i++) { const o = gap - (l[i].x - l[i - 1].x); if (o > 0) { l[i].x += o / 2; l[i - 1].x -= o / 2; } } for (const q of l) q.x = clamp(q.x, lo, hi); }
       for (const q of l) { const a = Math.min(1, Math.abs(q.x - 322) / 290) ** 2; out.push({ s: q.s, low, x: Math.round(q.x - BW / 2), y: Math.round(low ? 267 - a * 11 : 69 + a * 14) }); }
     } return out;
   }
   const textW = s => { cx.save(); cx.font = '10px G9'; const w = Math.ceil(cx.measureText(s).width); cx.restore(); return w; };
-  const items = h => { const l = MODS[h.type][open]; return h.need.includes(open) ? l : [null, ...l]; }, live = h => { if (open && !can(h.type, open)) open = ''; };
+  const items = h => { const l = MODS[h.type][open]; return h.need.includes(open) ? l : [null, ...l]; }, live = h => { if (open && !(can(h.type, open) && slotOn(h.type, h.m, open))) open = ''; };
   const gapOf = l => l.length > 8 ? 2 : 4; // 칸이 아홉이면 사이를 좁혀 화면 안에 둔다
   function panel(h) { const q = boxes(h).find(b => b.s === open), l = items(h), w = Math.max(l.length * (BW + gapOf(l)) + 4, 200, ...l.map(q => q ? textW(partText(h.type, open, q, h.m)) + 14 : 0)); return { l, low: q.low, w, h: BH + 32 + rows(h), x: Math.round(clamp(q.x + BW / 2 - w / 2, q.low ? 180 : 8, 632 - w)), y: q.low ? 230 : 60 }; }
   // ---------- 자리 옮기기(slide.js) ----------
@@ -64,7 +64,7 @@ const Modding = (() => {
     const { x, y, w, h } = b; if (b.kind === 'slide') { const off = b.d < 0 ? q.n <= q.lo : q.n >= q.hi, col = off ? '#4d5565' : on ? '#fff' : '#c9a86a'; R(c, col, x, y, w, h); R(c, on && !off ? '#3a3122' : '#14161a', x + .5, y + .5, w - 1, h - 1); const X = b.d < 0 ? x + 4 : x + w - 4; P(c, col, [[X, y + 6.5], [X - b.d * 4, y + 3], [X - b.d * 4, y + 10]]); T(c, b.d < 0 ? 'Q' : 'E', b.d < 0 ? x + w - 4 : x + 4, y + 10, col, 9, b.d < 0 ? 'right' : 'left', null); return; }
     R(c, '#0b0c0f', x, y + 2, w, 9); V(c, on ? ['#747a86', '#41454e'] : ['#565b65', '#2f323a'], x + .5, y + 5, w - 1, 5.5); const N = (q.hi - q.lo) / q.by, at = n => x + 4 + (n - q.lo) / (q.hi - q.lo) * (w - 8); for (let i = 0; i <= N; i++) { const n = q.lo + i * q.by; R(c, n ? '#aab0bc' : '#ffcf6b', hq(at(n)) - .5, n ? y + 3.5 : y + 2, 1, n ? 3 : 8.5); } const X = hq(at(q.n)); R(c, '#050608', X - 3, y, 6, 13); V(c, ['#a6f0a0', '#4f9a55'], X - 2.5, y + .5, 5, 12); // 노란 눈금이 기본 자리
   }
-  let last = []; const hot = h => { const b = last[game.sel]; return b && b.kind === 'tile' && b.s === open && b.type === h.type ? b : null; }, tryOn = h => { const b = hot(h); if (!b) return h.m; const m = { ...h.m }; if (b.q && !b.bad) m[open] = b.q.id; else if (!b.q) delete m[open]; return m; }; let warn = '', warnT = 0;
+  let last = []; const hot = h => { const b = last[game.sel]; return b && b.kind === 'tile' && b.s === open && b.type === h.type ? b : null; }, tryOn = h => { const b = hot(h); if (!b) return h.m; const m = { ...h.m }; if (b.q && !b.bad) m[open] = b.q.id; else if (!b.q) delete m[open]; return railFit(h.type, m); }; let warn = '', warnT = 0;
   const refuse = (t, q, bad) => { warn = `${SHORT[q.name] || q.name}: ${modOf(t, ...bad).name}과 함께 달 수 없다`.replace('RIS II과', 'RIS II와'); warnT = performance.now(); Snd.slot(); }; // 부딪치는 부착물(mods.js의 CLASH)
   function buttons(h) {
     host = h; if (!h.type) return last = [{ kind: 'done', t: h.done, fn: h.back, x: 484, y: 320, w: 146, h: 28 }]; live(h); const out = [], m = h.m, flip = s => { open = open === s ? '' : s; game.sel = 99; if (open) { const i = buttons(host).findIndex(b => b.kind === 'tile' && b.on); if (i >= 0) game.sel = i; } Snd.pick('crate'); };

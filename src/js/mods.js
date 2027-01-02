@@ -14,7 +14,7 @@ const MODS = {
     base: { sight: '접이식 뒤 가늠자', barrel: '14.5인치 총열', guard: 'KAC 레일 총열덮개', muzzle: 'A2 소염기', fore: '없음', laser: '없음', grip: 'A2 손잡이', stock: 'M4 개머리판', mag: 'STANAG 30발', ammo: 'M855 보통탄' },
     sight: [{ id: 'dot', name: 'M68 도트 조준경', price: 160, fx: { fall: .65 } }, { id: 'acog', name: 'ACOG 4배율 조준경', price: 340, fx: { fall: .38, hip: 1.2 } }],
     barrel: [{ id: 'b115', name: '11.5인치 총열', price: 120, fx: { fall: 1.1, spread: 1.04, dmg: .96, hip: .92, walk: 1.08 } }, { id: 'b103', name: '10.3인치 총열', price: 150, fx: { fall: 1.18, spread: 1.08, dmg: .92, hip: .85, walk: 1.15 } }], // 짧을수록 빨리 겨누고 탄은 느려진다. 그림은 art.js의 m4Barrel, 줄어드는 길이는 M4CUT
-    guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, fx: { spread: .94, fall: .9 } }, { id: 'ris2', name: 'DD RIS II', price: 260, fx: { spread: .94, fall: .9, burst: .9 } }], // RIS II는 무거워 연사가 덜 퍼지는 대신 늦게 겨눈다(무게는 weight.js). 총열에 닿지 않는 핸드가드. 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
+    guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, rail: 'lok', fx: {} }, { id: 'ris2', name: 'DD RIS II', price: 260, rail: 'pic', fx: {} }], // 핸드가드는 레일이나 M-LOK을 줄 뿐 성능을 바꾸지 않는다(주인). 다른 것은 무게뿐이다(weight.js). 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
     muzzle: [{ id: 'can', name: 'KAC QDC 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
     fore: [{ id: 'ang', name: 'Magpul AFG2', price: 130, fx: { up: .88, burst: .82 } }, { id: 'vert', name: 'KAC 수직 손잡이', price: 170, fx: { up: .78 } }],
     laser: [{ id: 'light', name: '슈어파이어 조명', price: 90, fx: { lamp: 1, see: 100 } }, { id: 'beam', name: 'AN/PEQ-15 레이저', price: 220, fx: { beam: 1, active: .5 } }, { id: 'both', name: 'PEQ-15 + 조명', price: 290, fx: { beam: 1, lamp: 1, see: 100, active: .5 } }],
@@ -87,12 +87,12 @@ MODS.ump = { // 조준경, 전방 손잡이, 조명은 fitGun이 넣는다. 탄�
 };
 MODS.k2 = { // 레일이 없는 총이라 조준경은 총몸 위에 얹는 레일에, 전방 손잡이와 조명은 K2C1의 핸드가드로 바꾸고 단다. 개머리판은 K2C1의 것만 달 수 있다(주인, k2.js)
   base: { sight: '회전식 가늠자', guard: '폴리머 총열덮개', muzzle: 'K2 소염기', fore: '없음', laser: '없음', grip: 'K2 손잡이', stock: '접이식 개머리판', mag: 'STANAG 30발', ammo: 'K100 보통탄' }, none: { grip: '손잡이가 전용 규격이라 AR 손잡이가 맞지 않는다' },
-  guard: [{ id: 'c1', name: 'K2C1 레일 핸드가드', price: 140, fx: { spread: .95, burst: .95 } }], muzzle: [{ id: 'can', name: 'KAC NT4 소음기', price: 230, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'c1', name: 'K2C1 신축식 개머리판', price: 110, fx: { up: .92, walk: 1.03 } }], mag: MODS.rifle.mag
+  guard: [{ id: 'c1', name: 'K2C1 레일 핸드가드', price: 140, rail: 'pic', fx: {} }], muzzle: [{ id: 'can', name: 'KAC NT4 소음기', price: 230, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'c1', name: 'K2C1 신축식 개머리판', price: 110, fx: { up: .92, walk: 1.03 } }], mag: MODS.rifle.mag
 };
-MODS.k1 = { base: { ...MODS.k2.base, muzzle: 'K1A 소염기', grip: 'K1A 손잡이', stock: '신축식 철사 개머리판' }, none: MODS.k2.none, guard: [{ id: 'ris', name: 'K1A 레일 총열덮개', price: 130, fx: { spread: .95, burst: .95 } }], muzzle: MODS.k2.muzzle, stock: [], mag: MODS.rifle.mag };
+MODS.k1 = { base: { ...MODS.k2.base, muzzle: 'K1A 소염기', grip: 'K1A 손잡이', stock: '신축식 철사 개머리판' }, none: MODS.k2.none, guard: [{ id: 'ris', name: 'K1A 레일 총열덮개', price: 130, rail: 'pic', fx: {} }], muzzle: MODS.k2.muzzle, stock: [], mag: MODS.rifle.mag };
 MODS.g3 = { // 레일이 없는 총이라 조준경은 집게 받침 위에, 전방 손잡이와 조명은 레일 핸드가드로 바꾸고 단다(g3.js)
-  base: { sight: '원통 가늠자', muzzle: '새장형 소염기', fore: '폴리머 핸드가드', laser: '없음', grip: '일체형 손잡이', stock: '고정식 개머리판', mag: '강철 20발', ammo: 'M80 보통탄' }, none: { grip: '손잡이가 방아쇠 뭉치와 한 몸이다' },
-  muzzle: [{ id: 'can', name: 'B&T 7.62mm 소음기', price: 290, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'a4', name: 'G3A4 신축식 개머리판', price: 130, fx: { walk: 1.05, up: 1.06 } }],
+  base: { sight: '원통 가늠자', muzzle: '새장형 소염기', guard: '폴리머 핸드가드', fore: '없음', laser: '없음', grip: '일체형 손잡이', stock: '고정식 개머리판', mag: '강철 20발', ammo: 'M80 보통탄' }, none: { grip: '손잡이가 방아쇠 뭉치와 한 몸이다' },
+  guard: [{ id: 'ras', name: 'G3 레일 핸드가드', price: 130, rail: 'pic', fx: {} }], muzzle: [{ id: 'can', name: 'B&T 7.62mm 소음기', price: 290, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'a4', name: 'G3A4 신축식 개머리판', price: 130, fx: { walk: 1.05, up: 1.06 } }],
   mag: [{ id: 'spring', name: '강화 스프링 탄창', price: 140, fx: { jam: .42 } }, { id: 'ext', name: '50발 드럼 탄창', price: 280, fx: { cap: 50, maxMags: 3, jam: 2.4, seat: 1.3 } }]
 };
 MODS.mk17 = { // 윗레일이 총몸 끝까지 이어지고 손잡이는 AR 규격이다. 그림은 mk17.js
@@ -108,7 +108,7 @@ MODS.mk14 = { // 조준경, 전방 손잡이, 조명, 손잡이, 개머리판은
 };
 MODS.g28 = { // 접이식 가늠자가 기본이다. 실총의 망원조준경은 아직 없다(주인이 나중으로 미뤘다). 공통 부착물은 fitGun이 넣는다. 그림은 g28.js
   base: { sight: '접이식 가늠자', guard: 'G28 레일 핸드가드', muzzle: '갈퀴 소염기', fore: '없음', laser: '없음', grip: 'HK 손잡이', stock: '뺨받침 개머리판', mag: '반투명 20발', ammo: 'M80 보통탄' }, none: { grip: 'HK 전용 손잡이라 AR 손잡이가 맞지 않는다' },
-  guard: [{ id: 'mlok', name: 'Geissele M110A1', price: 300, fx: { spread: .96, walk: 1.06 } }], // 미육군 M110A1의 M-LOK 핸드가드. 가벼워 빨리 겨눈다
+  guard: [{ id: 'mlok', name: 'Geissele M110A1', price: 300, rail: 'lok', fx: {} }], // 미육군 M110A1의 M-LOK 핸드가드
   muzzle: [{ id: 'can', name: '7.62mm QD 소음기', price: 300, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'slim', name: 'E1 얇은 개머리판', price: 120, fx: { walk: 1.05, up: 1.06 } }],
   mag: [{ id: 'short', name: '반투명 10발 탄창', price: 60, fx: { cap: 10, maxMags: 8, jam: .75, seat: .85 } }, { id: 'spring', name: '강화 스프링 탄창', price: 140, fx: { jam: .42 } }], ammo: MODS.mk14.ammo
 };
@@ -119,8 +119,9 @@ MODS.m7 = { // 윗레일이 길어 조준경은 저마다 얹는다. 접이식 �
   ammo: [{ id: 'ap', name: '6.8mm AP탄 (검은 탄두)', price: 400, fx: { ap: 1, dmg: .9, pen: [9, .985], keep: .92 } }, { id: 'hp', name: '6.8mm HP탄 (할로 포인트)', price: 320, fx: { hp: 1, dmg: 1.4, pen: [1, 0] } }]
 };
 MODS.m249 = { // 조준경은 급탄 덮개 위의 레일에 달려 덮개와 함께 들린다. 전방 손잡이와 조명은 총열덮개의 레일에 단다(m249.js)
-  base: { sight: '고리형 가늠자', barrel: '긴 총열', muzzle: '새장형 소염기', fore: '폴리머 총열덮개', laser: '없음', grip: '홈 난 폴리머 손잡이', stock: '고정식 폴리머 개머리판', mag: '200발 탄통', ammo: 'M855 보통탄' }, none: { grip: '손잡이가 방아쇠 뭉치와 한 몸이다' },
+  base: { sight: '고리형 가늠자', barrel: '긴 총열', muzzle: '새장형 소염기', guard: '폴리머 총열덮개', fore: '없음', laser: '없음', grip: '홈 난 폴리머 손잡이', stock: '고정식 폴리머 개머리판', mag: '200발 탄통', ammo: 'M855 보통탄' }, none: { grip: '손잡이가 방아쇠 뭉치와 한 몸이다' },
   barrel: [{ id: 'short', name: 'Para 짧은 총열', price: 180, fx: { spread: 1.14, hip: .85, walk: 1.18 } }], // 레일 총열덮개와 한 벌이다. 총열에 붙는 부착물의 자리가 함께 옮겨진다(m249.js의 SHORTAT)
+  guard: [{ id: 'ras', name: 'M249 레일 총열덮개', price: 130, rail: 'pic', fx: {} }], // 긴 총열에만. Para의 짧은 총열은 레일 총열덮개와 한 벌이다
   stock: [{ id: 'para', name: 'Para 접이식 개머리판', price: 120, fx: { hip: .92, walk: 1.06 } }],
   mag: [{ id: 'soft', name: '100발 천 탄낭', price: 160, fx: { cap: 100, maxMags: 4, jam: .7 } }]
 };
@@ -155,7 +156,12 @@ const EXPS = { id: 'exps', name: 'EOTech EXPS3', price: 190, fx: { fall: .62 } }
 const AR15 = ['rifle', 'mcx', 'm7', 'ks12']; // PRS GEN3를 달 수 있는 총: AR-15 계열과, AR의 스톡튜브를 쓰는 KS-12
 const CLASH = { rifle: [[['barrel', 'b103'], ['guard', 'ris2']]] }; // 함께 달 수 없는 부착물의 짝. DD RIS II는 14.5인치용과 11.5인치용뿐이라 10.3인치 총열에는 맞지 않는다
 const clashOf = (type, m, slot, id) => { for (const q of CLASH[type] || []) for (const [a, b] of [q, [q[1], q[0]]]) if (a[0] === slot && a[1] === id && m[b[0]] === b[1]) return b; return null; }; // 이 부착물과 부딪치는, 이미 단 부착물 [자리, 이름]
-const newPart = (type, m) => m && m.guard && clashOf(type, m, 'guard', m.guard) ? newPart(type, { ...m, guard: '' }) /* 함께 달아 둔 예전 저장은 기본 총열덮개로 돌린다 */ : m && (m.stock === 'prs' && !AR15.includes(type) || type === 'k2' && m.stock && m.stock !== 'c1') ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
+// 레일이나 M-LOK이 없는 핸드가드에는 전방 손잡이, 조명, 레이저를 달 수 없고 칸도 나오지 않는다(주인). RAILG: 처음 달린 핸드가드에 레일이 없는 총과, 바꾸면 되는 핸드가드의 첫 이름
+const RAILG = { k1: 'ris', k2: 'c1', g3: 'ras', m249: 'ras', ak74: 'ras', ak103: 'ras' }, paraOn = (t, m) => t === 'm249' && !!m && m.barrel === 'short';
+const railed = (t, m) => !RAILG[t] || !!(m && m.guard) || paraOn(t, m), slotOn = (t, m, s) => s === 'fore' || s === 'laser' ? railed(t, m) : s !== 'guard' || !paraOn(t, m); // slotOn: 지금 이 자리에 부착물을 달 수 있는가
+function railFit(t, m) { if (paraOn(t, m)) delete m.guard; if (!railed(t, m)) { delete m.fore; m.laser = ''; } return m; } // 레일이 사라지면 거기 단 것도 떼어 낸다
+function railAdd(t, m) { if (!railed(t, m) && (m.fore || m.laser && m.laser !== 'light')) m.guard = RAILG[t]; return m; } // 핸드가드의 부착물이 있으면 레일 핸드가드를 함께 단다: 예전 저장과 무작위로 고른 동료의 총
+const newPart = (type, m) => m && !railed(type, m) && (m.fore || m.laser) ? newPart(type, railFit(type, railAdd(type, { ...m }))) :  m && m.guard && clashOf(type, m, 'guard', m.guard) ? newPart(type, { ...m, guard: '' }) /* 함께 달아 둔 예전 저장은 기본 총열덮개로 돌린다 */ : m && (m.stock === 'prs' && !AR15.includes(type) || type === 'k2' && m.stock && m.stock !== 'c1') ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
 const modOf = (type, slot, id) => MODS[type][slot].find(q => q.id === id), modKey = m => MSLOT.map(s => m && m[s] || '').join() + (m && m.at ? '@' + ['sight', 'fore', 'laser', 'flip'].map(s => (s === 'flip' ? m.laser : m[s]) && m.at[s] || 0) + (m.at.stock ? '/' + m.at.stock : '') : ''); // at: 옮긴 자리(slide.js)
 const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1, long: 0, sub: 0 }; // sub: 아음속탄. 소음기와 함께 쓰면 같은 방에만 들린다
 const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })(), mode: (() => { try { return JSON.parse(localStorage.getItem('chamber.lampmode')) || 'both'; } catch { return 'both'; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다. mode: 둘을 함께 단 총에서 켤 것 both, laser, lamp (L 길게)
@@ -166,11 +172,11 @@ function modFit(type, mods, pow) { // pow: 배율을 바꾸는 조준경의 지�
   d.kg = gunG(type, mods); fx.hip *= heftOf(type, d.kg); /* 무거울수록 늦게 겨눈다(weight.js). 조명을 꺼도 무게는 그대로다 */ d.dmg *= fx.dmg; d.feed *= fx.jam; d.dbl *= fx.jam; d.skip *= fx.jam; if (fx.quiet) d.stove *= 1.2; d.seat *= type === 'shotgun' ? 1 : fx.seat; return { d, fx };
 }
 function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값). 새 탄창에 들어가지 않는 탄은 다른 탄창으로 옮겨 담는다
-  if (id) g.mods[slot] = id; else delete g.mods[slot]; g.fit(); const v = g.inv; let over = 0; const cut = n => { const k = Math.min(n, g.d.cap); over += n - k; return k; };
+  if (id) g.mods[slot] = id; else delete g.mods[slot]; railFit(g.type, g.mods); g.fit(); const v = g.inv; let over = 0; const cut = n => { const k = Math.min(n, g.d.cap); over += n - k; return k; };
   if (g.isTube) { g.tube = cut(g.tube); v.loose += over; } else { if (g.mag) g.mag.n = cut(g.mag.n); v.mags = v.mags.map(cut); while (v.mags.length > g.d.maxMags) over += v.mags.pop(); g.absorb(over); g.best(); }
 }
 function modText(q) { // 상점에 적는 효과
-  const f = q.fx, o = f.sub ? ['소음기와 쓰면 매우 조용함'] : f.quiet ? ['총소리가 좌우 방까지만 들림'] : q.id === 'acog' || q.id === 'elcan' ? ['겨누면 화면을 1.4배로 당김'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가'); if (f.long) o.push(`조준 거리 +${Math.round(f.long / 22)}m`);
+  const f = q.fx, o = q.rail ? [q.rail === 'lok' ? 'M-LOK 제공' : '피카티니 레일 제공'] : f.sub ? ['소음기와 쓰면 매우 조용함'] : f.quiet ? ['총소리가 좌우 방까지만 들림'] : q.id === 'acog' || q.id === 'elcan' ? ['겨누면 화면을 1.4배로 당김'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가'); if (f.long) o.push(`조준 거리 +${Math.round(f.long / 22)}m`);
   if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); const s = POWERS[q.id]; return (s ? `${s[0]}배: ` : '') + o.join(', ') + (s ? ` / Alt+휠로 ${s.slice(1).join(', ')}배 전환` : '');
 }
 
@@ -201,10 +207,10 @@ const SMALLMOD = {
     if (m.sight === 'rmr') { V(c, ['#6a6f79', '#1f2126'], x + 1.3, -5.9, 2.5, 2.4); R(c, '#8fd0e6', x + 3.3, -5.4, .5, 1.5); R(c, '#ff4a3e', x + 1.8, -4.9, .5, .5); }
   },
   g28(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 26.5, -3.3, 2, 2); V(c, ['#c9c0b2', '#8d8578', '#4a443b'], 28, -3.9, 9, 3.1); R(c, '#e6dfd2', 28.5, -3.7, 8, .4); R(c, '#3b362f', 29.5, -3.9, .4, 3.1); R(c, '#3b362f', 35.5, -3.9, .4, 3.1); R(c, '#050506', 36.6, -2.8, .4, .8); } },
-  k1(c, m) { if (m.muzzle) can2(c, 27.9, -4, 9.5, 3.1); },
-  k2(c, m) { if (m.muzzle) can2(c, 33.2, -4, 9, 3.1); },
-  g3(c, m) { if (m.muzzle) can2(c, 32.9, -4, 9.5, 3.1); },
-  mk17(c, m) { if (m.muzzle) can2(c, 32, -4, 9.5, 3.1, .12, CANT, '#e6d3ab'); },
+  k1(c, m) { if (m.muzzle) can2(c, 22.5, -4, 9.5, 3.1); },
+  k2(c, m) { if (m.muzzle) can2(c, 30.1, -4, 8.6, 3.1); },
+  g3(c, m) { if (m.muzzle) can2(c, 30.6, -4, 9.5, 3.1); },
+  mk17(c, m) { if (m.muzzle) can2(c, 29.8, -4, 9.5, 3.1, .12, CANT, '#e6d3ab'); },
   ump(c, m) { if (m.muzzle) can2(c, 17.2, -4, 11, 3, .12); },
   apc9(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 13.1, -4.1, 2.2, 2.5); R(c, '#0c0d10', 14.2, -4.1, .4, 2.5); can(c, 15.3, -4.4, 9.3, 3.1); } },
   mp9(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 9.9, -3.9, 2.4, 2.6); R(c, '#0c0d10', 11, -3.9, .4, 2.6); can(c, 12.3, -4.2, 9.3, 3.2); } },

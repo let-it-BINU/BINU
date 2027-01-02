@@ -139,10 +139,10 @@ function drawSaw(c, g, a, k, rk) {
   const hx = q.X(std ? 383 : 545) - g.handle * (std ? 50 : 52), hy = q.Y(std ? 99 : 148); if (g.handle > .02) V(c, ['#aab0ba', '#4b4f58'], hx, hy - 1, q.X(std ? 383 : 545) - hx, 1.5); P(c, GUNK, [[hx - 5, hy - 3], [hx + 3, hy - 3], [hx + 5, hy], [hx + 3, hy + 4], [hx - 4, hy + 3.5]]); P(c, ['#aab0ba', '#666a74', '#33363c'], [[hx - 4.5, hy - 2.5], [hx + 2.5, hy - 2.5], [hx + 4.5, hy], [hx + 2.5, hy + 3.5], [hx - 3.5, hy + 3]]); R(c, '#0b0c0f', hx - 1.5, hy - .5, 2.5, 2); R(c, '#dfe3e9', hx - 4, hy - 2.5, 6, .5); // 장전 손잡이
   const tx = q.X(std ? 309 : 432) - g.trig * 2.5, ty = q.Y(std ? 144 : 212); P(c, ['#c3c8d0', '#5b5f68'], [[tx - 1, ty], [tx + 1.5, ty], [tx + .5, ty + 4], [tx + 2.5 - g.trig, ty + 8.5], [tx + 1 - g.trig, ty + 9], [tx - 1.5, ty + 4.5]]);
   { const sx = q.X(std ? 290 : 396), sy = q.Y(std ? 137 : 203); R(c, '#0b0c0f', sx - 1.5, sy - 1.5, 4, 3); if (g.mode === 'safe') { V(c, ['#dfe4ec', '#70747d'], sx - 1.5, sy - 1.5, 4, 3); R(c, '#25272b', sx + 2, sy - 1, .5, 2); } else V(c, ['#5d626d', '#2b2d32'], sx - 1, sy - 1, 3, 2); } // 가로로 미는 안전장치. 붉은 고리가 보이면 발사
-  if (std && (gm.fore || gm.laser)) bigDraw(c, 'm249rail', sawRail); for (const s of ['muzzle', 'fore', 'laser']) shortAt(c, gm, s, false, () => bigMod(c, g, s)); if (g.jam === 'stove') casing(c, tray[0] + 4, q.Y(op[1]) - 5, 'r');
+  if (std && gm.guard) bigDraw(c, 'm249rail', sawRail); for (const s of ['muzzle', 'fore', 'laser']) shortAt(c, gm, s, false, () => bigMod(c, g, s)); if (g.jam === 'stove') casing(c, tray[0] + 4, q.Y(op[1]) - 5, 'r');
   c.save(); if (lid > 0) { c.translate(...hinge); c.rotate(lid * 1.68); c.translate(-hinge[0], -hinge[1]); } bigDraw(c, 'm249lid' + std, std ? sawLid : paraLid); ironBig(c, g, std ? 'm249' : 'para'); shortAt(c, gm, 'sight', false, () => bigMod(c, g, 'sight')); c.restore();
 }
-function sawRail(c) { // 표준형의 통짜 총열덮개에 전방 손잡이나 조명을 달 때 붙이는 레일
+function sawRail(c) { // 표준형의 통짜 총열덮개에 레일 총열덮개를 고르면 붙는 레일
   const q = SAW; q.V(c, GUNK, 426, 143, 88, 10); q.V(c, ['#8b9099', '#4b4f58', '#24262b'], 427, 144, 86, 8); for (let i = 0; i < 9; i++) q.R(c, '#0b0c0f', 431 + i * 9, 148, 4, 4); q.V(c, ['#7d828c', '#33363c'], 446, 100, 62, 9); for (let i = 0; i < 6; i++) q.R(c, '#0b0c0f', 450 + i * 10, 101, 4, 7);
 }
 // 손에 든 크기. 같은 사진의 점을 작게 옮긴다. 원점은 손잡이

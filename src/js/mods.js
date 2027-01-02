@@ -98,7 +98,7 @@ MODS.g3 = { // 레일이 없는 총이라 조준경은 집게 받침 위에, 전
 };
 MODS.mk17 = { // 윗레일이 총몸 끝까지 이어지고 손잡이는 AR 규격이다. 그림은 mk17.js
   base: { sight: '접이식 가늠자', guard: 'SCAR 기본 레일', muzzle: 'PWS 소염기', fore: '없음', laser: '없음', grip: 'FN 손잡이', stock: '접이식 신축 개머리판', mag: '강철 20발', ammo: 'M80 보통탄' },
-  guard: [{ id: 'mrex', name: 'KDG MREX M-LOK', price: 300, rail: 'lok', fx: {} }], muzzle: [{ id: 'can', name: 'FN 7.62mm QD 소음기', price: 320, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'ssr', name: 'Mk.20 정밀 개머리판', price: 190, fx: { up: .78, walk: .92 } }],
+  guard: [{ id: 'mrex', name: 'KDG MREX M-LOK', price: 300, rail: 'lok', fx: {} }], muzzle: [{ id: 'can', name: 'FN 7.62mm QD 소음기', price: 320, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'ssr', name: 'Mk.20 정밀 개머리판', price: 190, fx: { up: .78, walk: .92 } }, { id: 'f5', name: 'F5 ACR 개머리판', price: 230, fx: { up: .9, walk: .95 } }],
   mag: [{ id: 'spring', name: '강화 스프링 탄창', price: 140, fx: { jam: .42 } }, { id: 'ext', name: '강철 25발 탄창', price: 200, fx: { cap: 25, maxMags: 5, jam: 1.3, seat: 1.08 } }]
 };
 MODS.mk14 = { // 조준경, 전방 손잡이, 조명, 손잡이, 개머리판은 fitGun이 넣는다. 7.62mm라 소음기, 탄창, 탄종은 따로다

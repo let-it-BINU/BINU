@@ -219,7 +219,7 @@ function magSprite(type, kind, n, am) { // 어두운 테두리를 두른 탄창 
 }
 const inked = (c, grain, edge) => { const o = finish(c, grain, edge).canvas; o.px = { w: o.width, h: o.height, d: c.getImageData(0, 0, o.width, o.height).data }; return o; }; // 점들을 함께 남겨 ink.js가 그래픽카드에서 되읽지 않게 한다
 function gunPic(type, slide, mag, m = {}) { // 원점은 손잡이. 한 번 그려 두고 돌려 쓴다. m: 단 파츠(mods.js)
-  if (stockN(type, m)) return stockPic(type, slide, mag, m); // 길이를 맞춘 개머리판(stock.js)
+  if (stockN(type, m) && typeof stockOf(type, m).parts !== 'function') return stockPic(type, slide, mag, m); // 길이를 맞춘 개머리판(stock.js)
   const s = Math.round(slide * 4) / 4, key = type + s + !!mag + modKey(m); if (GUNPIC[key]) return GUNPIC[key]; const c = mk(68, 26, true); c.translate(24, 12); /* 24: 원점(손잡이) 왼쪽의 여백. M7의 개머리판이 길다 */ if (/^m249/.test(type)) { sawSmall(c, type, s, mag, m); return GUNPIC[key] = inked(c); }
   if (type === 'pistol') { // 글록 19X(g19x.js)
     if (mag) magShape(c, 'pistol', m.mag, 0); gxSmall(c, s, m);

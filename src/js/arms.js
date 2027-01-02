@@ -20,7 +20,7 @@ const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산�
   m249: { desc: '경기관총. 탄띠 급탄', price: 1500, was: 54900, sold: '1,249', star: 4.8, n: 200 }
 };
 const AMMOS = { '9mm': '9mm', '.45': '.45', '.38': '.38', '12ga': '산탄', '5.56': '5.56mm', '7.62': '7.62mm', '6.8': '6.8mm', '5.45': '5.45mm' }; // 구경의 이름
-const CLASSES = { ar: '소총', smg: '기관단총', sg: '산탄총', dmr: '지정사수소총', lmg: '경기관총', hand: '권총', rev: '리볼버' }; // 총의 분류. 총마다 GUNS의 cls에 적는다. 이 차례대로 단추가 놓인다
+const CLASSES = { ar: '소총', car: '카빈', smg: '기관단총', sg: '산탄총', dmr: '지정사수소총', lmg: '경기관총', hand: '권총', rev: '리볼버' }; // 총의 분류. 총마다 GUNS의 cls에 적는다. 이 차례대로 단추가 놓인다
 let clsNow = ''; // 무기 목록에서 펼친 분류. 비어 있으면 지금 지닌 총의 분류
 function clsPick(s, held) { // 슬롯 s에 넣을 수 있는 총을 분류로 묶는다. l: 분류들(권총 자리는 총이 적어 나누지 않는다), k: 펼친 분류, ts: 그 분류의 총
   const all = Object.keys(GUNS).filter(t => fits(t, s)); if (SLOTS[s].kind !== 'long') return { l: [], k: '', ts: all, all }; const l = Object.keys(CLASSES).filter(k => all.some(t => GUNS[t].cls === k)), k = l.includes(clsNow) ? clsNow : GUNS[held] && l.includes(GUNS[held].cls) ? GUNS[held].cls : l[0]; return { l, k, ts: all.filter(t => GUNS[t].cls === k), all };

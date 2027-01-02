@@ -162,7 +162,7 @@ const COY = ['#dcb76f', '#bf9448', '#a57c33', '#8b6627', '#694c18'], COYH = '#ec
 // 총과 같은 좌표(원점은 손잡이)로 그려, 손에 든 탄창과 총에 꽂힌 탄창의 크기와 자리가 그대로 맞는다. n: 남은 탄, am: 탄종
 const MAGHOLD = { pistol: [-1.8, 7.5], long: [5.2, 7.6], pistolext: [-3.6, 11.8], longext: [5.6, 8.8], mp5: [7, 7.3], mp5ext: [6.2, 9.4], mk14: [5.2, 6.4], mk14ext: [5, 9.4], ak74: [8.6, 5], ak74ext: [8.8, 5.6], ks12: [9.2, 4], ks12ext: [10.4, 5.6], m45: [-1.4, 7.6], m45ext: [-2.2, 9.7], mp9: [.7, 9.2], mp9short: [.7, 6.9], apc9: [3.6, 6.4], apc9short: [3.9, 4.6], g28: [4.6, 6.2], g28short: [4.4, 3.6], m7: [4.7, 5.6], m7ext: [4.7, 7] }, MAGTILT = { pistol: -.42, long: .16 }, MAGLIP = { m249: .6, pistol: 6.3, long: 1.8, ak74: .3, ks12: -.3, m45: 6.3, mp9: 5.5, apc9: 1.6 }; // 손으로 쥐는 곳, 손에 들었을 때 세우는 각도, 삽입구의 높이
 const magHold = (type, kind) => /^m249/.test(type) ? hardBox(type, kind) ? [8.1, 6.4] : [6.6, 5] : MAGHOLD[type + kind] || MAGHOLD[(MAGHOLD[type] ? type : 'long') + (kind === 'ext' ? 'ext' : '')];
-const TIPS = { r: ['#e09a64', '#a85f34'], ap: ['#4a4d55', '#15161a'], hp: ['#ffdcc0', '#b9835c'] };
+const TIPS = { r: ['#e09a64', '#a85f34'], ap: ['#4a4d55', '#15161a'], hp: ['#ffdcc0', '#b9835c'], blk: ['#ffc08a', '#8a4a22'], sub: ['#3f6f9a', '#16283a'] };
 const akx = x => (x - 297) * .05, aky = y => (y - 100) * .048; // AK-74M 사진의 점을 손에 든 그림의 자리로 바꾼다
 function magShape(c, type, kind, n, am = 'r') {
   if (/^m249/.test(type)) return boxShape(c, hardBox(type, kind)); // 경기관총의 탄통(m249.js)
@@ -551,7 +551,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   const hand = (x, y, w = 3.5) => { V(c, GL, x - 1.5, y - 1, w + .5, 2.5); R(c, KT.bare ? GL[0] : '#7f8591', x - .5, y - 1, w - 1, .5); R(c, GL[2], x + .5, y + .5, w - 1.5, .5); R(c, JK[1], x - 2, y - 1, .5, 2.5); }; // 검은 전술 장갑 또는 맨손
   if (front && L0.behind) forearm();
   c.save(); c.translate(hq(gx), hq(gy));
-  c.rotate(a); bodyGun(c, o.model || o.gun, (o.lid > .06 ? 2 + o.lid : o.slide) + ((o.model === 'mp5' || o.model === 'mp9' || o.model === 'apc9') && o.slide > 0 && (o.rack || o.cock) ? 2 : 0), o.inGun, th, o.mods);
+  c.rotate(a); if (o.mark) o.mark(c); bodyGun(c, o.model || o.gun, (o.lid > .06 ? 2 + o.lid : o.slide) + ((o.model === 'mp5' || o.model === 'mp9' || o.model === 'apc9') && o.slide > 0 && (o.rack || o.cock) ? 2 : 0), o.inGun, th, o.mods);
   c.restore();
   const bend = (long ? 3 + fine * 2 : 3 - fine * 2) - Math.max(0, push) * 1.5; // 권총은 팔꿈치를 펴고, 긴 총은 팔꿈치를 내려 어깨에 붙인다
   // 두 번째 자세와 컴피티션 장전에서는 팔꿈치를 옆으로 들어 올려 접는다
@@ -570,6 +570,9 @@ function round(c, x, y, len, kind) { // 탄약 한 발. 왼쪽이 뇌관
   if (kind === 'hp') len -= 1.5; const cl = Math.round(len * (kind === 'hp' ? .66 : .62)); V(c, ['#ffe9a6', '#dba544', '#8a5a1f', '#5e3a10'], x, y, cl, 5); R(c, '#5e3a10', x + 1, y, .5, 5); R(c, '#fff3c8', x + 2, y + 1, cl - 4, .5);
   if (kind === 'hp') { // 할로 포인트: 뭉툭하게 잘린 앞면에 구멍이 파여 있고, 옆에 벌어질 자리가 그어져 있다
     P(c, ['#ffd9bd', '#d99468', '#8a5030'], [[x + cl, y + .5], [x + len - 1.5, y + .5], [x + len, y + 1], [x + len, y + 4], [x + len - 1.5, y + 4.5], [x + cl, y + 4.5]]); R(c, '#d5dae2', x + len - .5, y + 1, .5, 3); R(c, '#140a06', x + len - 1.5, y + 1.5, 1.5, 2); for (const v of [1.5, 3]) R(c, '#7a4226', x + cl + 1.5, y + v, len - cl - 3.5, .5); R(c, '#4a2812', x + cl, y + .5, .5, 4); return;
+  }
+  if (kind === 'blk' || kind === 'sub') { // .300 블랙아웃: 짧은 탄피에 굵고 긴 탄두. 아음속탄은 더 길고 끝을 파랗게 칠했다
+    const s = kind === 'sub', c0 = x + Math.round(len * .5); R(c, '#6b4412', c0 - .5, y, x + cl - c0, 5); R(c, s ? '#5b6470' : '#9a5a30', c0, y, x + cl - c0, 5); P(c, s ? ['#8fa3b8', '#566577', '#232c37'] : ['#f0b083', '#c0713f', '#6b3b1c'], [[c0, y], [x + len - (s ? 2 : 5), y], [x + len + (s ? 1 : 0), y + 2], [x + len + (s ? 1 : 0), y + 3], [x + len - (s ? 2 : 5), y + 5], [c0, y + 5]]); R(c, '#4a2812', c0, y, .5, 5); if (s) P(c, ['#5aa0dd', '#1f4f7d'], [[x + len - 2.5, y + .3], [x + len + 1, y + 2], [x + len + 1, y + 3], [x + len - 2.5, y + 4.7]]); return;
   }
   if (kind === 'ap') { // 철갑탄: 길고 뾰족한 탄두의 끝이 검다
     const tp = x + len - (len - cl) * .55; P(c, ['#f0b083', '#c0713f', '#6b3b1c'], [[x + cl, y + .5], [tp, y + .5], [tp, y + 4.5], [x + cl, y + 4.5]]); P(c, ['#5a5e68', '#1c1d21', '#08090b'], [[tp, y + .5], [x + len - 2.5, y + 1], [x + len + 1, y + 2.25], [x + len + 1, y + 2.75], [x + len - 2.5, y + 4], [tp, y + 4.5]]); R(c, '#9aa0ac', tp + .5, y + 1, 2, .5); R(c, '#4a2812', x + cl, y + .5, .5, 4); return;

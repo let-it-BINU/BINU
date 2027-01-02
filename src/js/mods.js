@@ -1,7 +1,7 @@
 // 총기 개조: 파츠의 목록과 효과, 그리고 파츠 그림. 파츠는 격리거점 방어의 상점(shop.js)에서 산다
 const MSLOT = ['sight', 'barrel', 'guard', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
 const MSLOTNAME = { sight: '조준경', barrel: '총열', guard: '핸드가드', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
-const AMMONAME = { ap: 'AP탄', hp: 'HP탄' };
+const AMMONAME = { ap: 'AP탄', hp: 'HP탄', blk: '.300 BLK', sub: '.300 아음속' };
 // 효과(fx)는 곱하는 배율이다. fall: 거리에 따른 퍼짐 / up: 사격에 드는 상체 스태미나 / spread: 모든 퍼짐 / hip: 총을 들어 조준하는 데 걸리는 시간. 무게가 아닌 까닭(길이, 배율, 눈높이)만 적는다. 무게는 weight.js에 g으로 적는다 / burst: 연사로 늘어나는 퍼짐 / walk: 정조준하고 걷는 속도 / jam: 탄창 때문에 생기는 고장 / seat: 탄창을 끼우는 시간 / active: 액티브 에이밍 (권총은 중심축)로 정조준할 때의 퍼짐(장총과 권총의 레이저)
 // 배율이 아닌 것. cap: 장탄 수, maxMags: 파우치에 드는 탄창 수, see: 자동 조준 거리에 더하는 값, beam: 레이저, lamp: 조명, pen: 관통 [최대 인원, 확률]
 // quiet: 소음기. 총소리가 매우 큼(같은 층 전체)에서 시끄러움(좌우 방까지)으로 준다. 다른 이점은 없고 가스가 되돌아와 고장이 조금 는다
@@ -54,6 +54,8 @@ MODS.mcx = { ...MODS.rifle, barrel: [], guard: [], // 레일과 탄창 규격이
   base: { sight: '접이식 가늠자', muzzle: '3갈래 소염기', fore: 'M-LOK 핸드가드', laser: '없음', grip: 'SIG 손잡이', stock: '접이식 개머리판', mag: '반투명 30발', ammo: 'M855 보통탄' },
   muzzle: [{ id: 'can', name: 'SIG SRD556 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
   fore: [{ ...MODS.rifle.fore[0], name: 'Magpul AFG M-LOK' }, MODS.rifle.fore[1]], // 핸드가드가 M-LOK이라 레일용 AFG2가 아니라 M-LOK용을 단다. 성능은 같다
+  // .300 블랙아웃(7.62x35mm): 탄창과 노리쇠는 5.56mm와 같고 총열만 바꾼다. 가까이에서는 5.56mm보다 세지만 무거운 탄이라 멀수록 빨리 처진다(총구 에너지는 125그레인 약 1.1배, 아음속 220그레인 약 0.45배)
+  ammo: [...MODS.rifle.ammo, { id: 'blk', name: '.300 블랙아웃', price: 280, fx: { dmg: 1.2, fall: 1.3, burst: .94 } }, { id: 'sub', name: '.300 블랙아웃 아음속탄', price: 340, fx: { dmg: .9, fall: 1.6, burst: .8, sub: 1, pen: [2, .6] } }],
   stock: [{ id: 'sl', name: 'SL 개머리판', price: 150, fx: { up: .86 } }, MODS.rifle.stock[1]]
 };
 MODS.m10 = { base: { sight: '경사 가늠쇠', muzzle: '기본 총구', fore: '없음', laser: '없음', grip: '호두나무 손잡이', stock: '없음', mag: '6발 실린더', ammo: '.38 보통탄' }, none: {} }; for (const s of MSLOT) { MODS.m10[s] = []; MODS.m10.none[s] = 'M10은 개조할 수 없다'; } // 사용자가 정했다. 조명도 탄종도 없다(GUNS의 fixed)
@@ -127,11 +129,12 @@ const CLASH = { rifle: [[['barrel', 'b103'], ['guard', 'ris2']]] }; // 함께 �
 const clashOf = (type, m, slot, id) => { for (const q of CLASH[type] || []) for (const [a, b] of [q, [q[1], q[0]]]) if (a[0] === slot && a[1] === id && m[b[0]] === b[1]) return b; return null; }; // 이 부착물과 부딪치는, 이미 단 부착물 [자리, 이름]
 const newPart = (type, m) => m && m.guard && clashOf(type, m, 'guard', m.guard) ? newPart(type, { ...m, guard: '' }) /* 함께 달아 둔 예전 저장은 기본 총열덮개로 돌린다 */ : m && m.stock === 'prs' && !AR15.includes(type) ? newPart(type, { ...m, stock: '' }) : type === 'mp5' && m && m.sight === 'dot' ? { ...m, sight: 'exps' } : m; // 없앤 MP5 홀로그램 조준경을 달고 있던 저장은 EXPS3로 바꿔 준다
 const modOf = (type, slot, id) => MODS[type][slot].find(q => q.id === id), modKey = m => MSLOT.map(s => m && m[s] || '').join() + (m && m.at ? '@' + ['sight', 'fore', 'laser', 'flip'].map(s => (s === 'flip' ? m.laser : m[s]) && m.at[s] || 0) : ''); // at: 옮긴 자리(slide.js)
-const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1, long: 0 };
-const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다
+const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, beam: 0, lamp: 0, jam: 1, seat: 1, dmg: 1, ap: 0, hp: 0, quiet: 0, active: 1, long: 0, sub: 0 }; // sub: 아음속탄. 소음기와 함께 쓰면 같은 방에만 들린다
+const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })(), mode: (() => { try { return JSON.parse(localStorage.getItem('chamber.lampmode')) || 'both'; } catch { return 'both'; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다. mode: 둘을 함께 단 총에서 켤 것 both, laser, lamp (L 길게)
+const LAMPFX = { laser: ['lamp', 'see'], lamp: ['beam', 'active', 'spread', 'hip'] }, railCut = id => LZLAMP[id] && LZDEV[id] && LAMPFX[RAIL.mode] || []; // 켜지 않은 쪽의 효과
 function modFit(type, mods, pow) { // pow: 배율을 바꾸는 조준경의 지금 배율. fxs에 그 배율이 있으면 fx 대신 쓴다
    // 파츠를 모두 반영한 총의 제원 d와 효과 fx
-  const d = { ...GUNS[type] }, fx = { ...MODFX }; for (const s of MSLOT) { const q = mods[s] && (s !== 'laser' || RAIL.on) && modOf(type, s, mods[s]); const qx = q && (q.fxs && q.fxs[pow] || q.fx); if (q) for (const k in qx) if (k === 'cap' || k === 'maxMags' || k === 'pen' || k === 'keep') d[k] = qx[k]; else if (MODFX[k]) fx[k] *= qx[k]; else fx[k] = Math.max(fx[k], qx[k]); }
+  const d = { ...GUNS[type] }, fx = { ...MODFX }; for (const s of MSLOT) { const q = mods[s] && (s !== 'laser' || RAIL.on) && modOf(type, s, mods[s]); const qx = q && (q.fxs && q.fxs[pow] || q.fx), no = s === 'laser' ? railCut(mods[s]) : []; if (q) for (const k in qx) if (no.includes(k)) continue; else if (k === 'cap' || k === 'maxMags' || k === 'pen' || k === 'keep') d[k] = qx[k]; else if (MODFX[k]) fx[k] *= qx[k]; else fx[k] = Math.max(fx[k], qx[k]); }
   d.kg = gunG(type, mods); fx.hip *= heftOf(type, d.kg); /* 무거울수록 늦게 겨눈다(weight.js). 조명을 꺼도 무게는 그대로다 */ d.dmg *= fx.dmg; d.feed *= fx.jam; d.dbl *= fx.jam; d.skip *= fx.jam; if (fx.quiet) d.stove *= 1.2; d.seat *= type === 'shotgun' ? 1 : fx.seat; return { d, fx };
 }
 function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값). 새 탄창에 들어가지 않는 탄은 다른 탄창으로 옮겨 담는다
@@ -139,7 +142,7 @@ function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값)
   if (g.isTube) { g.tube = cut(g.tube); v.loose += over; } else { if (g.mag) g.mag.n = cut(g.mag.n); v.mags = v.mags.map(cut); while (v.mags.length > g.d.maxMags) over += v.mags.pop(); g.absorb(over); g.best(); }
 }
 function modText(q) { // 상점에 적는 효과
-  const f = q.fx, o = f.quiet ? ['총소리가 좌우 방까지만 들림'] : q.id === 'acog' || q.id === 'elcan' ? ['겨누면 화면을 1.4배로 당김'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가'); if (f.long) o.push(`조준 거리 +${Math.round(f.long / 22)}m`);
+  const f = q.fx, o = f.sub ? ['소음기와 쓰면 매우 조용함'] : f.quiet ? ['총소리가 좌우 방까지만 들림'] : q.id === 'acog' || q.id === 'elcan' ? ['겨누면 화면을 1.4배로 당김'] : [], pc = k => `${Math.round(Math.abs(1 - f[k]) * 100)}%`; if (f.fall) o.push(`거리 명중 감소 ${f.fall > 1 ? '+' : '-'}${pc('fall')}`); if (f.up) o.push(`스태미나 소모 -${pc('up')}`); if (f.burst) o.push(`연사 퍼짐 -${pc('burst')}`); if (f.spread) o.push(f.spread > 1 ? '명중률 하락' : '명중률 상승'); if (f.active) o.push(`${q.aim || '액티브 에이밍'} 명중률 상승`); if (f.lamp) o.push('시야, 조준 거리 증가'); if (f.long) o.push(`조준 거리 +${Math.round(f.long / 22)}m`);
   if (f.cap) o.push(`${f.cap}발`); if (f.jam) o.push(f.jam < 1 ? `기능고장 -${pc('jam')}` : `기능고장 ${f.jam}배`); if (f.hip > 1) o.push('조준이 조금 느림'); else if (f.hip && !f.beam) o.push('조준이 빠름'); if (f.walk) o.push(f.walk > 1 ? '조준 이동 빠름' : '조준 이동 느림'); if (f.dmg) o.push(`피해 ${f.dmg > 1 ? '+' : '-'}${pc('dmg')}`); if (f.ap) o.push(`최대 ${f.pen[0]}명 관통`); if (f.hp) o.push('관통 없음'); const s = POWERS[q.id]; return (s ? `${s[0]}배: ` : '') + o.join(', ') + (s ? ` / Alt+휠로 ${s.slice(1).join(', ')}배 전환` : '');
 }
 

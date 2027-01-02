@@ -7,7 +7,7 @@ const GUNS = {
     dmg: 36, pellets: 1, pen: [2, .5], spread: .02, kick: .11, noise: 260, feed: .014, stove: .006, dbl: .004, skip: 0, dud: .004, seat: .3 },
   shotgun: { cls: 'sg', name: '레밍턴 M870 폴리스 매그넘', short: 'M870', size: .74, slot: 'long', ammo: '12ga', cap: 6, back: .15, fwd: .12, modes: ['safe', 'semi'], auto: false,
     dmg: 38, pellets: 9, pen: [2, .25], spread: .0425, kick: .3, noise: 420, stove: 0, dbl: 0, skip: .008, dud: .006, seat: .38 },
-  rifle: { cls: 'ar', name: '콜트 M4A1 카빈', short: 'M4A1', gas: [.03, .03], rpm: 825, size: .67, slot: 'long', ammo: '5.56', cap: 30, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true,
+  rifle: { cls: 'car', name: '콜트 M4A1 카빈', short: 'M4A1', gas: [.03, .03], rpm: 825, size: .67, slot: 'long', ammo: '5.56', cap: 30, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true,
     dmg: 46, pellets: 1, pen: [4, .9], spread: .012, kick: .055, noise: 380, feed: .009, stove: .004, dbl: .004, skip: 0, dud: .003, seat: .36 }
 };
 GUNS.m1014 = { ...GUNS.shotgun, name: '베넬리 M1014', short: 'M1014', fam: 'shotgun', back: .13, fwd: .07, auto: true, gas: [.05, .07] }; // M870과 제원이 같고, 가스로 저절로 왕복한다. gas: 노리쇠가 물러나고 나아가는 초

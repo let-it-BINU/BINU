@@ -25,7 +25,7 @@ const PARTG = {
     mag: { spring: 0, pmag: 22 }, ammo: { ap: 0, hp: 0 }
   },
   rifle: { barrel: { b115: -155, b103: -217 }, guard: { mk16: 170, ris2: 250 }, muzzle: { can: 544 }, mag: { ext: 790 } }, // 총열은 지름 19mm 강철 1인치에 52g으로 셈. KAC RAS 8.9온스, Mk16 14.9온스, RIS II 17.7온스, QDC 19.2온스, 채운 D-60 44.4온스
-  mcx: { muzzle: { can: 442 }, mag: { ext: 790 } }, // SRD556 15.6온스
+  mcx: { muzzle: { can: 442 }, mag: { ext: 790 }, ammo: { blk: 40, sub: 200 } }, // SRD556 15.6온스
   m7: { muzzle: { can: 662 }, mag: { ext: 150 } }, // 소음기를 끼우면 8.38에서 9.84파운드. ~25발
   ak74: { guard: { alpha: 173 }, muzzle: { can: 480 }, mag: { ext: 440 } }, // Alpha 10인치 11.4온스에서 폴리머 덮개 ~150g을 뺌. ~PBS-4, ~6L31
   m249: { barrel: { short: -250 }, stock: { para: -150 }, muzzle: { can: 544 }, mag: { soft: -1600 } }, // Para는 모두 0.4kg 가볍다(7.5 > 7.1kg). 탄띠 100발 ~1.5kg

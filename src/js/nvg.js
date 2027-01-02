@@ -175,7 +175,7 @@ const Nvg = (() => {
     const q = N(), k = fx(); if (!has() || !q.on || q.t <= .8 || game.mode === 'dead') return; const K = KIND[kind()], [x, y] = mid(), r = rad(), D = offs().map(Math.round), lo = Math.min(...D), x0 = x - r + lo, W = r * 2 + Math.max(...D) - lo, lit = Day.on ? Day.here : .5, box = () => c.fillRect(x0, y - r, W, r * 2); c.save(); c.save(); rings(c, x, y, r, D); c.clip();
     if (q.lit < 1) { c.fillStyle = `rgba(0,4,1,${.75 * (1 - q.lit)})`; box(); }
     if (k) {
-      c.globalCompositeOperation = 'lighter'; for (const l of G.b.lights) if (!l.sun && !l.sky && l.fl < 2 && l.r > 55 && l.x > x0 - 24 && l.x < x0 + W + 24 && Math.abs(l.y - y) < r + 24) { c.globalAlpha = .42 * k; c.drawImage(glowOf(K.haze), l.x - 24, l.y - 24, 48, 48); } for (const f of G.flashes) { c.globalAlpha = .9 * k; c.drawImage(glowOf(K.glow), f.x - 60, f.y - 60, 120, 120); } c.globalAlpha = k; c.fillStyle = `rgba(${K.haze},${.05 + .26 * lit * (Day.on ? 1 : .3)})`; box();
+      c.globalCompositeOperation = 'lighter'; for (const l of G.b.lights) if (!l.sun && !l.sky && l.fl < 2 && l.r > 55 && l.x > x0 - 24 && l.x < x0 + W + 24 && Math.abs(l.y - y) < r + 24) { c.globalAlpha = .42 * k; c.drawImage(glowOf(K.haze), l.x - 24, l.y - 24, 48, 48); } for (const f of G.flashes) { c.globalAlpha = .9 * k; c.drawImage(glowOf(K.glow), f.x - 60, f.y - 60, 120, 120); } c.globalAlpha = k; c.fillStyle = `rgba(${K.haze},${.05 + .26 * lit * (Day.on ? 1 : .3)})`; box(); irShow(c, k); c.globalAlpha = k;
       c.globalCompositeOperation = 'color'; c.fillStyle = K.tint; box(); c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = false; c.globalAlpha = k * (.2 - .1 * lit); const n = noise(), ox = Math.random() * 30 | 0, oy = Math.random() * 30 | 0; for (let u = -ox; u < W; u += 256) c.drawImage(n, x0 + u, y - r - oy, 256, 256); c.globalCompositeOperation = 'color'; c.globalAlpha = k; box(); if (K.heat) { c.globalCompositeOperation = 'source-over'; heat(c, k); hud(c, x + D[0], y, r, k); }
     }
     c.restore(); c.globalAlpha = ease(clamp((q.t - .8) / .2, 0, 1)); c.imageSmoothingEnabled = true; c.drawImage(rimOf(r, D), x - r - 28 + lo, y - r - 28); c.restore();
@@ -183,5 +183,5 @@ const Nvg = (() => {
   function badge(c) { // 수류탄 표시의 왼쪽: 켜짐과 꺼짐
     if (!has() || Intro.on || game.mode !== 'play' && game.mode !== 'pause') return; const on = N().on, x = VW - 122; R(c, 'rgba(10,12,18,.62)', x, PY - 21, 66, 17); T(c, 'N', x + 5, PY - 8, '#ffcf6b'); card(c, x + 14, PY - 21, 28, 17); T(c, on ? '켬' : '끔', x + 61, PY - 9, on ? '#8fe0a0' : '#8790a3', 9, 'right');
   }
-  return { KIND, KEYS, rangeNv, rangeNext, give, toggle, tick, locks, fx, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, warm, badge, get heats() { return HEAT; }, get has() { return has(); } };
+  return { KIND, KEYS, rangeNv, rangeNext, give, toggle, tick, locks, fx, lit: () => fx() > .5, pose, reach, look, sees, clear, pic, small, card, page, gain, screen, warm, badge, get heats() { return HEAT; }, get has() { return has(); } };
 })();

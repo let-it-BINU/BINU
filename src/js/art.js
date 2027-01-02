@@ -141,18 +141,18 @@ function stamp(dst, spr, x, y, face, rot, flash) {
 }
 // 걸음: 반은 발을 땅에 붙여 뒤로 밀고(디딤), 반은 들어 앞으로 옮긴다(흔듦). 무릎은 허벅지와 정강이 길이로 계산해 앞으로 굽힌다
 const stride = p => { const q = ((p + 1.5708) % 6.2832 + 6.2832) % 6.2832 / 3.1416; return q < 1 ? [q, true] : [q - 1, false]; };
-function legPts(hx, hy, p, amp, st = 0, up = 0) {
-  const [u, swing] = stride(p), fx = hx + (swing ? ease(u) * 2 - 1 : 1 - u * 2) * amp + st * Math.max(0, 1 - amp / 4), fy = -2 - up - (swing ? Math.sin(u * 3.14) * amp * .55 : 0);
+function legPts(hx, hy, p, amp, st = 0, up = 0, r = 0) { // r: 달리기 동작의 정도(run.js)
+  const [u, swing] = stride(p); let fx = hx + (swing ? ease(u) * 2 - 1 : 1 - u * 2) * amp + st * Math.max(0, 1 - amp / 4), fy = -2 - up - (swing ? Math.sin(u * 3.14) * amp * .55 : 0); if (r > 0) { const q = runFoot(p), k = Math.min(1, amp / 10); fx += (hx + q[0] * k - fx) * r; fy += (-2 - q[1] * k - fy) * r; }
   const dx = fx - hx, dy = fy - hy, d = Math.max(.1, Math.hypot(dx, dy)), b = Math.sqrt(Math.max(.3, 6.35 * 6.35 - d * d / 4)); return [[hx, hy], [(hx + fx) / 2 + dy / d * b, (hy + fy) / 2 - dx / d * b], [fx, fy]];
 }
-const footPitch = (p, amp) => { const [u, swing] = stride(p); return Math.min(1, amp / 6) * (swing ? (u < .55 ? .75 * (1 - u / .55) : -.4 * Math.sin((u - .55) / .45 * 3.14)) : u > .7 ? (u - .7) * 2.5 : 0); }; // 뒤꿈치부터 떼고 뒤꿈치부터 디딘다
-function leg(c, hx, hy, p, amp, cols, back, st = 0, cop = false, up = 0) { // cop: 특공대의 검은 무릎 보호대와 군화 // st: 서 있을 때 발을 앞뒤로 벌리는 정도
-  const [a, k, f] = legPts(hx, hy, p, amp, st, up);
+const footPitch = (p, amp, r = 0) => { if (r > .5) return runFoot(p)[2] * Math.min(1, amp / 10); const [u, swing] = stride(p); return Math.min(1, amp / 6) * (swing ? (u < .55 ? .75 * (1 - u / .55) : -.4 * Math.sin((u - .55) / .45 * 3.14)) : u > .7 ? (u - .7) * 2.5 : 0); }; // 뒤꿈치부터 떼고 뒤꿈치부터 디딘다
+function leg(c, hx, hy, p, amp, cols, back, st = 0, cop = false, up = 0, r = 0) { // cop: 특공대의 검은 무릎 보호대와 군화 // st: 서 있을 때 발을 앞뒤로 벌리는 정도
+  const [a, k, f] = legPts(hx, hy, p, amp, st, up, r);
   tube(c, cols, a[0], a[1], k[0], k[1], 4.5); tube(c, cols, k[0], k[1], f[0], f[1], 3.5);
   L(c, cols[2], a[0] + 1, a[1] + 2, k[0] - 1, k[1] - .5, .5); L(c, cols[2], k[0] - 1.5, k[1] + 1.5, k[0] + 1, k[1] + 1, .5);
   if (!back && cop !== null) { P(c, cop ? ['#4a4e57', '#23252b'] : ['#5b5a52', '#33332f'], [[k[0] - .5, k[1] - 2], [k[0] + 2, k[1] - 1.5], [k[0] + 2, k[1] + 1], [k[0], k[1] + 1.5]]); R(c, '#807e72', k[0] + .5, k[1] - 1.5, 1, .5); } // 무릎 보호대
   // 끈 달린 부츠
-  const t = footPitch(p, amp), ct = Math.cos(t), sn = Math.sin(t), b = (x, y) => [f[0] + x * ct - y * sn, f[1] + x * sn + y * ct - Math.max(0, sn) * 2];
+  const t = footPitch(p, amp, r), ct = Math.cos(t), sn = Math.sin(t), b = (x, y) => [f[0] + x * ct - y * sn, f[1] + x * sn + y * ct - Math.max(0, sn) * 2];
   P(c, cop ? (back ? ['#26282d', '#131417'] : ['#41444c', '#1b1c20']) : back ? ['#2b2420', '#1a1614'] : ['#4b3a2d', '#2a211b'], [b(-2, -2), b(1.5, -2), b(2, 0), b(4, .5), b(4.5, 2), b(-2, 2)]); L(c, '#0c0a0a', ...b(-1.8, 1.75), ...b(4.3, 1.75), .5); if (!back) for (let i = 0; i < 3; i++) R(c, cop ? '#6a6f79' : '#a8937a', ...b(1 + i * .7, -1.5 + i * .7), 1, .5);
 }
 // ---------- 손에 든 총 ----------
@@ -425,7 +425,7 @@ function leftHand(o, at, sx, sy, hy) {
   if (o.mag) return { p: holdP, mag: true }; // 탄창은 가슴 앞에 들고, 잔탄을 볼 때는 얼굴 앞까지 올린다
   if (o.look) return { p: at(3.5 + Math.max(0, Math.sin(o.time * 5)) * 1.2, 2.5) }; // 산탄총은 장전구에 엄지를 넣어 튜브를 눌러 본다
   if (o.gun === 'pistol' && o.swap > .45) return { p: [sx + 6, sy + 8] }; // 권총을 뽑는 동안 왼손은 늘어진 장총을 눌러 둔다
-  if (o.sprint && o.gun === 'pistol') return { p: [sx + 4 + Math.sin(o.phase) * 5, sy + 9] };
+  if (o.sprint && (o.gun === 'pistol' || !(o.ready > .5) && o.model !== 'm249')) return { p: runHand(o.gun !== 'pistol', o.phase, sx, sy), far: true }; // 달리는 동안 왼손은 총에서 떨어져 있다(run.js). 경기관총은 두 손으로 든다
   return { p: o.gun === 'pistol' ? at(1, 3) : o.model === 'mp9' ? at(7.9, 2.4) /* 앞 손잡이 */ : o.model === 'apc9' ? at(10.4 + (o.focus || 0) * .8 + (o.slip || 0), o.low ? o.low - .8 : .1) /* 짧은 총열덮개 밑 */ : o.model === 'mp5' ? at(10.5 + (o.focus || 0) * 1.5 + (o.slip || 0), o.low || .5) : o.gun === 'rifle' ? at((belt ? 13 : 11 + (o.focus || 0) * 3 + (o.alt || 0) * 2) + (o.slip || 0), belt ? 1.8 + (o.low || 0) * .8 : o.low || 1) : at(12 - (o.semi ? 0 : o.slide * 5) + (o.focus || 0), o.low || 1), two: true }; // low: 전방 손잡이를 쥔 손의 높이
 }
 // 밀어내기(총구로 찌르기). s는 1에서 0으로 줄어든다. 총을 몸쪽으로 당겨 웅크리고, 앞발을 내디디며 체중을 실어 찌른 뒤, 낮은 자세 그대로 총을 거둔다
@@ -445,7 +445,7 @@ function gunPose(gun, alt, fine, sa = 0, ca = 1) { const [a, b] = POSE[gun], v =
 const MUZZLE = { m249: [36.3, 2.2], ak74: [34.6, 2.2], ks12: [38.3, 2.2], mk14: [29.7, 2.4], g28: [30.9, 2.4], m7: [29.1, 1.8], m10: [13.7, 2.4], mp5: [18, 2.4], mp9: [11.6, 2.5], apc9: [14.7, 2.8], pistol: [8.5, 2], m45: [9.1, 2], rifle: [32, 2.2], shotgun: [24, 2.5], mcx: [24.5, 1.8] }, CANLEN = { m249: 6.3, m7: 6.1, ak74: 4, ks12: 3.9, mk14: 5.5, g28: 6.6, mp5: 7.8, mp9: 10, apc9: 10, pistol: 7.5, m45: 7.9, rifle: 5.7, mcx: 6.2, shotgun: 7.8, m1014: 6.8 }, muzzleOf = (t, m = {}) => (MUZZLE[t] || MUZZLE[GUNS[t].fam] || MUZZLE.rifle).map((v, i) => (v + (i ? 0 : (m.muzzle ? m.muzzle === 'brake' ? 1.4 : m.muzzle === 'dtk2' ? -.8 : canLen(t, m.muzzle) : 0) - (m.barrel === 'short' ? 7 : m.barrel === 'm18' ? .9 : m4Cut(m)[1]))) * GUNS[t].size); // 손잡이에서 총구까지의 거리와 높이
 const STRAP = ['#23211c', '#9a875c']; function strap(c, ...q) { for (let i = 0; i + 1 < q.length; i++) L(c, STRAP[0], ...q[i], ...q[i + 1], 1.5); for (let i = 0; i + 1 < q.length; i++) L(c, STRAP[1], ...q[i], ...q[i + 1], .5); } // 슬링 끈
 // 대기 자세 [로우 레디, 하이 레디]와 달릴 때의 자세 [로우, 하이 포트]. [어깨에서 손잡이까지 가로, 세로, 총의 각도(+가 아래)]
-const REST = { pistol: [[8.5, 6, .62], [7.5, 2, -.38]], long: [[7.5, 5, .72], [6.5, 3, -.6]] }, RUNREST = { pistol: [[5.5, 7.5, .8], [5.5, 4.5, -.9]], long: [[4.5, 5.5, .85], [5.5, 5, -1.1]] };
+const REST = { pistol: [[8.5, 6, .62], [7.5, 2, -.38]], long: [[7.5, 5, .72], [6.5, 3, -.6]] }, RUNREST = { pistol: [[7.6, 2.2, -.32], [7, .8, -.5]], long: [[6, 1.8, .94], [5.4, 4, .36]] }; // 달릴 때의 값은 영상에서 쟀다(run.js)
 const restOf = (kind, ready, run, i) => { const h = ease(clamp(ready || 0, 0, 1)), v = q => q[0][i] + (q[1][i] - q[0][i]) * h, w = v(REST[kind]); return w + (v(RUNREST[kind]) - w) * run; };
 const HIPPOS = { pistol: [5.5, 8], long: [2.5, 8.5] }; // 지향사격에서 어깨부터 손잡이까지 [가로, 세로]. 허리띠 바로 위
 const HEAD = mk(24, 24); let HEADINK = null; // 돌린 머리를 따로 그리는 판. 캔버스에 그릴 때와 먹으로 그릴 때가 다르다
@@ -475,17 +475,17 @@ function copEar(c, hx, y, hat) {
 }
 const copNeck = (c, hx, y, K = {}) => { const m = K.mask ?? true; P(c, m ? ['#69707b', '#474c55', '#2e3239'] : K.sk || ['#f6cba8', '#dba07b', '#a36a4c'], [[hx - 4, y + 6.5], [hx + 2.5, y + 7.5], [hx + (m ? 3.5 : 2.5), y + 9.5], [hx - (m ? 4 : 3), y + 9.5]]); if (m) L(c, '#2e3239', hx - 3, y + 8, hx + 2.5, y + 8.5, .5); }; // 목을 감싼 복면 자락, 복면을 쓰지 않았으면 맨목
 function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동료의 복장(copHead의 K와 bare: 장갑을 끼지 않은 손, vest: 조끼의 색)
-  if (o.wield) return Gear.man(c, o); if (o.gun === 'm249') o = { ...o, gun: 'rifle', model: o.model || 'm249', slide: o.lid === undefined ? 0 : o.slide, ...(o.lid === undefined ? { lid: mateLid(o), inGun: o.act === 'out' ? o.actK < BELT.out.off : o.act === 'in' ? o.actK >= BELT.in.on : o.inGun } : {}) }; else if (o.gun === 'mp5' || o.gun === 'mp9' || o.gun === 'apc9' || o.gun === 'g28' || o.gun === 'm7' || o.gun === 'mk14' || isAk(o.gun) || o.gun === 'ks12' || KIT[o.gun] && GUNS[o.gun].slot === 'long') o = { ...o, gun: 'rifle', model: o.gun }; else if (o.gun === 'revolver') o = { ...o, gun: 'pistol', model: 'm10' }; /* 드는 자세는 소총과 같다 */ const S = shoveAt(o.shove || 0), on = S.on, wd = S.wd, push = S.pu, hip = (o.hip || 0) * (1 - on), cr = o.crouch * 7 + hip * 1.3 * (1 - o.crouch), hy = -14 + cr * .75 + (S.st * 2.6 + wd * .8) * (1 - o.crouch * .7), amp = (o.amp || 0) * (1 - on), gait = Math.min(1.5, amp / 6), bob = o.run ? Math.abs(Math.cos(o.phase)) * 1.5 * gait - .5 : Math.sin(o.time * 2) * .4, mm = o.mem || {}, keep = mm.keep = clamp01((mm.keep || 0) + (o.check || o.act === 'seal' ? ((o.one || 0) < .25 ? 1 : .12) : -.04)), one = (o.one || 0) * (1 - keep), fine = aimPose(o.gun, o.focus || 0, one) * (1 - on);
-  const kb = o.kb || 0, low = o.gun === 'pistol' ? 0 : ease(o.swap || 0), ty = hy - 12 - bob, lean = hq((o.lean === undefined ? (o.sprint ? 3 : o.crouch ? 2 : 0) : o.lean) + push * 3.6 + S.st * .8 - wd * 1.8 + fine - kb * .25); // kb: 반동으로 밀린 거리, low: 무기를 막 꺼내 총구가 아래에 있는 정도
+  if (o.wield) return Gear.man(c, o); if (o.gun === 'm249') o = { ...o, gun: 'rifle', model: o.model || 'm249', slide: o.lid === undefined ? 0 : o.slide, ...(o.lid === undefined ? { lid: mateLid(o), inGun: o.act === 'out' ? o.actK < BELT.out.off : o.act === 'in' ? o.actK >= BELT.in.on : o.inGun } : {}) }; else if (o.gun === 'mp5' || o.gun === 'mp9' || o.gun === 'apc9' || o.gun === 'g28' || o.gun === 'm7' || o.gun === 'mk14' || isAk(o.gun) || o.gun === 'ks12' || KIT[o.gun] && GUNS[o.gun].slot === 'long') o = { ...o, gun: 'rifle', model: o.gun }; else if (o.gun === 'revolver') o = { ...o, gun: 'pistol', model: 'm10' }; /* 드는 자세는 소총과 같다 */ const S = shoveAt(o.shove || 0), on = S.on, wd = S.wd, push = S.pu, hip = (o.hip || 0) * (1 - on), cr = o.crouch * 7 + hip * 1.3 * (1 - o.crouch), hy = -14 + runHip(o.phase, (o.mem || {}).run || 0, o.amp || 0) + cr * .75 + (S.st * 2.6 + wd * .8) * (1 - o.crouch * .7), amp = (o.amp || 0) * (1 - on), gait = Math.min(1.5, amp / 6), bob = o.run ? Math.abs(Math.cos(o.phase)) * 1.5 * gait * (1 - ((o.mem || {}).run || 0)) - .5 : Math.sin(o.time * 2) * .4, mm = o.mem || {}, R1 = mm.run = (mm.run || 0) + ((o.sprint ? 1 : 0) - (mm.run || 0)) * .25, keep = mm.keep = clamp01((mm.keep || 0) + (o.check || o.act === 'seal' ? ((o.one || 0) < .25 ? 1 : .12) : -.04)), one = (o.one || 0) * (1 - keep), fine = aimPose(o.gun, o.focus || 0, one) * (1 - on);
+  const kb = o.kb || 0, low = o.gun === 'pistol' ? 0 : ease(o.swap || 0), ty = hy - 12 - bob, lean = hq((o.lean === undefined ? (o.sprint ? o.gun === 'pistol' ? 4 : 3 : o.crouch ? 2 : 0) : o.lean) + push * 3.6 + S.st * .8 - wd * 1.8 + fine - kb * .25); // kb: 반동으로 밀린 거리, low: 무기를 막 꺼내 총구가 아래에 있는 정도
   const alt = (o.alt || 0) * (1 - on), load = o.load || 0, dip = Math.sin((o.sw || 0) * 3.14), work = one * (1 - load) * (o.act && o.act !== 'tac' && o.act !== 'bump' && o.act !== 'port' ? 1 : 0), brace = Math.max(alt * (o.gun === 'shotgun' ? 0 : 1) + load, o.gun === 'pistol' ? 0 : fine * .65, hip * .85); const model = o.model || o.gun; // keep: 잔탄을 보느라 왼손만 떼고 총은 잡고 있던 자세를 지키는 정도, brace: 발을 앞뒤로 벌리고 옆으로 선 정도. 장총은 일반 견착으로 조준해도 약간 벌린다
   const CV = o.civ, JK = CV ? CV.arm : ['#c0c8d1', '#8e97a3', '#575f6a'], JK2 = CV ? CV.arm2 : ['#7f8793', '#5f6772', '#3a4049'], SK = ['#f6cba8', '#dba07b', '#a36a4c'], KT = o.kit || {}, PC = KT.vest || ['#626872', '#474c55', '#2c2f36'], BK = ['#4b4f58', '#26282e', '#141519'], GL = KT.bare ? KT.sk : BK; // 회색 전투복, 방탄 조끼, 검은 장비
-  leg(c, -1, hy, o.phase + 3.14, amp, CV ? CV.leg2 : ['#5b626d', '#454b55', '#2a2e36'], true, -4 * brace - S.st * (7 - 3 * brace), CV ? null : true, S.rear * 1.6); 
+  leg(c, -1, hy, o.phase + 3.14, amp, CV ? CV.leg2 : ['#5b626d', '#454b55', '#2a2e36'], true, -4 * brace - S.st * (7 - 3 * brace), CV ? null : true, S.rear * 1.6, R1); 
   // 두 손: 총을 몸 가까이 붙여 감싸 쥔다. 한 손: 권총은 팔을 쭉 뻗고, 긴 총은 개머리판을 겨드랑이에 끼워 총구가 들린다
   // sag: 한 손으로 버티느라 총이 처지는 정도. 정조준이나 액티브 에이밍처럼 어깨에 걸려 있으면 거의 처지지 않는다
   const long = o.gun !== 'pistol', sx = 1 + lean + push - wd, sy = ty + 3, sag = one * (1 - Math.max(fine * .85, long ? alt * .7 : 0, load));
   const a0 = Math.atan2(Math.sin(o.aim), Math.cos(o.aim)) * (1 - on * .6) + wd * .14 + Math.max(0, push) * (o.jabLow ? .5 : -.09) - sag * (long ? .24 : .06) * (1 - Math.min(1, (o.rec || 0) * 20)) + one * Math.sin(o.time * 4) * .03 - (o.act === 'tac' && !o.check ? Math.sin(o.actK * 3.14) * .3 * (1 - fine * .6) : 0) - (o.act === 'bump' ? ease(clamp01(Math.min(o.actK / .2, (1 - o.actK) / .2))) * .32 * (1 - fine * .5) + Math.exp(-Math.abs(o.actK - KNOCK.hit) * 40) * .09 - (o.actK > KNOCK.lock ? Math.exp((KNOCK.lock - o.actK) * 30) * .1 : 0) : 0) - dip * .4 - work * .16 * (1 - fine * .5) + low * 1.05;
-  mm.run = (mm.run || 0) + ((o.sprint ? 1 : 0) - (mm.run || 0)) * .25; const calm = o.ready === undefined ? 0 : Math.max((1 - ease(Math.min(1, o.focus || 0))) * (1 - load) * (1 - Math.min(1, one)), o.sprint ? 1 : 0) * (1 - on), fam2 = long ? 'long' : 'pistol'; // calm: 조준하지 않고 대기 자세를 취한 정도
-  const rest = i => restOf(fam2, o.ready, mm.run, i);
+  const calm = o.ready === undefined ? 0 : Math.max((1 - ease(Math.min(1, o.focus || 0))) * (1 - load) * (1 - Math.min(1, one)), o.sprint ? 1 : 0) * (1 - on), fam2 = long ? 'long' : 'pistol'; // calm: 조준하지 않고 대기 자세를 취한 정도
+  const rest = i => restOf(fam2, o.ready, mm.run, i) + (i === 1 && model === 'm249' ? mm.run * 2 : 0); // 경기관총은 개머리판이 커서 얼굴을 가리지 않게 낮춘다
   const a1 = a0 + (.13 - a0) * load, a2 = a1 + (rest(2) + (o.run ? Math.sin(o.phase) * .06 * gait : Math.sin(o.time * 2) * .015) + low * .6 - (o.rec || 0) - a1) * calm, D1 = !long && o.swap ? ease(clamp((.8 - o.swap) / .35, 0, 1)) : 1, D2 = !long && o.swap ? ease(clamp((.45 - o.swap) / .45, 0, 1)) : 1; // D1: 권총집에서 가슴 앞까지, D2: 가슴 앞에서 자세까지
   const aim0 = Math.atan2(Math.sin(o.aim), Math.cos(o.aim)), pk = ease(mm.pk = clamp01((mm.pk || 0) + (o.peek || o.look ? .07 : -.08))), glance = o.peek || o.look ? 1 : (1 - fine) * (['draw', 'swap', 'stow'].includes(o.act) ? 1 : ['in', 'tac', 'bump', 'out', 'seal'].includes(o.act) ? .75 : 0), see = mm.see = (mm.see || 0) + (glance - (mm.see || 0)) * .16; // pk: 왼 팔꿈치를 옆구리에 붙인 정도, see: 고개와 눈이 탄창을 향한 정도
   const nod0 = clamp(aim0 * .75, -.5, .5) * Math.max(fine, hip), nod = nod0 * (1 - see), eyeX = 3 * Math.cos(nod0) + 4.5 * Math.sin(nod0) - 3, eyeY = 3 * Math.sin(nod0) - 4.5 * Math.cos(nod0) + 4.5; // nod: 조준점을 향해 고개를 숙이거나 든 각도, eyeX와 eyeY: 그만큼 눈이 움직인 거리
@@ -496,10 +496,11 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   if (D2 < 1) { const mx = -1 + (sx + 5) * D1, my = hy + 1.5 + (sy + 5 - hy - 1.5) * D1; hx0 = mx + (hx0 - mx) * D2; hy0 = my + (hy0 - my) * D2; } // 권총 뽑기
   if (hip) { const q = HIPPOS[fam2]; hx0 += (sx + q[0] + push * 9 - kb * 1.5 + Math.sin(o.phase + .5) * .5 * sway - hx0) * hip; hy0 += (sy + q[1] - kb * .3 + Math.sin(o.phase * 2 + .7) * .6 * sway - hy0) * hip; } // 지향사격: 견착하지 않고 총을 허리 옆에 붙인다. 반동은 어깨가 아니라 팔로 받아 총이 더 크게 밀린다
   if (o.act === 'seal' && long) hy0 += Math.min(1, o.actK / .15, (1 - o.actK) / .15) * 1.5; hx0 += ca * sk * 1.6; hy0 += sa * sk * 1.6 - (model === 'shotgun' ? sk * .8 : 0); // sk: 폐쇄를 확인하느라 친 충격. 총이 앞으로 밀린다
-  const gs = GUNS[model].size, gx = hx0 + (sx + 4.5 - hx0) * load, gy = hy0 + (sy + 11 - hy0) * load, rc = Math.cos(th), at = (x, y) => { y = (load > .02 ? -2 + (y + 2) * rc : y * rc) * gs; x *= gs; return [gx + ca * x - sa * y, gy + sa * x + ca * y]; };
+  const gs = GUNS[model].size, gx = hx0 + (sx + 4.5 - hx0) * load, gy = hy0 + (sy + 11 - hy0) * load, rc = Math.cos(th), flat1 = long ? 1 - R1 * (RUNFLAT[0] + (RUNFLAT[1] - RUNFLAT[0]) * ease(clamp(o.ready || 0, 0, 1))) : 1, at = (x, y) => { y = (load > .02 ? -2 + (y + 2) * rc : y * rc) * gs; x *= gs * flat1; return [gx + ca * x - sa * y, gy + sa * x + ca * y]; };
   const L0 = o.nvr !== undefined && !o.act && !o.mag ? { p: [1 + lean * 1.4 + 9 - Math.sin(o.nvr * 3.14) * .5, ty - 7.5 + ease(o.nvr) * 3], two: false } : leftHand(o, at, sx, sy, hy), m = o.mem || {}; /* nvr: 왼손으로 야시경을 잡고 내리거나 올리는 정도 */ if (m.x === undefined || L0.quick || (L0.two && (o.one || 0) < .05)) { m.x = L0.p[0]; m.y = L0.p[1]; } else { m.x += (L0.p[0] - m.x) * .5; m.y += (L0.p[1] - m.y) * .5; }
   // 중심축은 왼 팔꿈치를 가슴 앞 아래에 두고 팔뚝을 세워 총을 밑에서 받친다. 액티브 에이밍은 팔꿈치를 더 내린다
-  const lx = m.x, ly = m.y, turn = L0.two && !long ? alt : 0, e0 = (sx + lx) / 2 + (L0.two ? 1 : -1), e1 = (sy + ly) / 2 + (L0.two ? 3 - fine * 2 + wd * 1.5 - Math.max(0, push) * 1.5 + (long ? alt * 2 : 0) : L0.mag || o.look ? Math.max(3.5, 9 - (ly - sy) / 2) : 4), front = !L0.two; let ex = e0 + (sx + 5 + fine * 2.5 - e0) * turn, ey = e1 + (sy + 6 - fine - e1) * turn; if (o.peek) { ex += (sx + 2 - ex) * pk; ey += (sy + 8 - ey) * pk; }
+  const lx = m.x, ly = m.y, turn = L0.two && !long ? alt : 0, e0 = (sx + lx) / 2 + (L0.two ? 1 : -1), e1 = (sy + ly) / 2 + (L0.two ? 3 - fine * 2 + wd * 1.5 - Math.max(0, push) * 1.5 + (long ? alt * 2 : 0) : L0.mag || o.look ? Math.max(3.5, 9 - (ly - sy) / 2) : 4), front = !L0.two && !L0.far; let ex = e0 + (sx + 5 + fine * 2.5 - e0) * turn, ey = e1 + (sy + 6 - fine - e1) * turn; if (o.peek) { ex += (sx + 2 - ex) * pk; ey += (sy + 8 - ey) * pk; }
+  if (L0.far) [ex, ey] = elbow([sx + 1, sy], [lx, ly], 6.8, 6.4);
   if (L0.dual) { ex = (sx + lx) / 2 + 3.5; ey = (sy + ly) / 2 + 1; } // 두 발 넣기: 팔꿈치를 앞으로 내밀고 팔뚝을 위에서 내린다
   const spark = q => { if (q.spark) for (const r of [-2, -1.5, -1]) { const x = q.spark[0] + ca * 1.5, y = q.spark[1] + sa * 1.5, u = Math.cos(a + r), v = Math.sin(a + r), d = 2 + (1 - q.hit) * 3; L(c, '#fff1c4', x + u * d, y + v * d, x + u * (d + 1.5), y + v * (d + 1.5), .5); } }; // 부딪친 자리에서 튀는 짧은 선
   const forearm = () => { // 몸 앞으로 나온 왼 팔뚝과 손
@@ -514,14 +515,14 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   tube(c, JK2, sx + 1 + alt * 1.5, sy, ex, ey, 3.5); if (KT.band) { const u = sx + 1 + alt * 1.5, q = k => [u + (ex - u) * k, sy + (ey - sy) * k]; tube(c, KT.band, ...q(.45), ...q(.85), 4); } tube(c, JK2, ex, ey, lx, ly, 3); if (!front) { R(c, GL[1], lx - 1.5, ly - 1.5, 3.5, 3); R(c, GL[0], lx - 1, ly - 1.5, 2.5, .5); }
   // 슬링으로 건 장총: 개머리판은 어깨 앞, 총구는 앞쪽 무릎을 향해 늘어진다. 두 자루를 걸면 하나는 몸 너머로 간다
   const hang = (g, far) => { // 막 내려놓은 총은 손에서 몸으로 떨어진다
-    const t = g.fresh ? ease(o.swap || 0) : 0, k = GUNS[g.type].size, x0 = (far ? 4.5 : 2.5) - (long ? 0 : 1) + lean * .8, y0 = ty + (long ? 8.5 : 10) + (o.run ? Math.abs(Math.sin(o.phase)) * .8 : 0), r0 = (far ? 1.02 : 1.24) - cr * .09 + (o.run ? Math.sin(o.phase - .6) * .1 * gait : Math.sin(o.time * 2) * .015) - Math.sin(t * 3.14) * .3;
+    const t = g.fresh ? ease(o.swap || 0) : 0, k = GUNS[g.type].size, x0 = (far ? 4.5 : 2.5) - (long ? 0 : 1) + lean * .8, y0 = ty + (long ? 8.5 : 10) + (o.run ? Math.abs(Math.sin(o.phase)) * .8 : 0) - R1 * 4.5, r0 = (far ? 1.02 : 1.24) - R1 * .34 - cr * .09 + (o.run ? Math.sin(o.phase - .6) * .1 * gait : Math.sin(o.time * 2) * .015) - Math.sin(t * 3.14) * .3;
     const x = x0 + (sx + 7 - x0) * t, y = y0 + (sy + 1 - y0) * t, r = r0 + (.25 - r0) * t, q = (u, v) => [x + (Math.cos(r) * u - Math.sin(r) * v) * k, y + (Math.sin(r) * u + Math.cos(r) * v) * k];
     strap(c, q(9, 0), [5.5 + lean * .5, ty + 6], [4 + lean, ty + 1]); c.save(); c.translate(hq(x), hq(y)); c.rotate(r); bodyGun(c, g.type, 0, !!g.mag, 0, g.mods); c.restore(); strap(c, q(-13, -1), [-1.5 + lean, ty - .5], [-3.5 + lean, ty + 1.5]);
   }, slung = o.back || [];
   if (slung[1]) hang(slung[1], true);
-  leg(c, 1, hy, o.phase, amp, CV ? CV.leg : ['#9ba3ae', '#717985', '#474e58'], false, 4 * brace + S.st * (6 - 3 * brace), CV ? null : true, S.lift * 3);
+  leg(c, 1, hy, o.phase, amp, CV ? CV.leg : ['#9ba3ae', '#717985', '#474e58'], false, 4 * brace + S.st * (6 - 3 * brace), CV ? null : true, S.lift * 3, R1);
   if (!CV) { // 허벅지 권총집. 권총을 들고 있으면 비어 있다
-    const [h0, k0] = legPts(1, hy, o.phase, amp, 4 * brace + S.st * (6 - 3 * brace), S.lift * 3), t = Math.atan2(k0[1] - h0[1], k0[0] - h0[0]) - 1.57; c.save(); c.translate(hq(h0[0] - .5), hq(h0[1] + .5)); c.rotate(t);
+    const [h0, k0] = legPts(1, hy, o.phase, amp, 4 * brace + S.st * (6 - 3 * brace), S.lift * 3, R1), t = Math.atan2(k0[1] - h0[1], k0[0] - h0[0]) - 1.57; c.save(); c.translate(hq(h0[0] - .5), hq(h0[1] + .5)); c.rotate(t);
     R(c, '#15161a', -2, 3.5, 4.5, 1); R(c, '#4b4f58', 1, 3.5, 1, 1); if (long) P(c, ['#6a6f79', '#2a2c32'], [[-5, -2.5], [-1.5, -2], [-.5, 1.5], [-3, 1.5]]); P(c, BK, [[-3.5, .5], [0, .5], [0, 3], [-.5, 6.5], [-2.5, 6.5], [-3, 3]]); R(c, '#6a6f79', -3, 1, .5, 4); c.restore();
   }
 
@@ -553,7 +554,7 @@ function drawPlayer(c, o) { // 원점은 발밑, 오른쪽을 본다. o.kit: 동
   const hand = (x, y, w = 3.5) => { V(c, GL, x - 1.5, y - 1, w + .5, 2.5); R(c, KT.bare ? GL[0] : '#7f8591', x - .5, y - 1, w - 1, .5); R(c, GL[2], x + .5, y + .5, w - 1.5, .5); R(c, JK[1], x - 2, y - 1, .5, 2.5); }; // 검은 전술 장갑 또는 맨손
   if (front && L0.behind) forearm();
   c.save(); c.translate(hq(gx), hq(gy));
-  c.rotate(a); if (o.mark) o.mark(c); bodyGun(c, o.model || o.gun, (o.lid > .06 ? 2 + o.lid : o.slide) + ((o.model === 'mp5' || o.model === 'mp9' || o.model === 'apc9' || KIT[o.model] && PULL[o.model] && PULL[o.model].left) && o.slide > 0 && (o.rack || o.cock) ? 2 : 0), o.inGun, th, o.mods);
+  c.rotate(a); if (flat1 < .99) c.scale(flat1, 1); if (o.mark) o.mark(c); bodyGun(c, o.model || o.gun, (o.lid > .06 ? 2 + o.lid : o.slide) + ((o.model === 'mp5' || o.model === 'mp9' || o.model === 'apc9' || KIT[o.model] && PULL[o.model] && PULL[o.model].left) && o.slide > 0 && (o.rack || o.cock) ? 2 : 0), o.inGun, th, o.mods);
   c.restore();
   const bend = (long ? 3 + fine * 2 : 3 - fine * 2) - Math.max(0, push) * 1.5; // 권총은 팔꿈치를 펴고, 긴 총은 팔꿈치를 내려 어깨에 붙인다
   // 두 번째 자세와 컴피티션 장전에서는 팔꿈치를 옆으로 들어 올려 접는다

@@ -92,7 +92,7 @@ const bump = (x, y = 0, r = 0) => { const v = G.p.v; v.vx += x; v.vy += y; v.vr 
 function motion(dt, dir) {
   const p = G.p, v = p.v, da = clamp(p.aim - v.aim, -.08, .08); v.aim = p.aim; v.vy += da * p.face * 60; // 조준을 옮기면 총이 조금 늦게 따라온다
   for (const [a, b, k, c] of [['x', 'vx', 520, 27], ['y', 'vy', 460, 24], ['r', 'vr', 430, 23]]) { v[b] += (-k * v[a] - c * v[b]) * dt; v[a] += v[b] * dt; }
-  const run = Math.abs(p.vx) > 8 ? Math.sign(p.vx) * p.face : 0, want = (p.sprint ? 3.5 : p.crouch > .5 ? 2 : run * (p.focus > .5 ? .5 : 1.2)) + (p.sprint ? 0 : p.hip * 1.2) - p.hurt * 3.5; p.lean += (want - p.lean) * Math.min(1, dt * 11); // 달리면 앞으로, 뒷걸음이면 뒤로 기운다
+  const run = Math.abs(p.vx) > 8 ? Math.sign(p.vx) * p.face : 0, want = (p.sprint ? formOf(cur()) === 'pistol' ? 4.5 : 3.5 : p.crouch > .5 ? 2 : run * (p.focus > .5 ? .5 : 1.2)) + (p.sprint ? 0 : p.hip * 1.2) - p.hurt * 3.5; p.lean += (want - p.lean) * Math.min(1, dt * 11); // 달리면 앞으로, 뒷걸음이면 뒤로 기운다
 }
 const BUMP = { magIn: [0, -95, -.5], magOut: [0, 45, .25], tap: [0, -110, -.7], back: [70, 0, -.3], fwd: [-75, 0, .5], lock: [40, 0, -.3], slap: [-35, 130, .8], shellIn: [0, -60, -.4], dual: [0, -50, 0] };
 // ---------- 총에서 일어난 일 ----------
@@ -426,7 +426,7 @@ function step(dt) {
   if (G.hold) p.x = clamp(p.x, G.hold.l, G.hold.r); p.x = clamp(p.x, 24, G.W - 24);
   if (p.ground && solid(p.x - 14, p.y + 4) && solid(p.x + 14, p.y + 4)) { p.safeX = p.x; p.safeY = p.y; }
   if (p.y > G.H + 50) { p.x = p.safeX; p.y = p.safeY || 13 * TS; p.vy = 0; p.inv = 0; hurt(25, 0); p.vx = 0; if (game.mode === 'dead') return; }
-  const run = Math.abs(p.vx) > 8 && p.ground, op = p.phase; p.phase = run ? p.phase + Math.abs(p.vx) * dt * (p.sprint ? .135 : p.crouch > .5 || p.focus > .5 ? .19 : .15) * (Math.sign(p.vx) === p.face ? 1 : -1) : 0; p.amp += ((run ? (p.sprint ? 10 : p.crouch > .5 || p.focus > .5 ? 5 : 7.5) : 0) - p.amp) * Math.min(1, dt * 18); motion(dt); if (run && Math.floor(op / 3.14) !== Math.floor(p.phase / 3.14)) { Snd.step(p.sprint, p.crouch > .5); if (p.sprint || p.crouch < .5) noise(p.x, p.sprint ? 2 : 1); } // 앉아서 걸으면 들리지 않는다
+  const run = Math.abs(p.vx) > 8 && p.ground, op = p.phase; p.phase = run ? p.phase + Math.abs(p.vx) * dt * (p.sprint ? RUNW : p.crouch > .5 || p.focus > .5 ? .19 : .15) * (Math.sign(p.vx) === p.face ? 1 : -1) : 0; p.amp += ((run ? (p.sprint ? 10 : p.crouch > .5 || p.focus > .5 ? 5 : 7.5) : 0) - p.amp) * Math.min(1, dt * 18); motion(dt); if (run && Math.floor(op / 3.14) !== Math.floor(p.phase / 3.14)) { Snd.step(p.sprint, p.crouch > .5); if (p.sprint || p.crouch < .5) noise(p.x, p.sprint ? 2 : 1); } // 앉아서 걸으면 들리지 않는다
   p.inv -= dt; p.hurt = Math.max(0, p.hurt - dt * 1.4); p.rec = Math.max(0, p.rec - dt * (.25 + p.rec * 5)); if ((p.burstT -= dt) < 0) p.burst = Math.max(0, p.burst - dt * RECOVER);
   // 총
   if (keys.KeyL && G.lT >= 0 && (G.lT += dt) >= HOLD) { G.lT = -1; pickLamp(); } if (keys.KeyQ && G.qT < 9) G.qT = Math.min(8, G.qT + dt); if (keys.KeyR) G.rT = (G.rT || 0) + dt; G.tube = g.isTube && !!keys.KeyR && G.rT >= HOLD && !g.act; const can = !handsFull() && !p.sprint && p.shove < .2 && p.sw <= 0 && !(G.swap > 0); p.hip += ((p.point > 0 && can ? 1 : 0) - p.hip) * Math.min(1, dt * (p.point > 0 ? 22 : aiming() ? 16 : 8)); if (p.hip < .005) p.hip = 0;

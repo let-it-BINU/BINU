@@ -2,7 +2,7 @@
 // 새 무기를 넣으려면 guns.js의 GUNS에 제원(slot, ammo, fam), mods.js의 MOUNT에 부착물이 붙는 자리와 MODS에 base(기존 부착물은 저절로 따라온다), art.js에 그림(gunPic, drawGunBig), 여기 ARMS에 상점 정보를 더한다. 그러면 슬롯, 사격장, 상점에 저절로 나온다
 const SLOTS = [{ name: '권총', kind: 'side' }, { name: '장총', kind: 'long' }];
 const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산탄총과 리볼버만)
-  pistol: { desc: '처음부터 지닌 권총', price: 150, was: 4900, sold: '41만', star: 4.7, n: 15 },
+  pistol: { desc: '처음부터 지닌 권총', price: 150, was: 4900, sold: '41만', star: 4.7, n: 17 },
   m17: { desc: '17발. 정확하지만 무겁다', price: 240, was: 8900, sold: '9.6만', star: 4.7, n: 17 },
   m45: { desc: '.45 구경. 강하고 반동이 크다', price: 380, was: 12900, sold: '5,118', star: 4.8, n: 7 },
   m10: { desc: '리볼버. 고장은 불발뿐', price: 120, was: 3900, sold: '7,302', star: 4.8, n: 6, loose: 12 },

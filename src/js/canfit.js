@@ -23,7 +23,7 @@ const CANX = { rifle: 253, m249: 287, mcx: 219, k2: 271, k1: 229, mk14: 256, g28
 const canOf = (t, id) => id === 'can' ? Object.keys(CANS).find(k => CANS[k].guns.includes(t)) || GUNS[t].ammo : id.slice(4); // 부착물 이름에서 제품으로. 표에 없는 것(산탄총, AK)은 구경마다 하나뿐이다
 const canSame = (t, id) => { const p = canOf(t, id); return Object.keys(MODS).filter(u => GUNS[u] && GUNS[u].ammo === GUNS[t].ammo).map(u => [u, MODS[u].muzzle.find(q => isCan(q.id) && canOf(u, q.id) === p)]).filter(q => q[1]).map(([u, q]) => [u, 'muzzle.' + q.id]); }; // 같은 소음기를 다는 모든 [총, 부착물]
 const canOwned = (t, slot, id, has) => slot === 'muzzle' && isCan(id) && canSame(t, id).some(([u, k]) => has(u, k)); // has(총, 부착물): 그 총의 것으로 샀는가
-const canScrew = (c, t) => { if (t !== 'pistol' && t !== 'm45') return; const [x, y] = MOUNT[t].muzzle, Y = t === 'pistol' ? 4.5 : 5.5; V(c, SLIDE, x, Y, 7, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', x + 1 + i * 1.3, Y, .5, 9.5); }; // 권총의 나사 총열
+const canScrew = (c, t) => { if (t !== 'pistol' && t !== 'm45') return; const [x, y] = MOUNT[t].muzzle, Y = t === 'pistol' ? 3 : 5.5; V(c, SLIDE, x, Y, 7, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', x + 1 + i * 1.3, Y, .5, 9.5); }; // 권총의 나사 총열
 const canEnd = (t, id) => (id === 'can' && (t === 'pistol' || t === 'm45') ? MOUNT[t].muzzle[0] /* 나사 총열까지 잰 길이 */ : CANX[t]) + CANS[canOf(t, id)].mm[0] * MOUNT[t].mm; // 큰 그림에서 소음기의 앞 끝
 const canHand = t => MOUNT[t].kind === 'side' ? .062 : MOUNT[t].mm * kitMap(t).r; // 손에 든 그림에서 1mm의 칸 수. 권총은 작은 그림의 배율이 따로라 장총의 것을 쓴다
 const canBack = t => MOUNT[t].muzzle[2] + (CANX[t] - MOUNT[t].muzzle[0]) * kitMap(t).r; // 손에 든 그림에서 뒤 끝

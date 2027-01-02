@@ -6,7 +6,7 @@
 // 5.56mm와 5.45mm(둘은 같은 값, 주인): 몸통은 가장 튼튼한 보통 좀비(체력 110)도 네 발이면 쓰러진다. AP탄(0.9배)도 네 발이다. HEADX: 머리의 배율(없으면 4). 두 구경은 피해를 낮춰도 머리는 예전(46의 4배)처럼 한 발이게 높인다
 const CALDMG = { '9mm': 36, '.38': 44, '.45': 56, '5.45': 36, '5.56': 36, '7.62x39': 54, '7.62': 92, '6.8': 98, '12.7': 140, '12ga': 38 }, HEADX = { '5.56': 5.1, '5.45': 5.1 }, headX = cal => HEADX[cal] || 4, armX = cal => HEADX[cal] ? .85 : .7; // armX: 가슴을 겨눈 탄이 팔에 맞았을 때의 배율. 두 구경은 팔에만 맞아도 네 발을 넘지 않는다
 const GUNS = {
-  pistol: { cls: 'hand', name: '글록 19 Gen5', short: '글록 19', size: .74, slot: 'side', ammo: '9mm', cap: 15, maxMags: 6, back: .11, fwd: .06, modes: ['semi'], auto: true,
+  pistol: { cls: 'hand', name: '글록 19X', short: '글록 19X', size: .74, slot: 'side', ammo: '9mm', cap: 17, maxMags: 6, back: .11, fwd: .06, modes: ['semi'], auto: true,
     pellets: 1, pen: [2, .5], spread: .02, kick: .11, noise: 260, feed: .014, stove: .006, dbl: .004, skip: 0, dud: .004, seat: .3 },
   shotgun: { cls: 'sg', name: '레밍턴 M870 MCS', short: 'M870 MCS', size: .74, slot: 'long', ammo: '12ga', cap: 6, back: .15, fwd: .12, modes: ['safe', 'semi'], auto: false,
     pellets: 9, pen: [2, .25], spread: .0425, kick: .3, noise: 420, stove: 0, dbl: 0, skip: .008, dud: .006, seat: .38 },
@@ -36,7 +36,7 @@ GUNS.ks12 = { cls: 'sg', name: 'KS-12T', short: 'KS-12', fam: 'shotgun', clip: t
 // .45 구경 싱글액션 권총. 9mm보다 한 발이 세고 반동도 세다. thumb: 엄지로 올리는 안전장치(공이치기가 젖혀져 있어야 올라가고, 올리면 슬라이드가 잠긴다), push: 쏠 때 총과 몸이 밀리는 정도에 곱하는 값
 GUNS.m45 = { cls: 'hand', name: 'M45 MEU', short: 'M45', fam: 'pistol', clip: true, size: .74, slot: 'side', ammo: '.45', cap: 7, maxMags: 6, back: .12, fwd: .06, modes: ['semi', 'safe'], auto: true, thumb: true, up: 1.35, push: 1.55,
   pellets: 1, pen: [2, .45], spread: .019, kick: .18, noise: 275, feed: .012, stove: .006, dbl: .003, skip: 0, dud: .004, seat: .32 };
-// 미군의 M17. 글록 19와 같은 9mm이지만 탄창은 따로다. 총열이 길어 정확하고 두 발 더 들어가고 반동이 작은 대신, 무거워 겨누는 것이 느리고 고장이 조금 더 잦고 값이 든다. 안전장치는 방아쇠만 막고 슬라이드는 막지 않는다
+// 미군의 M17. 글록 19X와 같은 9mm이지만 탄창은 따로다. 총열이 길어 정확하고 반동이 작은 대신, 무거워 겨누는 것이 느리고 고장이 조금 더 잦고 값이 든다. 안전장치는 방아쇠만 막고 슬라이드는 막지 않는다
 GUNS.m17 = { ...GUNS.pistol, name: 'SIG M17', short: 'M17', fam: 'pistol', clip: true, cap: 17, modes: ['semi', 'safe'], spread: .0165, kick: .1, aim: .94, up: .94, push: .95, feed: .0175, stove: .0075, dbl: .005, seat: .3, like: ['pistol', .97, .95] };
 // 탄창을 손잡이에 꽂는 작고 가벼운 기관단총. MP5와 같은 9mm이고 갈래(fam)도 같지만 탄창은 따로다(clip). 노리쇠가 가벼워 분당 1,100발로 빠르고, 짧고 가벼워 빨리 겨누는 대신 조금 더 퍼지고 튄다. 다 쏘면 노리쇠가 뒤에 걸린다. 조준 시간은 무게가 정한다(weight.js)
 GUNS.mp9 = { cls: 'smg', name: 'B&T MP9', short: 'MP9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .13, fwd: .05, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, aim: 1.12, up: 1.06, push: 1.12,

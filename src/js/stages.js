@@ -15,7 +15,7 @@ class Builder {
   barrel(x, row = 13) { this.barrels.push({ x: x * TS, y: row * TS, hp: 30 }); return this; }
 }
 const LOAD = {
-  pistol: (mags = [15, 15, 15, 15]) => ({ type: 'pistol', mags, mag: null }),
+  pistol: (mags = [17, 17, 17, 17]) => ({ type: 'pistol', mags, mag: null }),
   shotgun: (loose = 14, tube = 0) => ({ type: 'shotgun', loose, tube }),
   rifle: (mags = [30, 30, 30]) => ({ type: 'rifle', mags, mag: null })
 };
@@ -27,7 +27,7 @@ const STAGES = [
     guns: () => [LOAD.pistol()],
     build: () => Ward.build() }, // 배치와 배경은 ward.js
   { id: 'roof', name: '2. 비 내리는 옥상', sub: '펌프 산탄총 확보. 좁은 곳에서 무리를 밀어내라', theme: 'roof', ambient: [104, 100, 146],
-    guns: () => [LOAD.pistol([15, 15], 15)],
+    guns: () => [LOAD.pistol([17, 17], 17)],
     build() {
       const b = new Builder(182);
       b.prop('ac', 5).lamp(4, 9, [255, 190, 110], 110).sign(9, 6, '옥상 관리실').item('shotgun', 11, 13, 4).item('shells', 14, 13, 8).prop('crate', 12.5).zom('walker', 22).zom('walker', 24).zom('walker', 25);
@@ -42,7 +42,7 @@ const STAGES = [
       return b;
     } },
   { id: 'gate', name: '3. 무너진 검문소', sub: '자동소총을 챙기고 구조 헬기가 올 때까지 버텨라', theme: 'gate', ambient: [96, 72, 72],
-    guns: () => [LOAD.pistol([15, 15], 15), LOAD.shotgun(12, 0)],
+    guns: () => [LOAD.pistol([17, 17], 17), LOAD.shotgun(12, 0)],
     build() {
       const b = new Builder(190);
       b.prop('car', 5).lamp(6, 11, [255, 120, 50], 100, 2).sign(12, 5, '검문소 500m', '#ffe08a').zom('walker', 20).zom('walker', 23).prop('sandbag', 14).item('rifle', 15, 13, 24).item('mag5', 17).item('mag5', 18).lamp(16, 8, [255, 200, 120], 100);

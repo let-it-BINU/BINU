@@ -13,7 +13,7 @@ const ALLYGUN = { dmg: CALDMG['5.56'], head: headX('5.56'), pen: [2, .5], gap: .
 
 STAGES.push({
   id: 'defend', arena: true, name: '격리거점 방어', sub: '끝없이 몰려오는 좀비로부터 거점을 지켜라', theme: 'gate', look: Outer, ambient: [116, 108, 126],
-  guns: () => Camp.on ? Camp.nightGuns() : [LOAD.pistol([15, 15, 15, 15, 15])],
+  guns: () => Camp.on ? Camp.nightGuns() : [LOAD.pistol([17, 17, 17, 17, 17])],
   build() {
     const b = new Builder(140), W3 = [255, 230, 180], FI = [255, 120, 50];
     b.lamp(3.6, 11.5, [255, 236, 200], 110).lamp(6.5, 6.4, [232, 240, 255], 130).lamp(11, 9, [255, 226, 176], 110); for (const k of Outer.POST) if (k % 3) b.lamp(k - .1, 3.4, W3, 130); for (const l of b.lights) l.street = true; // 거점의 조명과 가로등(몇은 꺼졌다)

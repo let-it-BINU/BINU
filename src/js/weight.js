@@ -18,7 +18,7 @@ const GUNG = {
   shotgun: 3820, m1014: 4090, // ~ 3.4kg에 레일과 죔쇠 150g(MCS의 공개된 무게가 없어 어림), 3.82kg + 산탄 6발(한 발 ~45g)
   ks12: 4250, // 8.86파운드 + 산탄 5발
   m17: 1040, // 834g(빈 탄창까지) + 9mm 17발 ~206g
-  pistol: 855, m45: 1280, m10: 1050 // ~ 탄을 채운 무게
+  pistol: 890, m45: 1280, m10: 1050 // ~ 탄을 채운 무게
 };
 // ---------- 부착물: 기본 부품과 바꿔 달 때 늘어나는 무게. 총마다 다르면 PARTG[총] ----------
 const PARTG = {
@@ -46,9 +46,9 @@ const PARTG = {
   shotgun: { muzzle: { can: 975 }, fore: { syn: 0, vert: 90 }, laser: { light: 150, both: 220 }, grip: { pg: 30 }, stock: { pad: 90, kick: 180 }, mag: { ext: 205 } }, // 살보 12 34.4온스. 나머지는 ~
   m1014: { muzzle: { can: 975 }, fore: { vert: 90 }, laser: { light: 150, both: 220 }, grip: { ergo: 20 }, stock: { pad: 90, fix: -60 }, mag: { ext: 205 } },
   ks12: { muzzle: { can: 975, brake: 120 }, fore: { vert: 90, rk1: 170 }, mag: { ext: 325 } },
-  pistol: { muzzle: { can: 360 }, laser: { light: 119, both: 79 }, grip: { sleeve: 25, tail: 5 }, mag: { ext: 260 } }, // 오브시디언 9 12.7온스, TLR-1 4.18온스, TLR-8 2.8온스
-  m17: { barrel: { m18: -97 }, muzzle: { can: 357 }, laser: { light: 119, both: 79 }, grip: { xs: 15 }, mag: { ext: 75 } }, // SRD9 12.6온스. M18은 737g. ~나머지
-  m45: { muzzle: { can: 261 }, laser: { light: 119, both: 79 }, grip: { slim: -10, wrap: 20 }, mag: { ext: 90 } } // 오스프리 45 9.2온스
+  pistol: { muzzle: { can: 360 }, laser: { light: 68, both: 79 }, grip: { sleeve: 25, tail: 5 }, mag: { plus: 45, ext: 260 } }, // 오브시디언 9 12.7온스, TLR-7A 2.4온스, TLR-8 2.8온스
+  m17: { barrel: { m18: -97 }, muzzle: { can: 357 }, laser: { light: 68, both: 79 }, grip: { xs: 15 }, mag: { ext: 75 } }, // SRD9 12.6온스. M18은 737g. ~나머지
+  m45: { muzzle: { can: 261 }, laser: { light: 68, both: 79 }, grip: { slim: -10, wrap: 20 }, mag: { ext: 90 } } // 오스프리 45 9.2온스
 };
 // ---------- 개머리판: 개머리판의 무게와, 총마다의 [기본 개머리판, AR 개머리판을 달 때 더하는 관과 어댑터] ----------
 const STOCKG = { m4: 215, crane: 346, prs: 788, slk: 221, moe: 238, pt1: 522, pt3: 550, sl: 479 }, ARTUBE = ['m4', 'crane', 'prs', 'slk', 'moe']; // SOPMOD 12.2온스, PRS 27.8온스, SL-K 7.8온스, MOE 8.4온스, PT-1 18.4온스, SL 16.9온스. ~M4
@@ -59,6 +59,6 @@ function partG(t, s, id, m = {}) { // 이 부착물을 달면 늘어나는 무�
   const own = (PARTG[t] || {})[s] || {}; if (id in own) return own[id]; if (s === 'stock') { const b = STOCKBASE[t]; return b && STOCKG[id] && STOCKG[id] - b[0] + (ARTUBE.includes(id) ? b[1] : 0); } return (PARTG.all[s] || {})[id];
 }
 const gunG = (t, m = {}) => MSLOT.reduce((n, s) => n + (partG(t, s, m[s], m) || 0), GUNG[t]); // 지금 단 것까지 모두 더한 무게
-const heftOf = (t, g) => Math.sqrt(g / (MOUNT[t] && MOUNT[t].kind === 'long' ? GUNG.rifle : GUNG.pistol)); // 조준 시간의 배율. 장총은 기본 M4A1, 권총은 기본 글록 19가 1배이고, 두 배 무거우면 1.41배 걸린다
+const heftOf = (t, g) => Math.sqrt(g / (MOUNT[t] && MOUNT[t].kind === 'long' ? GUNG.rifle : GUNG.pistol)); // 조준 시간의 배율. 장총은 기본 M4A1, 권총은 기본 글록 19X가 1배이고, 두 배 무거우면 1.41배 걸린다
 const gText = (t, s, id, m) => { const g = partG(t, s, id, m); return g ? `${g > 0 ? '+' : '-'}${Math.abs(g)}g` : ''; }; // 개조 화면에 적는 글
 const partText = (t, s, q, m) => [gText(t, s, q.id, m), modText(q)].filter(Boolean).join(', '); // 무게와 효과

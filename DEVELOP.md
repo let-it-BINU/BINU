@@ -117,7 +117,7 @@
 
 `localStorage`의 `chamber.*`. 이름을 바꾸면 하던 진행이 사라진다.
 
-`camp` 캠페인, `raid raidkit raidlast raidmods raidopt raidroe raids` 소탕, `defend` 방어, `sim` 시뮬레이션, `range rangemods rangelamp` 사격장(지닌 총, 총마다 단 부착물, 조명), `save best` 예전 스테이지, `intro` 인트로를 보았는지, `vol autoaim hints ready lamp` 설정
+`camp` 캠페인, `raid raidcrew matemods raidkit raidlast raidmods raidopt raidroe raids` 소탕, `defend` 방어, `sim` 시뮬레이션, `range rangemods rangelamp` 사격장(지닌 총, 총마다 단 부착물, 조명), `save best` 예전 스테이지, `intro` 인트로를 보았는지, `vol autoaim hints ready lamp` 설정
 
 ## 알아 둘 것
 
@@ -343,3 +343,4 @@
 - 2027-01-02: K1A와 K2를 사진과 겹쳐 재어 고쳤다(주인, `k2.js`). 장전 손잡이(`kdHandle`)를 올려 머리가 윗총몸의 모서리에 걸치고 받침이 홈에 꽂히게 했고, 레일과 조준경보다 나중에 그린다(`kitGun`의 `over`: 레일보다 바깥으로 튀어나온 손잡이). K2의 앞 가늠쇠 뭉치, 총열의 단, 멜빵 고리는 `k2Front`로 다시 그렸다. K2에도 K1A처럼 SOPMOD, MOE, MOE SL-K 개머리판을 달 수 있고, 남은 경첩에 무는 스톡튜브 어댑터(`k2Adapter`)가 나타난다(전의 'K2C1 개머리판만' 규칙을 주인이 바꿈). MITS ADVK 그립(`grip.advk`, 85코인)을 두 총에 더했다. 성능(스태미나 소모 -10%, 조준 이동 조금 빠름)과 무게(+15g, 어림값)는 Claude가 정했다. 검사 `kstock`
 - 2027-01-02: 같은 구경의 총끼리 소음기를 함께 쓰게 했다(주인, 새 파일 `canfit.js`). 제품의 표 `CANS`(실물 길이와 지름, 그리는 법)와 총마다의 뒤 끝 `CANX`로 총의 비율에 맞춰 그린다. 빌려 다는 소음기의 이름은 `can-제품`이고 소음기인지는 `isCan`으로 묻는다. 9mm 네 가지, 5.56mm 세 가지, 7.62mm 네 가지, .45 두 가지이고 산탄총 셋은 살보 12를 함께 쓴다. 캠페인과 방어의 상점에서 한 번 사면 같은 구경의 모든 총에 달 수 있다(`canOwned`). APC9의 소음기는 MP5와 같은 B&T 3-러그(230코인)로 합쳤다. SRD9(183x35mm, 357g), NT4(165x38mm, 499g), 로텍스(228x39mm, 451g), FN QD(203x41mm)는 찾은 제원에 맞춰 크기와 무게를 고쳤다. 작은 화면의 총은 긴 소음기의 끝이 칸을 넘으면 왼쪽으로 비킨다. 검사 `canfit`
 - 2027-01-02: K2의 탄창이 방아쇠울 쪽에 붙어 있던 것을 K1A처럼 삽입구의 앞뒤 가운데로 2.2칸 옮겼다(주인, `kitGun('k2')`의 `magAt`). PMAG와 60발 드럼은 첫 탄이 삽입구 앞으로 삐져나오지 않게 `kdMag`의 `dx`로 맞췄다. 검사 `kstock`
+- 2027-01-02: 수색 섬멸의 작전 준비에서 동료를 혼자, 1명, 2명 가운데 고르고, 동료의 총도 개조한다(주인, 새 파일 `crew.js`). 캠페인에서는 고용한 만큼까지 데려가고, 거점에 남긴 동료는 잃지 않는다. 부착물은 동료마다, 총마다 저장한다(`matemods`, `Camp.s.mateMods`). 처음 드는 총에는 예전처럼 무작위 부착물이 달려 있지만 이제 그대로 남는다. 동료의 사격이 `modFit`의 제원을 읽는다: 장탄수, 탄창 수, 탄종, 명중(조준경, 총열, 레이저), 반동, 조준과 재장전 시간, 고장. 동료의 조명은 어둠을 밝히지 않고 모습만 보인다. `MFIRE`에 없어 동료가 쏘면 멈추던 총 여섯(K1A, K2, AK-103, G3A3, Mk.17, UMP)을 더했다. 검사 `crew`

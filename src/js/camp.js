@@ -31,9 +31,10 @@ const Camp = (() => {
   function take(slot, t) { if (!has(t)) { if (!spend(gunPrice(t))) return; s.guns.push(t); } s.pick[slot] = t; save(); }
   const hasPart = (t, slot, id) => !id || slot === 'laser' && id === 'light' || (s.parts[t] || []).includes(slot + '.' + id) || canOwned(t, slot, id, (u, k) => (s.parts[u] || []).includes(k)) || t === 'mp5' && id === 'exps' && (s.parts[t] || []).includes('sight.dot'); // 없앤 홀로그램 조준경을 산 사람은 EXPS3를 가진 것으로 친다
   function setPart(t, slot, id, m) { if (!hasPart(t, slot, id)) { if (!spend(modOf(t, slot, id).price)) return; (s.parts[t] = s.parts[t] || []).push(slot + '.' + id); } if (id || slot === 'laser') m[slot] = id; else delete m[slot]; s.mods[t] = railFit(t, m); save(); }
+  const buyPart = (t, slot, id) => { if (!spend(modOf(t, slot, id).price)) return false; (s.parts[t] = s.parts[t] || []).push(slot + '.' + id); save(); return true; }; // 동료의 총에 달 것(crew.js)
   const setMods = (t, m) => { s.mods[t] = m; save(); }; // 부착물의 자리만 바꾼다
   const clearParts = t => { delete s.mods[t]; save(); };
-  const hire = y => { const n = s.mates, p = MATE[n]; return { kind: 'tab', t: p ? `동료 ${n}명  고용: ${p}코인` : '동료 2명 (모두 고용)', off: !p || s.coins < p, on: n > 0, fn: () => { if (p && spend(p)) { s.mates++; save(); } }, x: 20, y, w: 290, h: 24 }; }; // 준비 화면 왼쪽의 고용 단추
+  const hire = (y, w = 290) => { const n = s.mates, p = MATE[n]; return { kind: 'tab', t: p ? `동료 ${n}명  고용: ${p}코인` : '동료 2명 (모두 고용)', off: !p || s.coins < p, on: n > 0, fn: () => { if (p && spend(p)) { s.mates++; s.crew = s.mates; save(); } }, x: 20, y, w, h: 24 }; }; // 준비 화면 왼쪽의 고용 단추
   // 동료의 기관총. s.mgs: 산 총마다 남은 탄, s.mg: 삼각대에 걸 총. 배치 화면(field.js)에서 산다
   const canMg = k => s.mgs[k] !== undefined && s.mates >= MGW[k].crew, gunner = () => canMg(s.mg) ? s.mg : Object.keys(MGW).find(canMg) || null, mgInfo = k => ({ own: s.mgs[k] !== undefined, n: s.mgs[k] || 0, crew: s.mates >= MGW[k].crew, on: gunner() === k }); // gunner: 이번 방어에서 동료가 맡을 총
   function takeMg(k) { const q = MGW[k]; if (s.mates < q.crew) return `${MGS[k].name}: 동료 ${q.crew}명이 있어야 한다`; if (s.mgs[k] === undefined) { if (s.coins < q.cost) return `코인이 ${q.cost - s.coins} 모자란다`; spend(q.cost); s.mgs[k] = q.first; } s.mg = k; save(); return ''; } // 사지 못했으면 그 까닭을 돌려준다
@@ -44,7 +45,7 @@ const Camp = (() => {
   }
   // ---------- 낮: 구조 활동 ----------
   function reward(d) { // 소탕을 마쳤다. 살려 보낸 생존자만큼 코인을 받는다
-    const n = d.saved.length, pay = n * price(); s.coins += pay; s.sum.earned += pay; s.sum.saved += n; s.sum.kills += G.stat.kills; const lost = s.mates - d.squad.length; s.mates = d.squad.length; const free = !d.retreat; if (free && !s.done.includes(s.to)) s.done.push(s.to); s.def = TURNED[d.q.opt.time]; s.note = [free ? `${s.to}을 되찾았다` : `${s.to}에서 물러났다. 다시 가야 한다`, `생존자 ${n}명 구조, ${pay}코인`]; if (lost > 0) s.note.push(`동료 ${lost}명을 잃었다`);
+    const n = d.saved.length, pay = n * price(); s.coins += pay; s.sum.earned += pay; s.sum.saved += n; s.sum.kills += G.stat.kills; const lost = d.hired - d.squad.length; s.mates = Math.max(0, s.mates - lost); /* 거점에 남겨 둔 동료는 그대로다 */ const free = !d.retreat; if (free && !s.done.includes(s.to)) s.done.push(s.to); s.def = TURNED[d.q.opt.time]; s.note = [free ? `${s.to}을 되찾았다` : `${s.to}에서 물러났다. 다시 가야 한다`, `생존자 ${n}명 구조, ${pay}코인`]; if (lost > 0) s.note.push(`동료 ${lost}명을 잃었다`);
     d.fine = Math.min(s.coins, SICK * d.outbreak); if (d.outbreak) { s.coins -= d.fine; s.note[1] = `구조 ${n}명 +${pay}, 변한 ${d.outbreak}명 -${d.fine}코인`; } s.phase = 'night'; save(); return pay;
   }
   // ---------- 거점 방어: 준비 화면(raid.js의 eve)에서 장비를 다시 고르고 한 웨이브를 막는다 ----------
@@ -90,5 +91,5 @@ const Camp = (() => {
   const keepKit = o => { s.kit = o; save(); }, buyTool = (k, p) => { if (!spend(p)) return false; (s.tools = s.tools || []).push(k); save(); return true; }; // 특수 장비(gear.js)
   const bagCount = k => { if (!s) return 0; s.bags = s.bags || {}; const i = (s.tools || []).indexOf(k); if (i >= 0) { s.tools.splice(i, 1); s.bags[k] = (s.bags[k] || 0) + 1; save(); } return s.bags[k] || 0; }; // 가방은 소모품이라 개수로 센다. 예전 저장에서 산 것은 한 개로 옮긴다
   const buyBag = (k, p) => { bagCount(k); if (!spend(p)) return false; s.bags[k] = (s.bags[k] || 0) + 1; save(); return true; }, useBags = l => { for (const k of l) if (bagCount(k) > 0) s.bags[k]--; if (l.length) save(); }; // useBags: 소탕에서 내려놓은 가방은 없어진다
-  return { boxOf, LAST, keepKit, buyTool, bagCount, buyBag, useBags, open, label, leave, mission, setTime, setDrop, has, gunPrice, take, hasPart, setPart, setMods, clearParts, hire, MGW, gunner, mgInfo, takeMg, takeBelt, built, spend, save, report, reward, night, nightGuns, turn, seed, defTime, TURNED, ZONE, openOf, dusk, horde, dawn, fell, resume: resume1, buttons, draw, line, nightOf, get on() { return on; }, get s() { return s; }, set s(v) { s = v; save(); } };
+  return { boxOf, LAST, keepKit, buyTool, bagCount, buyBag, useBags, open, label, leave, mission, setTime, setDrop, has, gunPrice, take, hasPart, setPart, buyPart, setMods, clearParts, hire, MGW, gunner, mgInfo, takeMg, takeBelt, built, spend, save, report, reward, night, nightGuns, turn, seed, defTime, TURNED, ZONE, openOf, dusk, horde, dawn, fell, resume: resume1, buttons, draw, line, nightOf, get on() { return on; }, get s() { return s; }, set s(v) { s = v; save(); } };
 })();

@@ -15,7 +15,7 @@ const GUNG = {
   mk17: 4310, // 3.58kg + ~채운 20발 탄창 730g
   ump: 3060, // 2.47kg(빈 총) + ~채운 25발 탄창
   apc9: 2730, // ~ 2.5kg(빈 탄창과 도트 조준경)에서 조준경을 빼고 탄 30발을 더함
-  shotgun: 3670, m1014: 4090, // 3.2~3.6kg의 가운데, 3.82kg + 산탄 6발(한 발 ~45g)
+  shotgun: 3820, m1014: 4090, // ~ 3.4kg에 레일과 죔쇠 150g(MCS의 공개된 무게가 없어 어림), 3.82kg + 산탄 6발(한 발 ~45g)
   ks12: 4250, // 8.86파운드 + 산탄 5발
   m17: 1040, // 834g(빈 탄창까지) + 9mm 17발 ~206g
   pistol: 855, m45: 1280, m10: 1050 // ~ 탄을 채운 무게
@@ -23,7 +23,7 @@ const GUNG = {
 // ---------- 부착물: 기본 부품과 바꿔 달 때 늘어나는 무게. 총마다 다르면 PARTG[총] ----------
 const PARTG = {
   all: {
-    mount: { b33: 75, dog: 60, kr: 90, bt: 208, pr: 43 }, // Zenitco B-33 215g에서 순정 덮개 ~140g을 뺌, TWS 7온스에서 산탄총 덮개 ~140g을 뺌, B&T 208g, Precision Armament 1.5온스. ~kr
+    mount: { b33: 75, dog: 60, kr: 90, bt: 208 }, // Zenitco B-33 215g에서 순정 덮개 ~140g을 뺌, TWS 7온스에서 산탄총 덮개 ~140g을 뺌, B&T 208g. ~kr
     sight: { dot: 335, m68: 335, acog: 428, exps: 318, elcan: 660, razor: 710 + 204, vudu: 570 + 204, t2: 94 + 85, night: 0, rmr: 34, ghost: 30 }, // 마운트까지. razor는 Geissele 마운트 7.2온스, t2는 UNITY FAST 마운트 3온스를 더한다. ~ghost
     fore: { ang: 72, vert: 140, rvg: 74, kag: 45 }, // AFG2 2.53온스, RVG 2.6온스, ~피카티니 KAG(강철 집게). ~KAC 수직 손잡이
     laser: { light: 136, beam: 213, both: 349, perst: 218, perstl: 354, ngal: 142, ngall: 278 }, // 조명 4.8온스, PEQ-15 7.5온스, Perst-4 7.7온스, NGAL 5온스

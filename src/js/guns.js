@@ -8,7 +8,7 @@ const CALDMG = { '9mm': 36, '.38': 44, '.45': 56, '5.45': 36, '5.56': 36, '7.62x
 const GUNS = {
   pistol: { cls: 'hand', name: '글록 19 Gen5', short: '글록 19', size: .74, slot: 'side', ammo: '9mm', cap: 15, maxMags: 6, back: .11, fwd: .06, modes: ['semi'], auto: true,
     pellets: 1, pen: [2, .5], spread: .02, kick: .11, noise: 260, feed: .014, stove: .006, dbl: .004, skip: 0, dud: .004, seat: .3 },
-  shotgun: { cls: 'sg', name: '레밍턴 M870 폴리스 매그넘', short: 'M870', size: .74, slot: 'long', ammo: '12ga', cap: 6, back: .15, fwd: .12, modes: ['safe', 'semi'], auto: false,
+  shotgun: { cls: 'sg', name: '레밍턴 M870 MCS', short: 'M870 MCS', size: .74, slot: 'long', ammo: '12ga', cap: 6, back: .15, fwd: .12, modes: ['safe', 'semi'], auto: false,
     pellets: 9, pen: [2, .25], spread: .0425, kick: .3, noise: 420, stove: 0, dbl: 0, skip: .008, dud: .006, seat: .38 },
   rifle: { cls: 'car', name: '콜트 M4A1 카빈', short: 'M4A1', gas: [.03, .03], rpm: 825, size: .67, slot: 'long', ammo: '5.56', cap: 30, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true,
     pellets: 1, pen: [4, .9], spread: .012, kick: .055, noise: 380, feed: .009, stove: .004, dbl: .004, skip: 0, dud: .003, seat: .36 }

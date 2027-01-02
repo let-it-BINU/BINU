@@ -16,7 +16,7 @@ const Modding = (() => {
     g28: { sight: [98, 8], muzzle: [262, 21], guard: [214, 16], fore: [176, 29], laser: [190, 20], stock: [14, 26], mag: [121, 62], ammo: [116, 18] },
     apc9: { sight: [110, 2], muzzle: [222, 21.5], fore: [186, 32], laser: [188, 22], stock: [28, 25], mag: [129, 84], ammo: [141, 19] },
     mp9: { sight: [128, 3], muzzle: [216, 16.5], laser: [184, 9.5], mag: [146, 86], ammo: [142, 13] },
-    shotgun: { sight: [100, 9], muzzle: [232, 14.5], fore: [184, 26], laser: [214, 28], grip: [52, 30], stock: [18, 40], mag: [232, 24], low: ['grip', 'fore', 'laser', 'mag'] },
+    shotgun: { sight: [102, 7], muzzle: [268, 15], fore: [178, 27], laser: [247, 20], grip: [50, 50], stock: [0, 38], mag: [262, 25], low: ['grip', 'fore', 'laser', 'mag'] },
     m1014: { sight: [100, 8], muzzle: [236, 14.5], fore: [160, 28], laser: [214, 28], grip: [60, 48], stock: [22, 40], mag: [236, 24], low: ['grip', 'fore', 'laser', 'mag'] },
     m45: { sight: [14, 0], muzzle: [127, 10], laser: [100, 29], grip: [14, 58], mag: [0, 92], ammo: [54, 6], low: ['mag', 'grip', 'laser'] },
     pistol: { sight: [12, 0], muzzle: [121, 8], laser: [104, 24], grip: [24, 52], mag: [14, 80], ammo: [58, 7], low: ['mag', 'grip', 'laser'] }

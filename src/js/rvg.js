@@ -1,7 +1,7 @@
 // Magpul RVG(레일 수직 손잡이). 사용자가 준 옆면 사진(800x500)의 점을 그대로 옮겼다. 사진의 높이 425점이 실물 88.9mm(3.5인치)이다
 // 짧고 가벼워 KAC 수직 손잡이보다 반동은 조금 덜 잡지만 총을 빨리 든다. 피카티니 전용이라 M-LOK 핸드가드(MCX, M7, Mk16, G28의 Geissele)에는 M-LOK용인 Magpul MVG를 단다. 성능과 저장 이름은 같다
 const RVG = { id: 'rvg', name: 'Magpul RVG', price: 120, fx: { up: .83, hip: .95 } };
-const RVK = 29.2 / 425, rvPt = (x, y) => [(x - 398) * RVK, (y - 42) * RVK - 1.5]; // 사진의 42가 손잡이의 위 끝. 집게가 레일을 1.5칸 덮는다
+const RVK = 29.2 / 425, rvPt = (x, y) => [(x - 398) * RVK, (y - 42) * RVK]; // 사진의 42가 손잡이의 위 끝. 붙는 점이 레일의 이보다 위라 집게가 이를 모두 덮는다
 const MVK = 25 / 1300, mvPt = (x, y) => [(x - 464) * MVK, (y - 165) * MVK]; // M-LOK용 MVG의 사진(7배로 키운 점). 높이 1300점이 실물 76.2mm(3인치)이고, 165가 핸드가드의 아랫면이다
 function mvgBig(c) { // Magpul M-LOK MVG: 집게와 나사가 옆에서 보이지 않고 핸드가드의 아랫면에 바로 붙는다
   const Z = l => l.map(([x, y]) => mvPt(x, y)), p = (a, l) => P(c, a, Z(l)), l = (a, x, y, u, v, w = .5) => { const [[e, f], [g, h]] = Z([[x, y], [u, v]]); L(c, a, e, f, g, h, w); };

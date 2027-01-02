@@ -208,7 +208,7 @@ const SMALLMOD = {
   m17(c, m) { if (m.muzzle) { c.save(); c.translate(m.barrel === 'm18' ? -.9 : 0, 0); V(c, ['#6d727c', '#41454e', '#24262c', '#141519'], 8.3, -3.6, 12, 3.2); R(c, '#8f95a1', 8.8, -3.1, 11, .5); for (const q of [10, 18.5]) R(c, '#17181c', q, -3.6, .5, 3.2); c.restore(); } },
   m45(c, m, x) { // x: 슬라이드의 왼쪽 끝
     if (m.muzzle) { V(c, ['#8d939f', '#2d3037'], 8.6, -2.9, 1.2, 1.9); P(c, ['#6d727c', '#41454e', '#24262c', '#141519'], [[9.6, -3.9], [22.1, -3.9], [22.1, .8], [10.4, .8], [9.6, 0]]); R(c, '#8f95a1', 10.1, -3.4, 11.5, .5); for (const q of [11.6, 20.3]) R(c, '#17181c', q, -3.4, .5, 3.8); R(c, '#050506', 21.6, -2.4, .5, 1); }
-    if (m.sight === 'rmr') { V(c, ['#6a6f79', '#1f2126'], x + 1.3, -5.9, 2.5, 2.4); R(c, '#8fd0e6', x + 3.3, -5.4, .5, 1.5); R(c, '#ff4a3e', x + 1.8, -4.9, .5, .5); }
+    if (m.sight === 'rmr') { rmrSmall(c, x + 1, -3.5, 'tan'); }
   },
   g28(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 26.5, -3.3, 2, 2); V(c, ['#c9c0b2', '#8d8578', '#4a443b'], 28, -3.9, 9, 3.1); R(c, '#e6dfd2', 28.5, -3.7, 8, .4); R(c, '#3b362f', 29.5, -3.9, .4, 3.1); R(c, '#3b362f', 35.5, -3.9, .4, 3.1); R(c, '#050506', 36.6, -2.8, .4, .8); } },
   k1(c, m) { if (m.muzzle) can2(c, 22.5, -4, 9.5, 3.1); },
@@ -233,7 +233,6 @@ const SMALLMOD = {
   pistol(c, m, x) { // x: 슬라이드가 물러난 위치
     if (m.muzzle) { V(c, ['#8d939f', '#2d3037'], 8, -3, 1, 2); can(c, 8.8, -3.7, 7.5, 3.3); }
     if (m.sight === 'night') { R(c, '#7cffa0', x + .5, -4, 1, .5); R(c, '#ffb03a', x + 9.5, -4, .5, .5); }
-    if (m.sight === 'rmr') { V(c, ['#6a6f79', '#1f2126'], x + 1.5, -6, 2.5, 2.5); R(c, '#8fd0e6', x + 3.5, -5.5, .5, 1.5); R(c, '#ff4a3e', x + 2, -5, .5, .5); }
     if (m.laser) { V(c, ['#6a6f79', '#1f2126'], 5.5, 1, 3.5, 2); R(c, '#eefaff', 9, 1.5, .5, 1); if (m.laser === 'both') { R(c, '#24262c', 6, 3, 2.5, 1); R(c, '#ff5a4d', 8.5, 3, .5, .5); } }
     if (m.grip === 'sleeve') P(c, ['#3a3c43', '#17181c'], [[-1.8, 2.5], [2, 2.5], [1, 5.5], [-3, 5.5]]); if (m.grip === 'tail') P(c, ['#7a808c', '#33363d'], [[-4, -.5], [-1.5, -.5], [-1.5, 1.5], [-3.5, 6], [-4.8, 6], [-2.8, 2]]);
   },
@@ -383,7 +382,6 @@ const MODBIG = {
   },
   pistol: {
     'sight.night'(c) { gxIron(c, true); },
-    'sight.rmr'(c) { P(c, DARK, [[111, 1], [112.5, -5], [116, -5], [117, 1]]); R(c, '#ffb03a', 113.5, -4.5, 1.5, 1.5); sized(c, 18, 1.5, 1.26, () => { P(c, SLIDE, [[18, 1.5], [18, -3], [22, -5], [33, -6], [34, -13], [36, -14.5], [42, -14.5], [43, -13], [43, 1.5]]); P(c, ['#d9f4ff', '#5fa3c4', '#1c3f58'], [[40.5, -13], [42.5, -13], [42.5, -2], [40.5, -2]]); L(c, '#c5cad3', 22, -5, 33, -6, .5); V(c, ['#8f95a1', '#33363d'], 25, -4, 5, 4); R(c, '#17181c', 27, -3.5, .5, 3); R(c, '#ff5a4d', 35, -9, .5, 1); micro(c, 'RMR', 33.5, -3, '#e8ecf2'); }); },
     'muzzle.can'(c) { V(c, SLIDE, 121.5, 3, 6, 9); for (let i = 0; i < 4; i++) R(c, '#25272d', 122.5 + i * 1.3, 3, .5, 9); bigCan(c, 125, -4.5, 80, 24, 'OBSIDIAN 9', 9); },
     'laser.light'(c) { tlr7(c); },
     'laser.both'(c) { sized(c, 86, 24.5, 1.14, () => { V(c, SLIDE, 86, 24.5, 28, 11); R(c, '#c5cad3', 86, 24.5, 28, .5); V(c, SLIDE, 112, 24, 8, 13); R(c, '#17181c', 114, 24.5, .5, 12); lens(c, 120, 25, 11); micro(c, 'TLR-8', 95, 28, '#cfd5de'); V(c, SLIDE, 90, 35.5, 26, 8); R(c, '#25272d', 90, 35.5, 26, .5); pin(c, 97, 39, 1); V(c, ['#33363d', '#0d0e11'], 115, 36.5, 3, 6); R(c, '#ff5a4d', 117.5, 38.5, .5, 2); P(c, ['#aab0bc', '#3f434c'], [[82, 27], [86, 26], [86, 34], [83, 33]]); tlrClaw(c, 90, 20); }); },
@@ -505,7 +503,7 @@ MODBIG.ak74 = { // 자리는 akX, akY(사진의 점)로 적는다
   'muzzle.can'(c) { bigCan(c, 268, 9, 70, 14, 'PBS-4', 5); }
 };
 const ksLend = (from, id, dx, dy) => c => { c.save(); c.translate(dx, dy); MODBIG[from][id](c); c.restore(); }; // 스톡튜브의 높이에 맞춰 AR의 개머리판을 옮겨 끼운다
-MODBIG.m45 = { 'laser.light'(c) { c.save(); c.translate(MOUNT.m45.side[0] - MOUNT.pistol.side[0], MOUNT.m45.side[1] - MOUNT.pistol.side[1]); tlr7(c, true); c.restore(); }, grip(c) { mfGrip(c, ''); }, 'grip.slim'(c) { mfGrip(c, 'slim'); }, 'grip.wrap'(c) { mfGrip(c, 'wrap'); }, 'sight.rmr'(c) { c.save(); c.translate(3, .5); MODBIG.pistol['sight.rmr'](c); c.restore(); },
+MODBIG.m45 = { 'laser.light'(c) { c.save(); c.translate(MOUNT.m45.side[0] - MOUNT.pistol.side[0], MOUNT.m45.side[1] - MOUNT.pistol.side[1]); tlr7(c, true); c.restore(); }, grip(c) { mfGrip(c, ''); }, 'grip.slim'(c) { mfGrip(c, 'slim'); }, 'grip.wrap'(c) { mfGrip(c, 'wrap'); },
   'muzzle.can'(c) { V(c, SLIDE, 127, 5.5, 7, 9.5); for (let i = 0; i < 4; i++) R(c, '#25272d', 128.5 + i * 1.3, 5.5, .5, 9.5); const O = [[133, 0], [136, -3], [266, -3], [268, -1], [268, 25.5], [266, 27.5], [143, 27.5], [133, 19.5]]; P(c, '#08090b', O.map(([x, y]) => [x + (x > 170 ? .5 : -.5), y + (y > 10 ? .5 : -.5)])); P(c, ['#7d828c', '#565a63', '#3f434b', '#33363d', '#2a2c32', '#1f2126'], O); // 오스프리: 총열 아래로 더 내려오는 네모난 소음기
     L(c, '#aab0bc', 136.5, -2.5, 265, -2.5, .5); L(c, '#60656f', 134, 3.5, 267, 3.5, .5); for (const x of [146, 257]) { R(c, '#0c0d10', x, -3, .5, 30.5); R(c, '#6d727c', x + .5, -3, .5, 30.5); } for (let i = 0; i < 18; i++) { R(c, '#16171b', 152 + i * 5.5, 20.5, 3.5, 4); R(c, '#60656f', 152 + i * 5.5, 24.5, 3.5, .5); } micro(c, 'OSPREY 45', 186, 9, '#cfd5de'); pin(c, 139, 13, 1.2); R(c, '#050506', 267.5, 7, 1, 7); } };
 MODBIG.g28 = { stock: c => gqStock(c), 'stock.slim': c => gqSlim(c), guard: c => gqGuard(c), 'guard.mlok': c => gqMlok(c), muzzle: c => gqMuzzle(c), 'muzzle.can': c => gqCan(c) }; // 그림은 g28.js

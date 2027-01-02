@@ -3,6 +3,7 @@
 const SLOTS = [{ name: '권총', kind: 'side' }, { name: '장총', kind: 'long' }];
 const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산탄총과 리볼버만)
   pistol: { desc: '처음부터 지닌 권총', price: 150, was: 4900, sold: '41만', star: 4.7, n: 15 },
+  m17: { desc: '17발. 정확하지만 무겁다', price: 240, was: 8900, sold: '9.6만', star: 4.7, n: 17 },
   m45: { desc: '.45 구경. 강하고 반동이 크다', price: 380, was: 12900, sold: '5,118', star: 4.8, n: 7 },
   m10: { desc: '리볼버. 고장은 불발뿐', price: 120, was: 3900, sold: '7,302', star: 4.8, n: 6, loose: 12 },
   shotgun: { desc: '펌프. 산탄 12발 포함', price: 320, was: 9900, sold: '3.3만', star: 4.8, n: 6, loose: 6 },
@@ -12,6 +13,8 @@ const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산�
   apc9: { desc: 'MP9과 MP5의 사이. 분당 1100발', price: 500, was: 15900, sold: '8,112', star: 4.8, n: 30 },
   ump: { desc: '.45 구경. 느리고 세다', price: 540, was: 16900, sold: '9,037', star: 4.8, n: 25 },
   mp9: { desc: '작고 빠르다. 분당 1100발', price: 520, was: 16900, sold: '6,204', star: 4.8, n: 30 },
+  k1: { desc: '짧고 값싸다. 탄창은 M4A1과 공용', price: 380, was: 11900, sold: '2.9만', star: 4.5, n: 30 },
+  k2: { desc: '값싼 소총. 탄창은 M4A1과 공용', price: 440, was: 12900, sold: '3.8만', star: 4.7, n: 30 },
   rifle: { desc: '자동. 30발 탄창 2개', price: 600, was: 15900, sold: '1.2만', star: 4.9, n: 30 },
   mcx: { desc: '정확하고 고장이 적다', price: 900, was: 32900, sold: '3,417', star: 5, n: 30 },
   mk14: { desc: '강하고 반동이 크다', price: 1000, was: 36900, sold: '2,108', star: 4.9, n: 20 },
@@ -19,6 +22,8 @@ const ARMS = { // n: 처음 들어 있는 탄, loose: 함께 주는 낱탄(산�
   g28: { desc: '반자동. 가장 정확하다', price: 1150, was: 42900, sold: '1,028', star: 5, n: 20 },
   ak74: { desc: '자동. 반동이 작다', price: 650, was: 17900, sold: '7,474', star: 4.9, n: 30 },
   ak103: { desc: '7.62x39. 한 발이 세다', price: 700, was: 18900, sold: '6,310', star: 4.9, n: 30 },
+  g3: { desc: '7.62x51. 튼튼하고 거칠다', price: 820, was: 24900, sold: '4,380', star: 4.7, n: 20 },
+  mk17: { desc: '7.62x51. 가볍고 정확하다', price: 1180, was: 44900, sold: '1,392', star: 5, n: 20 },
   m249: { desc: '경기관총. 탄띠 급탄', price: 1500, was: 54900, sold: '1,249', star: 4.8, n: 200 }
 };
 const AMMOS = { '9mm': '9mm', '.45': '.45', '.38': '.38', '12ga': '산탄', '5.56': '5.56mm', '7.62': '7.62mm', '7.62x39': '7.62x39', '6.8': '6.8mm', '5.45': '5.45mm' }; // 구경의 이름

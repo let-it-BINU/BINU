@@ -10,10 +10,14 @@ const GUNG = {
   mk14: 6400, // 5.1kg, 20발을 채우면 14파운드
   g28: 5490, // ~ 정찰형 5.9kg(망원조준경과 빈 탄창)에서 조준경을 빼고 탄 20발을 더함
   mp5: 3070, mp9: 1860, // 2.54kg, 1.4kg + ~채운 30발 탄창
+  k2: 3880, k1: 3350, // 3.4kg, 2.87kg + 채운 STANAG 탄창 480g
+  g3: 5120, // 4.38kg + 강철 20발 탄창 260g과 탄 480g
+  mk17: 4310, // 3.58kg + ~채운 20발 탄창 730g
   ump: 3060, // 2.47kg(빈 총) + ~채운 25발 탄창
   apc9: 2730, // ~ 2.5kg(빈 탄창과 도트 조준경)에서 조준경을 빼고 탄 30발을 더함
   shotgun: 3670, m1014: 4090, // 3.2~3.6kg의 가운데, 3.82kg + 산탄 6발(한 발 ~45g)
   ks12: 4250, // 8.86파운드 + 산탄 5발
+  m17: 1040, // 834g(빈 탄창까지) + 9mm 17발 ~206g
   pistol: 855, m45: 1280, m10: 1050 // ~ 탄을 채운 무게
 };
 // ---------- 부착물: 기본 부품과 바꿔 달 때 늘어나는 무게. 총마다 다르면 PARTG[총] ----------
@@ -33,17 +37,21 @@ const PARTG = {
   mk14: { muzzle: { can: 550 }, mag: { ext: 1320 } }, // SIG SLX762 19.4온스를 빌림, 채운 D-50 4.5파운드
   g28: { guard: { mlok: -180 }, stock: { slim: -120 }, muzzle: { can: 550 }, mag: { short: -270 } }, // ~핸드가드, ~개머리판
   mp5: { muzzle: { can: 370 }, stock: { pad: 80, fix: -60 }, grip: { ergo: 25 }, mag: { ext: 700 } }, // B&T 기관단총용 370g. 나머지는 ~
+  k2: { guard: { c1: 180 }, muzzle: { can: 480 }, stock: { c1: 60 }, mag: { ext: 790 } }, k1: { guard: { ris: 190 }, muzzle: { can: 480 }, mag: { ext: 790 } }, // K2C1은 3.6kg. ~나머지
+  g3: { muzzle: { can: 550 }, stock: { a4: 320 }, mag: { ext: 1320 } }, // G3A4는 4.7kg. 드럼은 Mk.14의 것을 빌림
+  mk17: { muzzle: { can: 550 }, stock: { ssr: 560 }, mag: { ext: 150 } }, // ~
   ump: { muzzle: { can: 480 }, mag: { short: -330 } }, // ~
   mp9: { muzzle: { can: 435 }, mag: { short: -140 } }, apc9: { muzzle: { can: 370 }, stock: { skel: -120 }, mag: { short: -140 } }, // B&T 자료 435g, 370g
   shotgun: { muzzle: { can: 975 }, fore: { syn: 0, vert: 90 }, laser: { light: 150, both: 220 }, grip: { pg: 30 }, stock: { pad: 90, kick: 180 }, mag: { ext: 205 } }, // 살보 12 34.4온스. 나머지는 ~
   m1014: { muzzle: { can: 975 }, fore: { vert: 90 }, laser: { light: 150, both: 220 }, grip: { ergo: 20 }, stock: { pad: 90, fix: -60 }, mag: { ext: 205 } },
   ks12: { muzzle: { can: 975, brake: 120 }, fore: { vert: 90, rk1: 170 }, mag: { ext: 325 } },
   pistol: { muzzle: { can: 360 }, laser: { light: 119, both: 79 }, grip: { sleeve: 25, tail: 5 }, mag: { ext: 260 } }, // 오브시디언 9 12.7온스, TLR-1 4.18온스, TLR-8 2.8온스
+  m17: { barrel: { m18: -97 }, muzzle: { can: 300 }, laser: { light: 119, both: 79 }, grip: { xs: 15 }, mag: { ext: 75 } }, // M18은 737g. ~나머지
   m45: { muzzle: { can: 261 }, laser: { light: 119, both: 79 }, grip: { slim: -10, wrap: 20 }, mag: { ext: 90 } } // 오스프리 45 9.2온스
 };
 // ---------- 개머리판: 개머리판의 무게와, 총마다의 [기본 개머리판, AR 개머리판을 달 때 더하는 관과 어댑터] ----------
 const STOCKG = { m4: 215, crane: 346, prs: 788, slk: 221, moe: 238, pt1: 522, pt3: 550, sl: 479 }, ARTUBE = ['m4', 'crane', 'prs', 'slk', 'moe']; // SOPMOD 12.2온스, PRS 27.8온스, SL-K 7.8온스, MOE 8.4온스, PT-1 18.4온스, SL 16.9온스. ~M4
-const STOCKBASE = { rifle: [215, 0], mcx: [454, 230], m7: [454, 230], mk14: [346, 0], g28: [450, 0], m249: [600, 110], ak74: [380, 200], ks12: [420, 0] }; // ~
+const STOCKBASE = { k1: [330, 180], k2: [420, 180], rifle: [215, 0], mcx: [454, 230], m7: [454, 230], mk14: [346, 0], g28: [450, 0], m249: [600, 110], ak74: [380, 200], ks12: [420, 0] }; // ~
 function partG(t, s, id, m = {}) { // 이 부착물을 달면 늘어나는 무게. 적지 않은 것은 undefined
   if (!id) return 0; if (s === 'guard' && t === 'rifle' && m.barrel) return { mk16: 81, ris2: 138 }[id]; // 짧은 총열에는 짧은 핸드가드: Mk16 9.3인치 11.74온스, ~RIS II 9.5인치
   if (s === 'fore' && (t === 'mcx' || t === 'm7' || MLOKED[t] && m.guard === MLOKED[t])) { const g = { ang: 34, rvg: 40, kag: 27 }[id]; if (g) return g; } // AFG M-LOK 1.2온스, MVG 1.4온스, KAG M-LOK 0.95온스

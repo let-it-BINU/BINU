@@ -47,7 +47,7 @@ function shadeOut(cam, cy) { // 시야 밖의 옅은 그림자. 조명 그림(lc
 // ---------- 라이트 ----------
 let gunAt = null; // 이번 프레임에 그린 플레이어의 총이 놓인 자리와 기울기. 사람 그림의 원점(발밑) 기준
 function gunMark(c) { const q = c.ink ? { a: c.a, b: c.b, c: c.c, d: c.dd, e: c.e, f: c.f } : c.getTransform(), S = Math.hypot(q.a, q.b); gunAt = { a: q.a / S, b: q.b / S, c: q.c / S, d: q.d / S, x: q.e / S - 56, y: q.f / S - 64 }; }
-const LAMPTIP = { pistol: { lamp: [9.5, 2], laser: [9, 3.2] }, m45: { lamp: [9, 2], laser: [8.5, 3.2] }, shotgun: { lamp: [22.5, 2], laser: [21.5, 3.2] }, m1014: { lamp: [22.5, 2], laser: [21.5, 3.2] } }; // 레일에 무는 총이 아닌 것: 손에 든 그림에서 빛이 나오는 점
+const LAMPTIP = { pistol: { lamp: [9.5, 2], laser: [9, 3.2] }, m17: { lamp: [9.5, 2], laser: [9, 3.2] }, m45: { lamp: [9, 2], laser: [8.5, 3.2] }, shotgun: { lamp: [22.5, 2], laser: [21.5, 3.2] }, m1014: { lamp: [22.5, 2], laser: [21.5, 3.2] } }; // 레일에 무는 총이 아닌 것: 손에 든 그림에서 빛이 나오는 점
 function lampTip(t, m, kind) { // 손에 든 그림에서 조명(lamp)이나 레이저(laser)가 나오는 점. 원점은 손잡이
   if (!lzGun(t)) return (LAMPTIP[t] || LAMPTIP.pistol)[kind]; const id = m.laser, what = kind === 'lamp' ? 'lamp' : LZDEV[id], M = MOUNT[t], s = (M.muzzle[2] - M.sight[2]) / (M.muzzle[0] - M.sight[0]), S = t === 'm249' && m.barrel === 'short' ? SHORTAT.laser : [0, 0, 0, 0];
   if (t === 'mp5' && kind === 'lamp' && LZDEV[id]) return [14.5 + slideSmall(t, m, 'laser'), .25]; const rail = lzOn(t, m, 'top') === what ? 'top' : 'side', x = M.sight[2] + (lzAt(t, what, rail, m)[0] - M.sight[0]) * s + slideSmall(t, m, 'laser') + S[2], y = (rail === 'top' ? M.top[3] : M.side[3]) + S[3];

@@ -10,6 +10,8 @@ const STOCKS = {
   mcx: { '': { lo: -2, hi: 2, tube: [43, 14, 7.5, ['#3b3e46', '#4a4e57', '#33363e', '#25272d']], small: 41 }, ...tubeS('sl slk moe', { ...TAR, seam: 50, tube: [51, 13.5, 7.5, TUBEC], small: 50 }) },
   m7: { ...tubeS(' crane slk moe', { lo: -3, hi: 0, tube: [41, 16, 8, TUBEC], small: 40 }) }, g28: { ...tubeS(' slim slk moe', { ...TAR, tube: [56, 14.5, 8, TUBEC], small: 54 }) },
   mk14: { '': { lo: -2, hi: 1, seam: 36, y0: 18, small: 41 }, ...tubeS('crane slk moe', { ...TAR, tube: [44, 24, 7.5, TUBEC], small: 43 }) },
+  k2: tubeS('c1 crane slk moe', { ...TAR, hi: 0, seam: 57, tube: [57, 15, 8, TUBEC], small: 57 }), k1: { '': { lo: -1, hi: 3, mm: 37, small: 55 }, ...tubeS('crane slk moe', { ...TAR, tube: [54, 14.5, 8, TUBEC], small: 54 }) },
+  g3: { a4: { lo: 0, hi: 2, mm: 75, seam: 55, small: 55 } }, mk17: { '': { lo: -2, hi: 3, mm: 12, seam: 45, small: 45 } },
   mp5: { ...tubeS(' pad', { lo: 0, hi: 2, mm: 70, seam: 40, small: 30 }) }, m1014: { ...tubeS(' pad', { lo: 0, hi: 2, slope: -.6, small: 52 }) },
   m249: { para: { lo: 0, hi: 1, mm: 100, seam: 36, under: true, small: 36 }, ...tubeS('crane slk moe', { ...TAR, tube: [68, 16, 7.5, TUBEC], small: 60 }) },
   ak74: { ...tubeS('crane slk moe', { ...TAR, small: 58 }), pt1: { ...PT1ROD, seam: 6.5, small: 6 }, pt3: { lo: -3, hi: 2, seam: 53, small: 47 } },

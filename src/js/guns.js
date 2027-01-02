@@ -42,7 +42,7 @@ GUNS.mp9 = { cls: 'smg', name: 'B&T MP9', short: 'MP9', fam: 'mp5', clip: true, 
 GUNS.apc9 = { cls: 'smg', name: 'B&T APC9 PRO G', short: 'APC9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .14, fwd: .055, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, aim: 1.06, up: 1.03, push: 1.06,
   dmg: 36, pellets: 1, pen: [2, .5], spread: .0095, kick: .032, noise: 272, feed: .0065, stove: .0032, dbl: .002, skip: 0, dud: .004, seat: .34 };
 // .45 구경 기관단총. 연사가 느리고 한 발이 세다. 다 쏘면 노리쇠가 뒤에 걸린다
-GUNS.ump = { cls: 'smg', name: 'H&K UMP45', short: 'UMP45', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '.45', cap: 25, maxMags: 6, back: .15, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.03, .04], rpm: 600, up: 1.2, push: 1.4,
+GUNS.ump = { cls: 'smg', name: 'H&K UMP45', short: 'UMP45', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '.45', cap: 25, maxMags: 6, back: .15, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.03, .04], rpm: 600, hk: true, up: 1.2, push: 1.4,
   dmg: GUNS.m45.dmg, pellets: 1, pen: [2, .5], spread: .0095, kick: .05, noise: 282, feed: .006, stove: .003, dbl: .002, skip: 0, dud: .004, seat: .36, like: ['mp5', .8, .92] };
 // 대우 K2와 K1A. M4A1과 탄창과 탄을 함께 쓴다. M4A1보다 조금 더 퍼지고 튀는 대신 값이 싼 초반 무기다(주인). K1A는 짧아 빨리 겨누지만 총열이 짧아(263mm) 탄이 약하다
 GUNS.k2 = { ...GUNS.rifle, cls: 'ar', name: '대우 K2', short: 'K2', fam: 'rifle', rpm: 800, dmg: 44, spread: .0138, kick: .06, aim: 1.08, up: 1.06, noise: 385, feed: .0075, stove: .0045, dbl: .003, like: ['rifle', .95, .93] };
@@ -88,7 +88,7 @@ const SEALED = .3, SEAL = {
 class Gun {
   constructor(type, o = {}) {
     this.type = type; this.mods = { ...(newPart(type, o.mods) || {}) }; this.own = (o.own || []).map(k => type === 'mp5' && k === 'sight.dot' ? 'sight.exps' : k); this.fit(); // mods: 단 파츠 { 자리: 이름 }, own: 사 둔 파츠 ['자리.이름']
-    this.slide = 0; this.mot = 'idle'; this.gas = false; this.cycled = false; this.locked = false;
+    this.slide = 0; this.mot = 'idle'; this.gas = false; this.cycled = false; this.locked = this.notched = false; this.reach = 1;
     this.chamber = o.chamber || null;       // 약실: null | live | spent | dud
     this.cocked = !!o.chamber;
     this.mag = 'mag' in o ? o.mag : null;   // { n, seated, tapped }
@@ -211,10 +211,12 @@ class Gun {
   seat(n, moving) { const bad = !this.noJam && this.rnd() < (moving ? .16 : .05); this.mag = { n, seated: !bad, tapped: false }; this.on('magIn', bad); }
   dropMag() { const n = this.mag.n; this.mag = null; this.on('magOut'); this.on('dropMag', n); }
   stow() { this.act = null; this.queue = []; if (this.swapOld !== null) { this.addMag(this.swapOld); this.swapOld = null; } if (this.peek) { this.mag = { n: this.peek.n, seated: true, tapped: false }; this.peek = null; } if (this.inv.hand) { this.addMag(this.inv.hand.n); this.inv.hand = null; this.best(); } }
+  get hung() { return this.locked && !!this.d.hk && (!!this.d.noLock || !!this.notched); } // 장전 손잡이가 위의 홈에 걸려 있는가. UMP는 다 쏘면 노리쇠만 멈치에 걸리고 손잡이는 앞에 남는다
   get holdable() { return !!this.d.hk && this.mot === 'hand' && !this.hold; } // 당긴 장전 손잡이를 홈에 걸 수 있는 동안
   rack() { // Q 짧게: 고정돼 있으면 전진, 아니면 끝까지 당겼다 놓기
-    if (this.gas) return; this.hold = false;
-    if (this.locked && this.d.hk) { this.act = { name: 'slap', t: 0, dur: SLAP.dur, label: 'HK 슬랩', done: () => {}, tick: a => { if (!a.hit && a.t >= SLAP.hit * SLAP.dur) { a.hit = true; this.locked = false; this.mot = 'fwd'; this.on('slap'); } } }; return; } // MP5: 홈에 걸린 장전 손잡이를 손바닥으로 내려친다
+    if (this.gas) return; this.hold = false; this.reach = 1;
+    if (this.hung) { this.act = { name: 'slap', t: 0, dur: SLAP.dur, label: 'HK 슬랩', done: () => {}, tick: a => { if (!a.hit && a.t >= SLAP.hit * SLAP.dur) { a.hit = true; this.locked = this.notched = false; this.mot = 'fwd'; this.on('slap'); } } }; return; } // MP5: 홈에 걸린 장전 손잡이를 손바닥으로 내려친다
+    if (this.locked && this.d.hk) { this.locked = false; this.reach = 0; this.mot = 'hand'; this.wait = .17; return this.on('pull'); } // UMP: 멈치에 걸린 노리쇠까지 손잡이를 당긴다. 놓으면 전진하고, Q를 한 번 더 누르면 홈에 걸린다
     if (this.locked) { this.locked = false; this.mot = 'fwd'; return; }
     if (this.jam === 'double' && this.mag) { this.slide = .62; return this.on('stuck'); }
     this.mot = 'hand'; this.wait = this.d.hk ? .17 : .04; /* 두 번째 Q를 기다린다 */ this.on('pull');
@@ -246,7 +248,7 @@ class Gun {
             this.slide = .45; this.mot = 'idle'; this.gas = false; this.on('jam', 'stove'); return;
           }
           this.opened();
-          if (this.dry && !d.noLock) { this.locked = true; this.gas = false; this.mot = 'idle'; this.on('lock'); }
+          if (this.dry && !d.noLock) { this.locked = true; this.notched = false; this.gas = false; this.mot = 'idle'; this.on('lock'); }
           else this.mot = 'fwd';
         }
       } else {
@@ -265,10 +267,11 @@ class Gun {
         if (this.slide <= 0) this.closed();
       }
     } else if (this.mot === 'hand') {       // 손으로 끝까지 당겼다 놓기
-      if (this.slide < 1) { this.slide += dt / d.back; if (this.slide >= 1) { this.slide = 1; this.opened(); this.on('back'); } }
-      else if (this.hold) { this.hold = false; this.locked = true; this.mot = 'idle'; this.act = { name: 'notch', t: 0, dur: .16, label: '노리쇠 후퇴 고정', done: () => {} }; this.on('lock'); } // MP5: 당긴 장전 손잡이를 위로 돌려 홈에 건다
+      if (this.reach < 1) { this.reach = Math.min(1, this.reach + dt / d.back); if (this.reach >= 1) this.on('back'); }
+      else if (this.slide < 1) { this.slide += dt / d.back; if (this.slide >= 1) { this.slide = 1; this.opened(); this.on('back'); } }
+      else if (this.hold) { this.hold = false; this.locked = this.notched = true; this.mot = 'idle'; this.act = { name: 'notch', t: 0, dur: .16, label: '노리쇠 후퇴 고정', done: () => {} }; this.on('lock'); } // MP5: 당긴 장전 손잡이를 위로 돌려 홈에 건다
       else if ((this.wait -= dt) <= 0) {
-        if (this.dry && !d.noLock) { this.locked = true; this.mot = 'idle'; this.on('lock'); } else this.mot = 'fwd';
+        if (this.dry && !d.noLock) { this.locked = true; this.notched = false; this.mot = 'idle'; this.on('lock'); } else this.mot = 'fwd';
       }
     } else if (this.mot === 'fwd') {
       this.slide -= dt / d.fwd; if (this.slide <= 0) this.closed();
@@ -332,7 +335,7 @@ class Gun {
       const none = !this.chamber;
       if (none && this.mag && this.mag.n === 0) return h && h.n ? this.d.ak ? 'R을 빠르게 두 번 눌러 왼손의 새 탄창으로 쳐내라' : 'R로 왼손 탄창과 교환해라' : some ? '탄창이 비었다. R을 빠르게 두 번 눌러 버려라' : '탄이 없다. 무기를 바꾸거나 V로 밀어내라';
       if (none && !this.mag) return h ? (h.n ? 'R로 탄창을 끼워라' : some ? v.mags[v.sel] ? 'F로 새 탄창과 바꿔라' : '휠로 탄이 든 탄창을 골라라' : '탄이 없다. 무기를 바꿔라') : v.mags.length ? 'F로 탄창을 꺼내라' : '예비 탄창이 없다';
-      if (this.locked && this.d.hk) return 'Q를 눌러 장전 손잡이를 내려쳐라'; if (this.locked) return `Q를 짧게 눌러 ${this.fam === 'pistol' ? '슬라이드' : '노리쇠'}를 전진시켜라`;
+      if (this.hung) return 'Q를 눌러 장전 손잡이를 내려쳐라'; if (this.locked) return `Q를 짧게 눌러 ${this.fam === 'pistol' ? '슬라이드' : '노리쇠'}를 전진시켜라`;
       if (none) return 'Q를 짧게 눌러 약실에 올려라';
     }
     if (this.mode === 'safe') return 'B로 안전장치를 풀어라';

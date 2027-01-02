@@ -60,7 +60,7 @@ IRON.k2 = c => kdHump(c, 'k2'); MOUNT.k2.under = kdUnder('k2');
 const kdHandle = (X, Y, go, r) => (q, c, g, h, s) => { const x = hq(X - s * go), y = Y; V(c, ['#2b2d32', '#17181b'], x - r + .5, y, r * 2 - 1, r + 3); R(c, KITK, x - r, y + 3, r * 2, .5); V(c, ['#70757f', '#25272b', '#131416'], x - r, y + 3.5, r * 2, 2.5); P(c, KITK, Array.from({ length: 16 }, (_, i) => [x + Math.cos(i * .3927) * (r + .7), y + Math.sin(i * .3927) * (r + .7)])); P(c, ['#5d6069', '#33353b', '#1b1c20'], Array.from({ length: 16 }, (_, i) => [x + Math.cos(i * .3927) * r, y + Math.sin(i * .3927) * r])); P(c, '#0c0d0e', Array.from({ length: 12 }, (_, i) => [x + Math.cos(i * .5236) * r * .55, y + Math.sin(i * .5236) * r * .55])); R(c, '#9298a3', x - r * .6, y - r + .5, r * 1.1, .5); R(c, '#8b9099', x - .25, y - .25, .5, .5); }; // 노리쇠와 함께 오가는 둥근 손잡이
 const KDBOLT = ['#a5a39c', '#8a8882', '#6d6b66', '#53514d', '#3a3937']; // 인산염 처리를 한 노리쇠뭉치
 kitGun('k2', { k: .127, x0: 325, y0: 180, body: k2Body, vary: m => k2Rail(m) ? 'R' : '', mag: kdMag(.3 / .328), ext: 60, magAt: [114.8, 31.5], magW: 21, magH: 38, lean: .1, go: 60, lip: 38, trig: [99.5, 30], port: [114, 12, 21.5, 4.5], round: 19, run: 20, bolt: KDBOLT, sel: [90.5, 24.5], selEnd: true, own: ['c1'], tube: [46, 15, 24],
-  pts: { mag: [128, 56], ammo: [124, 14], stock: [14, 26], grip: [76, 46], guard: [170, 18] }, hud: g => [g.mods.muzzle ? 120 : 140, g.mods.sight ? 28 : 21, .5], handle: kdHandle(132, 6, 20, 2.4) });
+  pts: { mag: [128, 56], ammo: [124, 14], stock: [14, 26], grip: [76, 46], guard: [170, 18] }, hud: g => [g.mods.muzzle ? 120 : 140, g.mods.sight ? 28 : 21, .5], handle: kdHandle(132, 6, 20, 2.4), pull: [132, 20, 6] });
 MODBIG.k2.stock = k2Stock; MODBIG.k2['stock.c1'] = k2C1Stock; MODBIG.k2.grip = c => kdGrip(c, 'k2'); MODBIG.k2['muzzle.can'] = c => realCan(c, 'nt4', 289, 9, 49, 14);
 // ---------- K1A ----------
 function k1Body(q, c, m) {
@@ -91,5 +91,5 @@ function k1Stock(c) { // 두 가닥 철봉에 고무를 씌운 어깨받침. 옆
 }
 IRON.k1 = c => kdHump(c, 'k1'); MOUNT.k1.under = kdUnder('k1');
 kitGun('k1', { k: .1169, x0: 338, y0: 184, body: k1Body, vary: m => k2Rail(m) ? 'R' : '', mag: kdMag(1), ext: 60, magAt: [114.9, 34.5], magW: 23, magH: 41, lean: .1, go: 62, lip: 42, trig: [99.5, 33], port: [115.5, 13, 21, 4.5], round: 21, run: 20, bolt: KDBOLT, sel: [90, 27.5], selEnd: true, tube: [46, 14.5, 22],
-  pts: { mag: [130, 58], ammo: [126, 15], stock: [4, 32], grip: [74, 52], guard: [172, 18] }, hud: g => [g.mods.muzzle ? 132 : 142, g.mods.sight ? 28 : 21, .5], handle: kdHandle(133, 8.5, 20, 2.6) });
+  pts: { mag: [130, 58], ammo: [126, 15], stock: [4, 32], grip: [74, 52], guard: [172, 18] }, hud: g => [g.mods.muzzle ? 132 : 142, g.mods.sight ? 28 : 21, .5], handle: kdHandle(133, 8.5, 20, 2.6), pull: [133, 20, 8.5] });
 MODBIG.k1.stock = k1Stock; MODBIG.k1.grip = c => kdGrip(c, 'k1'); MODBIG.k1['muzzle.can'] = c => realCan(c, 'nt4', 259.5, 9, 54, 14);

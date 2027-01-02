@@ -42,5 +42,5 @@ IRON.ump = c => { const q = kitPen(KIT.ump, c), { line, cut, shape, B: b } = q; 
 kitGun('ump', { k: .109, x0: 345, y0: 243, body: umpBody, mag: umpMag, magAt: [125.6, 18], magW: 13.5, magH: 77, lean: .205, go: 72, lip: 36, trig: [99.5, 33], port: [114.9, 11.7, 22, 7.8], round: 12, run: 20, bolt: ['#7d818a', '#62666f', '#4b4e55', '#3a3c42', '#2b2d32'], sel: [93.5, 25, { safe: -.26, semi: -.93, auto: -1.5 }, 1, 3.82], // 꼬리가 뒤를 향하고, 아래로 돌릴수록 단발과 연발이다
    rest: (c, g) => lzOn('ump', g.mods, 'side') && slid(c, 'ump', g.mods, 'laser', () => bigDraw(c, 'umprest', umpRest)), pts: { mag: [134, 70], ammo: [120, 15], stock: [12, 26] },
   hud: g => [g.mods.muzzle ? 150 : 176, g.mods.sight ? 32 : 22, .42],
-  handle(q, c, g, h, s) { const d = h.held || g.mot === 'fwd' && !g.gas ? s * 24 : 0, x = q.X(1085) - d, y = q.Y(122); P(c, KITK, [[x - 4, y - 3], [x + 3, y - 3], [x + 4, y + 2.5], [x - 4, y + 2.5]]); P(c, ['#8b9099', '#4b4e55', '#26282d'], [[x - 3.5, y - 2.5], [x + 2.5, y - 2.5], [x + 3.5, y + 2], [x - 3.5, y + 2]]); } }); // 장전 손잡이는 쏠 때 움직이지 않는다
+  behind: hkKnob(180, 29, -1, 3.5, 3.5), pull: [180, 29, -1, true], strike: [[.5, -5], [3.5, -2.5], .1] }); // 장전 손잡이는 왼쪽 면의 긴 홈 앞 끝에 있고, 뒤의 홈에 걸 수 있다
 MODBIG.ump.stock = umpStock;

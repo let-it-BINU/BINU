@@ -19,10 +19,10 @@ GUNS.m10 = { cls: 'rev', name: 'S&W M10', short: 'M10', fam: 'revolver', rev: tr
 GUNS.mk14 = { cls: 'dmr', name: 'Mk.14 EBR', short: 'Mk.14', gas: [.03, .03], rpm: 725, size: .67, slot: 'long', ammo: '7.62', cap: 20, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, // 7.62x51mm. 피해와 반동은 5.56mm(M4A1)의 2배다(사용자가 정했다)
   dmg: GUNS.rifle.dmg * 2, pellets: 1, pen: [5, .95], spread: .01, kick: GUNS.rifle.kick * 2, noise: 440, feed: .007, stove: .004, dbl: .003, skip: 0, dud: .003, seat: .4 };
 // 7.62x51mm 반자동 지정사수소총. 탄의 세기는 Mk.14과 같고, 연발이 없는 대신 더 곧게 나간다. 길고 무거워(1080mm) 겨누는 것이 조금 느리다. 짧은 행정의 피스톤과 AR식 조작(뒤의 장전 손잡이, 전진기)
-GUNS.g28 = { cls: 'dmr', name: 'H&K G28', short: 'G28', fam: 'mk14', clip: true, gas: [.03, .03], size: .67, slot: 'long', ammo: '7.62', cap: 20, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi'], auto: true, quick: 1.08, aim: .85, up: .9, push: .88,
+GUNS.g28 = { cls: 'dmr', name: 'H&K G28', short: 'G28', fam: 'mk14', clip: true, gas: [.03, .03], size: .67, slot: 'long', ammo: '7.62', cap: 20, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi'], auto: true, aim: .85, up: .9, push: .88,
   dmg: GUNS.mk14.dmg, pellets: 1, pen: [5, .95], spread: .0072, kick: GUNS.mk14.kick, noise: 440, feed: .005, stove: .003, dbl: .002, skip: 0, dud: .003, seat: .4 };
 // 6.8x51mm 자동소총. MCX를 키운 총이라 조작이 같다. 탄은 7.62mm보다 조금 세고 더 잘 뚫는다. 고장은 소총 가운데 가장 잦던 M4A1의 1.2배다(주인이 정했다). 1.2배는 급탄 불량, 탄피 걸림, 이중 급탄, 불발에 똑같이 곱한다
-GUNS.m7 = { cls: 'ar', name: 'SIG M7', short: 'M7', fam: 'mk14', clip: true, gas: [.03, .03], rpm: 700, size: .67, slot: 'long', ammo: '6.8', cap: 20, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, quick: 1.04, aim: .9, up: .92, push: .95,
+GUNS.m7 = { cls: 'ar', name: 'SIG M7', short: 'M7', fam: 'mk14', clip: true, gas: [.03, .03], rpm: 700, size: .67, slot: 'long', ammo: '6.8', cap: 20, maxMags: 6, back: .16, fwd: .06, modes: ['safe', 'semi', 'auto'], auto: true, aim: .9, up: .92, push: .95,
   dmg: 98, pellets: 1, pen: [6, .96], spread: .0105, kick: .114, noise: 445, feed: GUNS.rifle.feed * 1.2, stove: GUNS.rifle.stove * 1.2, dbl: GUNS.rifle.dbl * 1.2, skip: 0, dud: GUNS.rifle.dud * 1.2, seat: .4 };
 GUNS.ak74 = { cls: 'ar', name: 'AK-74M', short: 'AK-74M', rpm: 650, size: .67, slot: 'long', ammo: '5.45', cap: 30, maxMags: 6, back: .15, fwd: .055, modes: ['safe', 'auto', 'semi'], auto: true, ak: true, noLock: true, // 5.45x39mm. 5.56mm보다 조금 약하지만 반동이 작고 고장이 드물다. 조정간은 실물처럼 안전 다음이 연발이다. noLock: 다 쏴도 노리쇠가 뒤에 걸리지 않는다. ak: 새 탄창을 왼손에 들고 R을 빠르게 두 번 누르면 쳐내기 재장전(KNOCK)을 한다
   dmg: 43, pellets: 1, pen: [4, .88], spread: .0135, kick: .045, noise: 385, feed: .0035, stove: .002, dbl: .0015, skip: 0, dud: .004, seat: .42 };
@@ -31,11 +31,11 @@ GUNS.ks12 = { cls: 'sg', name: 'KS-12T', short: 'KS-12', fam: 'shotgun', clip: t
 // .45 구경 싱글액션 권총. 9mm보다 한 발이 세고 반동도 세다. thumb: 엄지로 올리는 안전장치(공이치기가 젖혀져 있어야 올라가고, 올리면 슬라이드가 잠긴다), push: 쏠 때 총과 몸이 밀리는 정도에 곱하는 값
 GUNS.m45 = { cls: 'hand', name: 'M45 MEU', short: 'M45', fam: 'pistol', clip: true, size: .74, slot: 'side', ammo: '.45', cap: 7, maxMags: 6, back: .12, fwd: .06, modes: ['semi', 'safe'], auto: true, thumb: true, up: 1.35, push: 1.55,
   dmg: 56, pellets: 1, pen: [2, .45], spread: .019, kick: .18, noise: 275, feed: .012, stove: .006, dbl: .003, skip: 0, dud: .004, seat: .32 };
-// 탄창을 손잡이에 꽂는 작고 가벼운 기관단총. MP5와 같은 9mm이고 갈래(fam)도 같지만 탄창은 따로다(clip). 노리쇠가 가벼워 분당 1,100발로 빠르고, 짧고 가벼워 빨리 겨누는 대신 조금 더 퍼지고 튄다. 다 쏘면 노리쇠가 뒤에 걸린다. quick: 조준 시간에 곱하는 값
-GUNS.mp9 = { cls: 'smg', name: 'B&T MP9', short: 'MP9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .13, fwd: .05, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, quick: .86, aim: 1.12, up: 1.06, push: 1.12,
+// 탄창을 손잡이에 꽂는 작고 가벼운 기관단총. MP5와 같은 9mm이고 갈래(fam)도 같지만 탄창은 따로다(clip). 노리쇠가 가벼워 분당 1,100발로 빠르고, 짧고 가벼워 빨리 겨누는 대신 조금 더 퍼지고 튄다. 다 쏘면 노리쇠가 뒤에 걸린다. 조준 시간은 무게가 정한다(weight.js)
+GUNS.mp9 = { cls: 'smg', name: 'B&T MP9', short: 'MP9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .13, fwd: .05, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, aim: 1.12, up: 1.06, push: 1.12,
   dmg: 36, pellets: 1, pen: [2, .5], spread: .0105, kick: .034, noise: 275, feed: .007, stove: .0035, dbl: .002, skip: 0, dud: .004, seat: .32 };
 // MP9과 MP5의 사이에 있는 기관단총. 연사는 실제 자료대로 1,100발이고, 나머지 값은 둘의 가운데쯤에 둔다. 불투명한 글록식 탄창을 앞의 삽입구에 끼운다
-GUNS.apc9 = { cls: 'smg', name: 'B&T APC9 PRO G', short: 'APC9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .14, fwd: .055, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, quick: .93, aim: 1.06, up: 1.03, push: 1.06,
+GUNS.apc9 = { cls: 'smg', name: 'B&T APC9 PRO G', short: 'APC9', fam: 'mp5', clip: true, size: .67, slot: 'long', ammo: '9mm', cap: 30, maxMags: 6, back: .14, fwd: .055, modes: ['safe', 'semi', 'auto'], auto: true, gas: [.015, .03], rpm: 1100, aim: 1.06, up: 1.03, push: 1.06,
   dmg: 36, pellets: 1, pen: [2, .5], spread: .0095, kick: .032, noise: 272, feed: .0065, stove: .0032, dbl: .002, skip: 0, dud: .004, seat: .34 };
 const tubed = t => GUNS[t].pellets > 1 && !GUNS[t].clip; // 관형 탄창 산탄총인가. 산탄을 한 발씩 넣는 총이다
 const MAGITEM = { pistol: 'dmag9', rifle: 'dmag5', mp5: 'dmagk', mk14: 'dmag7', ak74: 'dmag4', m249: 'dmagb', ks12: 'dmags', m45: 'dmagp', mp9: 'dmagt', apc9: 'dmaga', g28: 'dmagh', m7: 'dmag6' }; // 탄창의 갈래(kin)마다 바닥에 떨어진 탄창의 이름

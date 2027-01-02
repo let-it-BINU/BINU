@@ -2,7 +2,7 @@
 const MSLOT = ['sight', 'barrel', 'guard', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
 const MSLOTNAME = { sight: '조준경', barrel: '총열', guard: '핸드가드', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
 const AMMONAME = { ap: 'AP탄', hp: 'HP탄' };
-// 효과(fx)는 곱하는 배율이다. fall: 거리에 따른 퍼짐 / up: 사격에 드는 상체 스태미나 / spread: 모든 퍼짐 / hip: 총을 들어 조준하는 데 걸리는 시간 / burst: 연사로 늘어나는 퍼짐 / walk: 정조준하고 걷는 속도 / jam: 탄창 때문에 생기는 고장 / seat: 탄창을 끼우는 시간 / active: 액티브 에이밍 (권총은 중심축)로 정조준할 때의 퍼짐(장총과 권총의 레이저)
+// 효과(fx)는 곱하는 배율이다. fall: 거리에 따른 퍼짐 / up: 사격에 드는 상체 스태미나 / spread: 모든 퍼짐 / hip: 총을 들어 조준하는 데 걸리는 시간. 무게가 아닌 까닭(길이, 배율, 눈높이)만 적는다. 무게는 weight.js에 g으로 적는다 / burst: 연사로 늘어나는 퍼짐 / walk: 정조준하고 걷는 속도 / jam: 탄창 때문에 생기는 고장 / seat: 탄창을 끼우는 시간 / active: 액티브 에이밍 (권총은 중심축)로 정조준할 때의 퍼짐(장총과 권총의 레이저)
 // 배율이 아닌 것. cap: 장탄 수, maxMags: 파우치에 드는 탄창 수, see: 자동 조준 거리에 더하는 값, beam: 레이저, lamp: 조명, pen: 관통 [최대 인원, 확률]
 // quiet: 소음기. 총소리가 매우 큼(같은 층 전체)에서 시끄러움(좌우 방까지)으로 준다. 다른 이점은 없고 가스가 되돌아와 고장이 조금 는다
 // 탄종. dmg: 피해 / keep: 몸을 뚫고 남는 힘 / ap: 여러 명을 뚫는다 / hp: 살에서 벌어져 멈춘다
@@ -11,7 +11,7 @@ const MODS = {
     base: { sight: '접이식 뒤 가늠자', barrel: '14.5인치 총열', guard: 'KAC 레일 총열덮개', muzzle: 'A2 소염기', fore: '없음', laser: '없음', grip: 'A2 손잡이', stock: 'M4 개머리판', mag: 'STANAG 30발', ammo: 'M855 보통탄' },
     sight: [{ id: 'dot', name: 'M68 도트 조준경', price: 160, fx: { fall: .65 } }, { id: 'acog', name: 'ACOG 4배율 조준경', price: 340, fx: { fall: .38, hip: 1.2 } }],
     barrel: [{ id: 'b115', name: '11.5인치 총열', price: 120, fx: { fall: 1.1, spread: 1.04, dmg: .96, hip: .92, walk: 1.08 } }, { id: 'b103', name: '10.3인치 총열', price: 150, fx: { fall: 1.18, spread: 1.08, dmg: .92, hip: .85, walk: 1.15 } }], // 짧을수록 빨리 겨누고 탄은 느려진다. 그림은 art.js의 m4Barrel, 줄어드는 길이는 M4CUT
-    guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, fx: { spread: .94, fall: .9, hip: .95 } }, { id: 'ris2', name: 'DD RIS II', price: 260, fx: { spread: .94, fall: .9, burst: .9, hip: 1.05 } }], // RIS II는 무거워 연사가 덜 퍼지는 대신 조금 늦게 겨눈다. 총열에 닿지 않는 핸드가드. 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
+    guard: [{ id: 'mk16', name: 'Geissele Mk16', price: 280, fx: { spread: .94, fall: .9 } }, { id: 'ris2', name: 'DD RIS II', price: 260, fx: { spread: .94, fall: .9, burst: .9 } }], // RIS II는 무거워 연사가 덜 퍼지는 대신 늦게 겨눈다(무게는 weight.js). 총열에 닿지 않는 핸드가드. 총열 길이에 맞는 것이 저절로 달린다(art.js의 MK16)
     muzzle: [{ id: 'can', name: 'KAC QDC 소음기', price: 260, fx: { quiet: 1, jam: 1.2 } }],
     fore: [{ id: 'ang', name: 'Magpul AFG2', price: 130, fx: { up: .88, burst: .82 } }, { id: 'vert', name: 'KAC 수직 손잡이', price: 170, fx: { up: .78 } }],
     laser: [{ id: 'light', name: '슈어파이어 조명', price: 90, fx: { lamp: 1, see: 100 } }, { id: 'beam', name: 'AN/PEQ-15 레이저', price: 220, fx: { beam: 1, active: .5 } }, { id: 'both', name: 'PEQ-15 + 조명', price: 290, fx: { beam: 1, lamp: 1, see: 100, active: .5 } }],
@@ -73,7 +73,7 @@ MODS.mp9 = { // 조준경과 조명은 fitGun이, 9mm 탄종은 글록의 것을
 };
 MODS.apc9 = { // 조준경, 전방 손잡이, 조명은 fitGun이, 9mm 탄종은 글록의 것을 물려준다. 그림은 apc9.js
   base: { sight: '접이식 가늠자', muzzle: '3-러그 총구', fore: '없음', laser: '없음', grip: '일체형 손잡이', stock: '접이식 개머리판', mag: '불투명 30발', ammo: '9mm 보통탄' }, none: { grip: '손잡이가 아랫총몸과 한 몸이다' },
-  muzzle: [{ id: 'can', name: 'B&T 퀵 소음기', price: 240, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'skel', name: '뼈대 개머리판', price: 110, fx: { hip: .94, walk: 1.05, up: 1.05 } }],
+  muzzle: [{ id: 'can', name: 'B&T 퀵 소음기', price: 240, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'skel', name: '뼈대 개머리판', price: 110, fx: { walk: 1.05, up: 1.05 } }],
   mag: [{ id: 'short', name: '불투명 20발 탄창', price: 60, fx: { cap: 20, maxMags: 8, jam: .75, seat: .85 } }, { id: 'spring', name: '강화 스프링 탄창', price: 110, fx: { jam: .42 } }]
 };
 MODS.mk14 = { // 조준경, 전방 손잡이, 조명, 손잡이, 개머리판은 fitGun이 넣는다. 7.62mm라 소음기, 탄창, 탄종은 따로다
@@ -84,8 +84,8 @@ MODS.mk14 = { // 조준경, 전방 손잡이, 조명, 손잡이, 개머리판은
 };
 MODS.g28 = { // 접이식 가늠자가 기본이다. 실총의 망원조준경은 아직 없다(주인이 나중으로 미뤘다). 공통 부착물은 fitGun이 넣는다. 그림은 g28.js
   base: { sight: '접이식 가늠자', guard: 'G28 레일 핸드가드', muzzle: '갈퀴 소염기', fore: '없음', laser: '없음', grip: 'HK 손잡이', stock: '뺨받침 개머리판', mag: '반투명 20발', ammo: 'M80 보통탄' }, none: { grip: 'HK 전용 손잡이라 AR 손잡이가 맞지 않는다' },
-  guard: [{ id: 'mlok', name: 'Geissele M110A1', price: 300, fx: { spread: .96, hip: .9, walk: 1.06 } }], // 미육군 M110A1의 M-LOK 핸드가드. 가벼워 빨리 겨눈다
-  muzzle: [{ id: 'can', name: '7.62mm QD 소음기', price: 300, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'slim', name: 'E1 얇은 개머리판', price: 120, fx: { hip: .94, walk: 1.05, up: 1.06 } }],
+  guard: [{ id: 'mlok', name: 'Geissele M110A1', price: 300, fx: { spread: .96, walk: 1.06 } }], // 미육군 M110A1의 M-LOK 핸드가드. 가벼워 빨리 겨눈다
+  muzzle: [{ id: 'can', name: '7.62mm QD 소음기', price: 300, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'slim', name: 'E1 얇은 개머리판', price: 120, fx: { walk: 1.05, up: 1.06 } }],
   mag: [{ id: 'short', name: '반투명 10발 탄창', price: 60, fx: { cap: 10, maxMags: 8, jam: .75, seat: .85 } }, { id: 'spring', name: '강화 스프링 탄창', price: 140, fx: { jam: .42 } }], ammo: MODS.mk14.ammo
 };
 MODS.m7 = { // 윗레일이 길어 조준경은 저마다 얹는다. 접이식 경첩 뒤가 AR 스톡튜브이고 손잡이도 AR 규격이라 함께 맞는다. 핸드가드가 M-LOK이라 M-LOK용 손잡이를 단다. 그림은 m7.js
@@ -118,7 +118,7 @@ MODS.ks12 = { // 조준경, 앵글 그립, 조명, 레이저, SOPMOD와 PRS 개�
   muzzle: [{ id: 'brake', name: 'KS-12T 제퇴기', price: 120, fx: { up: .84, burst: .8 } }, { id: 'can', name: '살보 12 소음기', price: 280, fx: { quiet: 1, jam: 1.2 } }],
   fore: [{ id: 'vert', name: 'IMI 수직 손잡이', price: 150, fx: { up: .78 } }],
   grip: [{ id: 'ergo', name: 'Magpul K2 AK 그립', price: 80, fx: { up: .92 } }],
-  stock: [{ id: 'm4', name: 'M4 개머리판', price: 90, fx: { hip: .93, walk: 1.04 } }, { id: 'sl', name: 'SL 개머리판', price: 150, fx: { up: .86 } }],
+  stock: [{ id: 'm4', name: 'M4 개머리판', price: 90, fx: { walk: 1.04 } }, { id: 'sl', name: 'SL 개머리판', price: 150, fx: { up: .86 } }],
   mag: [{ id: 'spring', name: '강화 스프링 탄창', price: 120, fx: { jam: .5 } }, { id: 'ext', name: '폴리머 10발 탄창', price: 220, fx: { cap: 10, maxMags: 4, jam: 1.6, seat: 1.2 } }], ammo: []
 };
 const EXPS = { id: 'exps', name: 'EOTech EXPS3', price: 190, fx: { fall: .62 } }; // 모든 주무기에 맞는 홀로그램 조준경. 파일 끝의 addPart가 총마다 넣는다
@@ -131,8 +131,8 @@ const MODFX = { fall: 1, up: 1, spread: 1, hip: 1, burst: 1, walk: 1, see: 0, be
 const RAIL = { on: (() => { try { return JSON.parse(localStorage.getItem('chamber.lamp')) ?? true; } catch { return true; } })() }; // 총에 단 조명과 레이저를 켰는지(L). 끄면 그 파츠의 효과가 없다
 function modFit(type, mods, pow) { // pow: 배율을 바꾸는 조준경의 지금 배율. fxs에 그 배율이 있으면 fx 대신 쓴다
    // 파츠를 모두 반영한 총의 제원 d와 효과 fx
-  const d = { ...GUNS[type] }, fx = { ...MODFX }; if (d.quick) fx.hip *= d.quick; for (const s of MSLOT) { const q = mods[s] && (s !== 'laser' || RAIL.on) && modOf(type, s, mods[s]); const qx = q && (q.fxs && q.fxs[pow] || q.fx); if (q) for (const k in qx) if (k === 'cap' || k === 'maxMags' || k === 'pen' || k === 'keep') d[k] = qx[k]; else if (MODFX[k]) fx[k] *= qx[k]; else fx[k] = Math.max(fx[k], qx[k]); }
-  d.dmg *= fx.dmg; d.feed *= fx.jam; d.dbl *= fx.jam; d.skip *= fx.jam; if (fx.quiet) d.stove *= 1.2; d.seat *= type === 'shotgun' ? 1 : fx.seat; return { d, fx };
+  const d = { ...GUNS[type] }, fx = { ...MODFX }; for (const s of MSLOT) { const q = mods[s] && (s !== 'laser' || RAIL.on) && modOf(type, s, mods[s]); const qx = q && (q.fxs && q.fxs[pow] || q.fx); if (q) for (const k in qx) if (k === 'cap' || k === 'maxMags' || k === 'pen' || k === 'keep') d[k] = qx[k]; else if (MODFX[k]) fx[k] *= qx[k]; else fx[k] = Math.max(fx[k], qx[k]); }
+  d.kg = gunG(type, mods); fx.hip *= heftOf(type, d.kg); /* 무거울수록 늦게 겨눈다(weight.js). 조명을 꺼도 무게는 그대로다 */ d.dmg *= fx.dmg; d.feed *= fx.jam; d.dbl *= fx.jam; d.skip *= fx.jam; if (fx.quiet) d.stove *= 1.2; d.seat *= type === 'shotgun' ? 1 : fx.seat; return { d, fx };
 }
 function modSet(g, slot, id) { // 파츠를 달거나(id) 떼어 낸다(빈 값). 새 탄창에 들어가지 않는 탄은 다른 탄창으로 옮겨 담는다
   if (id) g.mods[slot] = id; else delete g.mods[slot]; g.fit(); const v = g.inv; let over = 0; const cut = n => { const k = Math.min(n, g.d.cap); over += n - k; return k; };

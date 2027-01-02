@@ -22,7 +22,7 @@ function alphaGuard(c) {
   for (const [a, b] of [[180, 418], [470, 715], [770, 1010], [1408, 1530], [1588, 1830]]) slot(a, 482, b, 520);
 }
 function alphaLow(c) { railJaw(c, 168, 25.5, 19, 3, [.25, .75]); } // KAC 수직 손잡이는 피카티니용이라 아랫면에 짧은 M-LOK 레일을 대고 문다
-MODS.ak74.guard = [{ id: 'alpha', name: 'Midwest AK Alpha', price: 260, fx: { up: .93, burst: .93, hip: 1.03 } }]; // 총몸에 무는 방식이라 총열이 뜨지 않아 정확도는 그대로다. 길어서 앞을 쥐고 반동을 잡기 좋지만 조금 무겁다
+MODS.ak74.guard = [{ id: 'alpha', name: 'Midwest AK Alpha', price: 260, fx: { up: .93, burst: .93 } }]; // 총몸에 무는 방식이라 총열이 뜨지 않아 정확도는 그대로다. 길어서 앞을 쥐고 반동을 잡기 좋지만 조금 무겁다
 MODS.ak74.base.guard = '폴리머 총열덮개'; MODS.ak74.base.fore = '없음'; delete MODS.ak74.none.guard;
 MODBIG.ak74.guard = Object.assign(c => { c.save(); c.beginPath(); c.rect(153.5, 2, 54, 28); c.clip(); blit(c, Art.aBody.canvas, -10, -18); c.restore(); }, { box: [153, 2, 206, 29] }); MODBIG.ak74['guard.alpha'] = alphaGuard; // 개조 화면의 칸에만 쓴다
 { // Alpha를 달면 부착물의 자리가 바뀐다: 손잡이는 M-LOK용으로, 레이저는 앞으로 옮겨 낮아진 윗레일에

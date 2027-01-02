@@ -32,4 +32,4 @@ function pt1Small(c, t, m) { // 손에 든 그림
   R(c, '#101114', X - 8.5, Y - .5, 3.5, 1); for (let i = 0; i < 3; i++) R(c, '#6a6f79', X - 8 + i, Y - .5, .5, 1); if (d) for (const q of [-9.7, -4.8]) V(c, ['#565b65', '#33363d'], X + q, Y - 2.5, 1, 3); V(c, ['#4b4f58', '#17181c'], X - 10.8, Y - 1.7 + d, 8.7, 1); R(c, '#7d838f', X - 10.5, Y - 1.7 + d, 8, .5);
   V(c, ['#565b65', '#24262b'], X - 11.5, Y - 1.5, 1, 6); P(c, ['#3a3d44', '#1d1f23', '#101114'], [[X - 12.8, Y - 2], [X - 11.4, Y - 2], [X - 11.3, Y + 4.6], [X - 12, Y + 5.2], [X - 12.5, Y + 4.8]]);
 }
-for (const t in PT1) { MODS[t].stock.push({ id: 'pt1', name: 'Zenitco PT-1', price: 210, fx: { up: .8, hip: .96 } }); MODBIG[t]['stock.pt1'] = (c, g) => pt1Big(c, t, ptUp(g && g.mods)); } // 길이, 뺨받침, 어깨받침을 몸에 맞춰 견착이 안정된다. 480g으로 가볍다
+for (const t in PT1) { MODS[t].stock.push({ id: 'pt1', name: 'Zenitco PT-1', price: 210, fx: { up: .8 } }); MODBIG[t]['stock.pt1'] = (c, g) => pt1Big(c, t, ptUp(g && g.mods)); } // 길이, 뺨받침, 어깨받침을 몸에 맞춰 견착이 안정된다. 480g으로 가볍다

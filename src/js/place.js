@@ -328,5 +328,6 @@ const Place = (() => {
     else if (u < .82) { let a = X, b = Y + 1; for (let i = 0; i < 12; i++) { R(c, Q(INK, .55), a, b, 1, .5); a += 1.2; b = Math.max(Y + .5, Math.min(Y + 3.4, b + (r() - .5) * 1.6)); } } // 금
     if (k === 'roof' && r() > .86) { R(c, 'rgba(236,236,228,.75)', x, Y - .5, 2.5, 1); R(c, 'rgba(236,236,228,.6)', x + 1, Y + .5, .8, 1.2); } // 새의 흔적
   }
-  return { pass, litter, DONG, dongOf, INFO, FLOORS, NAME, WIDE, COND, school, office, outlet, town, room, deck, front, span, esc, use, yardAt, gable, street, den, stair, skin, eave, wire, car, tree, grain };
+  const ETC = {}; // 캠페인에 나오지 않는 동(annex.js가 적는다)
+  return { ETC, tools: { strip, SIGNS, LEAF, spot, front, shelf, books, goods, locker, monitor, office1, wheel, lampRow, sink1, poster, bench }, pass, litter, DONG, dongOf, INFO, FLOORS, NAME, WIDE, COND, school, office, outlet, town, room, deck, front, span, esc, use, yardAt, gable, street, den, stair, skin, eave, wire, car, tree, grain };
 })();

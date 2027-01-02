@@ -65,7 +65,7 @@ function maim(z, cuts) { // 오래전에 잃은 팔다리. 다리가 없으면 �
   for (const q of cuts) { z.cut[q] = Math.random() < .5 ? 'low' : true; if (q[0] === 'a') z.dmg *= .85; }
   if (z.cut.legF || z.cut.legB) { z.crawl = z.born = true; z.h = 14; z.hp = z.max = z.max * .8; if (Math.random() < .2) z.cut[pickOf(['armF', 'armB'])] = 'low'; } return z;
 }
-function addZ(kind, x, y) { const s = ZST[kind], z = { kind, x, y, vx: 0, vy: 0, ...s, max: s.hp, hurt: {}, cut: {}, wounds: [], headGone: 0, look: Math.random() * ZCOMMON | 0, seed: Math.random() * 9, face: -1, phase: Math.random() * 6, awake: false, stun: 0, pushed: 0, windup: 0, lunge: 0, cd: 0, flash: 0, groan: rand(1, 8), sp: s.sp * rand(.85, 1.15), mv: draw1(kind, MOVES[kind].map((_, i) => i)) }, r = G.st.id === 'range' ? 1 : Math.random(); if (G.st.id !== 'range' && Math.random() < UNIFORM) uniform(z); if (r < MAIM.crawl) maim(z, draw1('crawl', MAIMED.crawl)); else if (r < MAIM.crawl + MAIM.arm) maim(z, draw1('arm', MAIMED.arm)); G.z.push(z); return z; }
+function addZ(kind, x, y) { const s = ZST[kind], z = { kind, x, y, vx: 0, vy: 0, ...s, max: s.hp, hurt: {}, cut: {}, wounds: [], headGone: 0, look: Math.random() * ZCOMMON | 0, seed: Math.random() * 9, face: -1, phase: Math.random() * 6, awake: false, stun: 0, pushed: 0, windup: 0, lunge: 0, cd: 0, flash: 0, groan: rand(1, 8), sp: s.sp * rand(.85, 1.15), mv: draw1(kind, MOVES[kind].map((_, i) => i)) }, r = G.st.id === 'range' ? 1 : Math.random(); if (G.st.id !== 'range' && Math.random() < UNIFORM) uniform(z); else if (kind !== 'runner' && Math.random() < FAT.p) fatten(z); if (r < MAIM.crawl) maim(z, draw1('crawl', MAIMED.crawl)); else if (r < MAIM.crawl + MAIM.arm) maim(z, draw1('arm', MAIMED.arm)); G.z.push(z); return z; }
 function say(s) { G.msg = s; G.msgT = 2.2; }
 const cur = () => G.guns[G.gi];
 const tile = (px, py) => { const x = Math.floor(px / TS), y = Math.floor(py / TS); return x < 0 || x >= G.b.w ? 1 : y < 0 ? 0 : y >= G.b.rows ? 0 : G.b.t[y * G.b.w + x]; };
@@ -219,7 +219,7 @@ function zone(z, x, y) { // 맞은 부위
   const dx = (x - z.x) * z.face, dy = z.y - y; if (z.folk) return folkZone(z, x, y); if (z.lie) return lieZone(z, x, y);
   if (z.crawl) { const t = stairTilt(z), q = t ? tilted(z, t, x, y, true) : { x, y }, dx = (q.x - z.x) * z.face, dy = z.y - q.y; return dy > 0 && dy < 19 && dx > -18 && dx < 13 ? (dx > 1 && dy > 6 ? 'head' : 'body') : null; }
   if (z.fd && z.fd.k > .5) return dy > 0 && dy < 21 && dx > -9 && dx < 14 ? (dx > 5 && dy > 4 ? 'head' : 'body') : null; const lean = leanOf(z); if (dy < 0 || dy > 36) return null;
-  if (dy > 26) return Math.abs(dx - lean * 1.5) < 5.5 ? 'head' : null; return Math.abs(dx - lean * dy / 40) < 6.5 ? (dy < 13 ? 'leg' : 'body') : null;
+  if (dy > 26) return Math.abs(dx - lean * 1.5) < 5.5 ? 'head' : null; const u = dx - lean * dy / 40; return u > (z.fat && dy > 12 ? -8 : -6.5) && u < (z.fat && dy > 12 ? 10.5 : 6.5) /* 뚱뚱한 좀비는 배가 앞으로 나와 있다 */ ? (dy < 13 ? 'leg' : 'body') : null;
 }
 // ---------- 신체 훼손 ----------
 const has = (z, part) => !z.cut[part];
@@ -233,7 +233,7 @@ const speedOf = z => { // 다친 다리는 끌고, 기어갈 때는 남은 팔�
 };
 const FALL = .35; // 다리를 잃고 쓰러지는 데 걸리는 초
 function damage(z, d, dir, head, parts, by) {
-  if (z.hp <= 0) return; z.hp -= d; z.flash = .05; z.awake = true; z.hunt = 8; z.lock = Math.max(z.lock || 0, 5); const sg = Math.sign(dir) || 1;
+  if (z.hp <= 0) return; if (z.fat && parts.body) { d = Math.max(d * FAT.body, d - parts.body * (1 - FAT.body)); parts = { ...parts, body: parts.body * FAT.body }; } /* 지방이 몸통의 탄을 받아 낸다 */ z.hp -= d; z.flash = .05; z.awake = true; z.hunt = 8; z.lock = Math.max(z.lock || 0, 5); const sg = Math.sign(dir) || 1;
   z.jolt = clamp((z.jolt || 0) + dir * z.face * Math.min(6, 2 + d * .05), -7, 7); z.stun = Math.max(z.stun, d > 60 ? .5 : parts.legF || parts.legB ? .3 : .16); z.vx = dir * Math.min(150, d * 1.6); if (G.def) { const k = (by === 'rifle' ? .55 : 1) / z.hard; z.stun *= k; z.vx *= k; } z.windup = 0; (head ? Snd.head : Snd.flesh)(z.x); if (z.hp > 0 && !dormant(z)) Snd.voice(z, 'hurt');
   for (const k in parts) { z.hurt[k] = (z.hurt[k] || 0) + parts[k]; if (LIMB[k] && z.hurt[k] >= LIMB[k] * tough(z)) sever(z, k, sg, by); }
   if (z.hp <= 0) die(z, sg, head, parts, by); else if (head) headshot(z, sg, by);
@@ -392,7 +392,7 @@ const shoveNear = reach => { const p = G.p; return G.z.filter(z => { const dx = 
 function jab() { // 총구가 닿는 순간
   const p = G.p; let n = G.raid ? Raid.tackle(cur().d.slot === 'side' ? 32 : 40) : 0; p.jab = false;
   for (const z of shoveNear(cur().d.slot === 'side' ? 32 : 40)) {
-    n++; z.awake = true; z.vx = p.face * PUSH; if (!z.crawl) z.vy = -60; z.windup = z.lunge = 0; z.stun = Math.max(z.stun, .75); z.pushed = .45; z.cd = Math.max(z.cd, .3); z.jolt = clamp((z.jolt || 0) + p.face * z.face * 6, -7, 7); z.wa = 7;
+    n++; z.awake = true; z.vx = p.face * PUSH * (z.fat ? FAT.push : 1); if (!z.crawl) z.vy = -60; z.windup = z.lunge = 0; z.stun = Math.max(z.stun, .75); z.pushed = .45; z.cd = Math.max(z.cd, .3); z.jolt = clamp((z.jolt || 0) + p.face * z.face * 6, -7, 7); z.wa = 7;
     for (let i = 0; i < 4; i++) part(z.x - p.face * 6, z.y - (z.crawl ? 8 : 20), p.face * rand(20, 90), rand(-70, 10), .25, '#cfd6e2', 1, 200);
   }
   for (const b of [...G.b.boards]) if (Math.abs(b.x * TS + 8 - (p.x + p.face * 16)) < 18 && (!G.raid || Math.abs((b.y + b.h) * TS - p.y) < 8)) { hitBoard(b.x * TS + 8, p.y - 18, 20); n++; }

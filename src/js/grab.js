@@ -25,7 +25,7 @@ const Grab = (() => {
   }
   function key(code) { // 붙잡힌 동안의 입력. 참이면 평소의 조작으로 넘기지 않는다
     if (!on() || ['Escape', 'KeyP', 'KeyH'].includes(code)) return false; if (code !== 'KeyV') return true; const p = G.p, { z, s } = G.grab; let_(); p.face = s; z.lunge = 0; z.cd = .6; z.stun = .25;
-    if (Gear.out()) { p.up = Math.max(0, p.up - SHOVE); p.upWait = .6; G.shoved = true; z.vx = s * PUSH; z.vy = -60; z.stun = .75; z.pushed = .45; z.wa = 7; Snd.bash(p.x + s * 12); G.shake = 3; return true; } // 특수 장비를 들고 있으면 그대로 떠민다
+    if (Gear.out()) { p.up = Math.max(0, p.up - SHOVE); p.upWait = .6; G.shoved = true; z.vx = s * PUSH * (z.fat ? FAT.push : 1); z.vy = -60; z.stun = .75; z.pushed = .45; z.wa = 7; Snd.bash(p.x + s * 12); G.shake = 3; return true; } // 특수 장비를 들고 있으면 그대로 떠민다
     p.up = Math.max(p.up, SHOVE); p.shove = p.shoveCd = 0; shove(); return true; // 팔에 힘이 빠졌어도 떼어 낼 수는 있다
   }
   function cure() { if (!sick()) return false; G.p.inf = 0; return true; }

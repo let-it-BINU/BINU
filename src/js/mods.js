@@ -1,5 +1,6 @@
 // 총기 개조: 파츠의 목록과 효과, 그리고 파츠 그림. 파츠는 격리거점 방어의 상점(shop.js)에서 산다
 const isAk = t => t === 'ak74' || t === 'ak103'; // 몸통이 AK-74M인 총(ak103.js)
+const isCan = id => /^can(-|$)/.test(id || ''); // 소음기인가. can은 그 총의 것, can-제품은 같은 구경의 다른 총의 것(canfit.js)
 const KIT = {}, TWINAT = {}; // KIT: 새 총의 그림과 탄창을 한곳에 적는 표(kit.js). 총마다 mag, magSmall, small, draw, hud, at을 적으면 아래의 갈림길마다 먼저 쓴다. TWINAT: 쌍둥이 총
 const MSLOT = ['mount', 'sight', 'barrel', 'guard', 'muzzle', 'fore', 'laser', 'grip', 'stock', 'mag', 'ammo'];
 const MSLOTNAME = { mount: '상부 레일', sight: '조준경', barrel: '총열', guard: '핸드가드', muzzle: '총구', fore: '전방 손잡이', laser: '레이저, 조명', grip: '피스톨 그립', stock: '개머리판', mag: '탄창', ammo: '탄종' };
@@ -78,7 +79,7 @@ MODS.mp9 = { // 조준경과 조명은 fitGun이, 9mm 탄종은 글록의 것을
 };
 MODS.apc9 = { // 조준경, 전방 손잡이, 조명은 fitGun이, 9mm 탄종은 글록의 것을 물려준다. 그림은 apc9.js
   base: { sight: '접이식 가늠자', muzzle: '3-러그 총구', fore: '없음', laser: '없음', grip: '일체형 손잡이', stock: '접이식 개머리판', mag: '불투명 30발', ammo: '9mm 보통탄' }, none: { grip: '손잡이가 아랫총몸과 한 몸이다' },
-  muzzle: [{ id: 'can', name: 'B&T 퀵 소음기', price: 240, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'skel', name: '뼈대 개머리판', price: 110, fx: { walk: 1.05, up: 1.05 } }],
+  muzzle: [{ id: 'can', name: '3-러그 소음기', price: 230, fx: { quiet: 1, jam: 1.2 } }], stock: [{ id: 'skel', name: '뼈대 개머리판', price: 110, fx: { walk: 1.05, up: 1.05 } }],
   mag: [{ id: 'short', name: '불투명 20발 탄창', price: 60, fx: { cap: 20, maxMags: 8, jam: .75, seat: .85 } }, { id: 'spring', name: '강화 스프링 탄창', price: 110, fx: { jam: .42 } }]
 };
 MODS.ump = { // 조준경, 전방 손잡이, 조명은 fitGun이 넣는다. 탄종은 M45와 같은 .45. 그림은 ump.js
@@ -212,8 +213,8 @@ const SMALLMOD = {
   g28(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 26.5, -3.3, 2, 2); V(c, ['#c9c0b2', '#8d8578', '#4a443b'], 28, -3.9, 9, 3.1); R(c, '#e6dfd2', 28.5, -3.7, 8, .4); R(c, '#3b362f', 29.5, -3.9, .4, 3.1); R(c, '#3b362f', 35.5, -3.9, .4, 3.1); R(c, '#050506', 36.6, -2.8, .4, .8); } },
   k1(c, m) { if (m.muzzle) can2(c, 22.5, -4, 9.5, 3.1); },
   k2(c, m) { if (m.muzzle) can2(c, 30.1, -4, 8.6, 3.1); },
-  g3(c, m) { if (m.muzzle) can2(c, 30.6, -4, 9.5, 3.1); },
-  mk17(c, m) { if (m.muzzle) can2(c, 29.8, -4, 9.5, 3.1, .12, CANT, '#e6d3ab'); },
+  g3(c, m) { if (m.muzzle) can2(c, 30.3, -3.8, 12, 2.7); },
+  mk17(c, m) { if (m.muzzle) can2(c, 29.5, -4, 10.7, 3.1, .12, CANT, '#e6d3ab'); },
   ump(c, m) { if (m.muzzle) can2(c, 17.2, -4, 11, 3, .12); },
   apc9(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 13.1, -4.1, 2.2, 2.5); R(c, '#0c0d10', 14.2, -4.1, .4, 2.5); can(c, 15.3, -4.4, 9.3, 3.1); } },
   mp9(c, m) { if (m.muzzle) { V(c, ['#9298a3', '#26282d'], 9.9, -3.9, 2.4, 2.6); R(c, '#0c0d10', 11, -3.9, .4, 2.6); can(c, 12.3, -4.2, 9.3, 3.2); } },
@@ -575,7 +576,7 @@ function mountPart(type, slot, q, big, small, mine) { // 총 하나에 부착물
 }
 let lent = false; /* 다른 총의 부착물 그림을 빌려 그리는 중 */ let smallIn = 0; const SMALLX = {}, OWNCAN = ['k1', 'k2', 'g3', 'mk17', 'ump']; /* 소음기의 작은 그림을 SMALLMOD에 따로 그린 총 */ // 손에 든 그림: 자리.이름마다 덧그리는 것
 function wrapSmall(type) { // 총마다의 손에 든 파츠 그림 뒤에 공통 부착물을 이어 그린다
-  const old = SMALLMOD[type]; if (old && old.wrapped) return; SMALLMOD[type] = Object.assign((c, m, x) => { smallIn++; if (old) old(c, m, x); if (--smallIn) return; /* 다른 총의 그림을 빌려 그리는 중이면 그 총의 자리에는 그리지 않는다 */ const X = SMALLX[type] || {}; for (const s of MSLOT) if (m[s] && X[s + '.' + m[s]] && !(s === 'muzzle' && m[s] === 'can' && OWNCAN.includes(type))) X[s + '.' + m[s]](c, m); }, { wrapped: true });
+  const old = SMALLMOD[type]; if (old && old.wrapped) return; SMALLMOD[type] = Object.assign((c, m, x) => { const far = isCan(m.muzzle) && m.muzzle !== 'can'; smallIn++; if (old) old(c, far ? { ...m, muzzle: '' } : m, x); if (--smallIn) return; /* 다른 총의 그림을 빌려 그리는 중이면 그 총의 자리에는 그리지 않는다 */ const X = SMALLX[type] || {}; for (const s of MSLOT) if (m[s] && X[s + '.' + m[s]] && !(s === 'muzzle' && m[s] === 'can' && OWNCAN.includes(type))) X[s + '.' + m[s]](c, m); }, { wrapped: true });
 }
 function addPart(slot, q, big, small, { kind = 'long', skip = [] } = {}) { // 새 부착물을 그 자리가 있는 모든 총에 더한다. kind: long 주무기, side 권총, all 모두 / skip: 물리적으로 맞지 않는 총
   for (const k of kind === 'all' ? ['long', 'side'] : [kind]) COMMON[k].push({ slot, q, big, small, every: true, skip }); for (const t in MOUNT) if ((kind === 'all' || MOUNT[t].kind === kind) && !skip.includes(t)) mountPart(t, slot, q, big, small);

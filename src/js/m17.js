@@ -58,6 +58,6 @@ function m17Small(c, s, mag, m) { // 손에 든 그림: 큰 그림을 줄이고,
   put(bigDraw(null, 'm17sl' + d, q => m17Slide(q, d)), sh); if (!m.sight || m.sight === 'night') put(bigDraw(null, 'm17ir' + d, q => m17Iron(q, d)), sh); put(bigDraw(null, 'm17fr' + d + (m.grip || ''), q => m17Frame(q, d, m.grip || ''))); R(c, '#17181b', G.x(53), G.y(29), .7, 1.5); R(c, '#08090b', G.x(40 - sh), G.y(2), 27 * G.r, 1); SMALLMOD.m17(c, m, G.x(-1 - sh));
 }
 kitGun('m17', { k: .69, x0: 0, y0: 0, X: -1, Y: 1, draw: drawM17, small: m17Small, mag: m17Mag, ext: 21, magAt: [10.5, 20], magW: 22, magH: 71, lean: -.19, can: 7.5, lip: 90, strike: STRIKE.pistol, rolls: ROLLS.pistol, tone: 1.15,
-  at: { sight: [22, 0], muzzle: [127, 9], barrel: [112, 9], laser: [100, 27], grip: [10, 58], mag: [-6, 92], ammo: [56, 6], low: ['mag', 'grip', 'laser'] }, hud: g => g.mods.muzzle ? [156, 30, .44] : [224, g.mods.sight === 'rmr' ? 18 : 13, .49] });
+  at: { sight: [22, 0], muzzle: [127, 9], barrel: [112, 9], laser: [100, 27], grip: [10, 58], mag: [-6, 92], ammo: [56, 6], low: ['mag', 'grip', 'laser'] }, hud: g => g.mods.muzzle ? [156, 36, .42] : [224, g.mods.sight === 'rmr' ? 18 : 13, .49] });
 POSE.m17 = POSE.pistol; MAGHOLD.m17 = [-1.8, 7.5]; MAGHOLD.m17ext = [-2.4, 8.6]; MAGLIP.m17 = MAGLIP.pistol;
 MODBIG.m17['muzzle.can'] = c => realCan(c, 'srd9', 127, 1.5, 84, 15); MODBIG.m17['barrel.m18'] = c => { m17Slide(c, 20); m17Iron(c, 20); }; MODBIG.m17.barrel = c => { m17Slide(c, 0); m17Iron(c, 0); }; MODBIG.m17['grip.xs'] = c => m17Frame(c, 0, 'xs'); MODBIG.m17.grip = c => m17Frame(c, 0, '');

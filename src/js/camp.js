@@ -29,7 +29,7 @@ const Camp = (() => {
   // ---------- 장비 화면에서 사는 것(raid.js의 준비 화면이 부른다) ----------
   const has = t => !t || s.guns.includes(t), gunPrice = t => ARMS[t].price;
   function take(slot, t) { if (!has(t)) { if (!spend(gunPrice(t))) return; s.guns.push(t); } s.pick[slot] = t; save(); }
-  const hasPart = (t, slot, id) => !id || slot === 'laser' && id === 'light' || (s.parts[t] || []).includes(slot + '.' + id) || t === 'mp5' && id === 'exps' && (s.parts[t] || []).includes('sight.dot'); // 없앤 홀로그램 조준경을 산 사람은 EXPS3를 가진 것으로 친다
+  const hasPart = (t, slot, id) => !id || slot === 'laser' && id === 'light' || (s.parts[t] || []).includes(slot + '.' + id) || canOwned(t, slot, id, (u, k) => (s.parts[u] || []).includes(k)) || t === 'mp5' && id === 'exps' && (s.parts[t] || []).includes('sight.dot'); // 없앤 홀로그램 조준경을 산 사람은 EXPS3를 가진 것으로 친다
   function setPart(t, slot, id, m) { if (!hasPart(t, slot, id)) { if (!spend(modOf(t, slot, id).price)) return; (s.parts[t] = s.parts[t] || []).push(slot + '.' + id); } if (id || slot === 'laser') m[slot] = id; else delete m[slot]; s.mods[t] = railFit(t, m); save(); }
   const setMods = (t, m) => { s.mods[t] = m; save(); }; // 부착물의 자리만 바꾼다
   const clearParts = t => { delete s.mods[t]; save(); };

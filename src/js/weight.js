@@ -38,8 +38,8 @@ const PARTG = {
   mk14: { muzzle: { can: 550 }, mag: { ext: 1320 } }, // SIG SLX762 19.4온스를 빌림, 채운 D-50 4.5파운드
   g28: { guard: { mlok: -180 }, stock: { slim: -120 }, muzzle: { can: 550 }, mag: { short: -270 } }, // ~핸드가드, ~개머리판
   mp5: { muzzle: { can: 370 }, stock: { pad: 80, fix: -60 }, grip: { ergo: 25 }, mag: { ext: 700 } }, // B&T 기관단총용 370g. 나머지는 ~
-  k2: { guard: { c1: 180, grunt: 160 }, muzzle: { can: 480 }, stock: { c1: 60 }, grip: { advk: 15 }, mag: { ext: 790 } }, k1: { grip: { advk: 15 }, guard: { ris: 190, opc: 140 }, muzzle: { can: 480 }, mag: { ext: 790 } }, // K2C1은 3.6kg. Grunt 358g에서 폴리머 덮개 ~200g을 뺌. ~OPC. ~나머지
-  g3: { guard: { ras: 250 }, muzzle: { can: 550 }, stock: { a4: 320 }, mag: { ext: 1320 } }, // G3A4는 4.7kg. 드럼은 Mk.14의 것을 빌림
+  k2: { guard: { c1: 180, grunt: 160 }, muzzle: { can: 499 }, stock: { c1: 60 }, grip: { advk: 15 }, mag: { ext: 790 } }, k1: { grip: { advk: 15 }, guard: { ris: 190, opc: 140 }, muzzle: { can: 499 }, mag: { ext: 790 } }, // NT4 1파운드 1.6온스. K2C1은 3.6kg. Grunt 358g에서 폴리머 덮개 ~200g을 뺌. ~OPC. ~나머지
+  g3: { guard: { ras: 250 }, muzzle: { can: 451 }, stock: { a4: 320 }, mag: { ext: 1320 } }, // 로텍스 15.9온스. G3A4는 4.7kg. 드럼은 Mk.14의 것을 빌림
   mk17: { muzzle: { can: 550 }, stock: { ssr: 560 }, mag: { ext: 150 } }, // ~
   ump: { muzzle: { can: 480 }, mag: { short: -330 } }, // ~
   mp9: { muzzle: { can: 435 }, mag: { short: -140 } }, apc9: { muzzle: { can: 370 }, stock: { skel: -120 }, mag: { short: -140 } }, // B&T 자료 435g, 370g
@@ -47,7 +47,7 @@ const PARTG = {
   m1014: { muzzle: { can: 975 }, fore: { vert: 90 }, laser: { light: 150, both: 220 }, grip: { ergo: 20 }, stock: { pad: 90, fix: -60 }, mag: { ext: 205 } },
   ks12: { muzzle: { can: 975, brake: 120 }, fore: { vert: 90, rk1: 170 }, mag: { ext: 325 } },
   pistol: { muzzle: { can: 360 }, laser: { light: 119, both: 79 }, grip: { sleeve: 25, tail: 5 }, mag: { ext: 260 } }, // 오브시디언 9 12.7온스, TLR-1 4.18온스, TLR-8 2.8온스
-  m17: { barrel: { m18: -97 }, muzzle: { can: 300 }, laser: { light: 119, both: 79 }, grip: { xs: 15 }, mag: { ext: 75 } }, // M18은 737g. ~나머지
+  m17: { barrel: { m18: -97 }, muzzle: { can: 357 }, laser: { light: 119, both: 79 }, grip: { xs: 15 }, mag: { ext: 75 } }, // SRD9 12.6온스. M18은 737g. ~나머지
   m45: { muzzle: { can: 261 }, laser: { light: 119, both: 79 }, grip: { slim: -10, wrap: 20 }, mag: { ext: 90 } } // 오스프리 45 9.2온스
 };
 // ---------- 개머리판: 개머리판의 무게와, 총마다의 [기본 개머리판, AR 개머리판을 달 때 더하는 관과 어댑터] ----------

@@ -6,7 +6,7 @@ const realCan = (c, kind, x, y, w, h) => {
   const cuts = ([X, Y, W, H], step, col = '#0c0d10') => { for (let i = 1; i < W - .5; i += step) { R(c, col, X + i, Y + 1, .5, H - 2); R(c, 'rgba(255,255,255,.16)', X + i + .5, Y + 1, .5, H * .45); } };
   if (kind === 'srd9') { // 은색 피스톤, 골이 파인 결합 너트, 양 끝이 도톰한 매끈한 통
     sec(0, .03, .5, ['#d5dae2', '#9097a3', '#4b505a']); const n = sec(.025, .14, .78); for (let i = 1; i < n[2] - 1; i += 2) { R(c, '#0c0d10', n[0] + i, n[1] + 1.5, 1, n[3] - 3); R(c, '#7d838f', n[0] + i + 1, n[1] + 1.5, .5, n[3] - 3); }
-    sec(.235, .91, .92); sec(.14, .235, 1); sec(.91, 1, 1); R(c, 'rgba(0,0,0,.45)', at(.235), y + 1, .5, h - 2); micro(c, 'SIG SAUER', at(.3), y + h * .3, '#8d939f'); micro(c, 'SRD9', at(.62), y + h * .3, '#8d939f'); bore(.35);
+    sec(.235, .91, .92); sec(.14, .235, 1); sec(.91, 1, 1); R(c, 'rgba(0,0,0,.45)', at(.235), y + 1, .5, h - 2); micro(c, 'SIG SAUER', at(.3), y + h * .3, '#8d939f'); if (w > 90) micro(c, 'SRD9', at(.62), y + h * .3, '#8d939f'); bore(.35);
   } else if (kind === 'fn') { // 검은 퀵 결합부, 톱니 고리, FN 글자, 앞쪽의 빗살 배출구와 이가 난 끝
     const q = sec(0, .07, .8, CANK), r = sec(.05, .125, .9, CANK); cuts(q, 1); cuts(r, 1.5); R(c, '#08090b', q[0], y + h * .8, 4.5, h * .2); R(c, '#565a63', q[0] + .5, y + h * .8 + .5, 3.5, .5);
     const a = sec(.115, .31, 1, CANT, '#e6d3ab'); for (let i = 0; i < 6; i++) { const Y = hq(a[1] + .5 + i * (a[3] - 1.5) / 5.5); R(c, '#2c2318', a[0], Y, 2, 1); R(c, '#8a7149', a[0] + 2, Y, .5, 1); } micro(c, 'FN', a[0] + 4.5, y + h * .33, '#4d3e28');
